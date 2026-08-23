@@ -22,7 +22,7 @@ class ColorsShapesScreen extends GetView<ColorsShapesController> {
         body: Column(
           children: [
             // Custom Gradient App Bar
-            const GradientAppBar(
+            GradientAppBar(
               title: "Colors & Shapes 🎨",
               gradient: AppColors.colorsShapesGradient,
             ),

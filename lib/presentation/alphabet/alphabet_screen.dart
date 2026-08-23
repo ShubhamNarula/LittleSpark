@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
 import '../shared/widgets/progress_chip_widget.dart';
 import 'alphabet_controller.dart';
+import 'letter_tracing_screen.dart';
 import 'widgets/letter_card_widget.dart';
 
 class AlphabetScreen extends GetView<AlphabetController> {
@@ -19,7 +20,7 @@ class AlphabetScreen extends GetView<AlphabetController> {
         children: [
           // Gradient Custom App Bar
           Obx(() => GradientAppBar(
-                title: "A to Z 🔤",
+                title: "Phonics A to Z 🔤",
                 gradient: AppColors.alphabetGradient,
                 trailing: ProgressChipWidget(
                   done: controller.visitedLetters.length,
@@ -27,10 +28,58 @@ class AlphabetScreen extends GetView<AlphabetController> {
                 ),
               )),
 
+          // Quick Tracing Practice Banner
+          Padding(
+            padding: const EdgeInsets.only(left: 12.0, right: 12.0, top: 10.0, bottom: 4.0),
+            child: GestureDetector(
+              onTap: () {
+                Get.to(() => const LetterTracingScreen(initialIndex: 0));
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+                  ),
+                  borderRadius: BorderRadius.circular(18.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF8B5CF6).withOpacity(0.35),
+                      blurRadius: 8.0,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    const Text("✍️", style: TextStyle(fontSize: 26.0)),
+                    const SizedBox(width: 12.0),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Practice Letter Tracing",
+                            style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
+                          ),
+                          Text(
+                            "Trace uppercase & lowercase A to Z with glowing strokes!",
+                            style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withOpacity(0.85), fontSize: 11.0),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 16.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
           Expanded(
             child: Builder(builder: (ctx) {
               final screenSize = MediaQuery.of(ctx).size;
-              final double dynamicRatio = screenSize.height < 680 ? 0.95 : (screenSize.height < 780 ? 0.9 : 0.88);
+              final double dynamicRatio = screenSize.height < 680 ? 0.92 : (screenSize.height < 780 ? 0.88 : 0.84);
 
               return GridView.builder(
                 padding: const EdgeInsets.all(12.0),
@@ -53,10 +102,10 @@ class AlphabetScreen extends GetView<AlphabetController> {
                       onTap: () => controller.onLetterTap(letter),
                     );
                   })
-                      .animate(delay: (i * 40).ms)
+                      .animate(delay: (i * 35).ms)
                       .scale(
                         begin: const Offset(0.5, 0.5),
-                        duration: 300.ms,
+                        duration: 280.ms,
                         curve: Curves.elasticOut,
                       );
                 },
@@ -74,10 +123,10 @@ class AlphabetScreen extends GetView<AlphabetController> {
                   margin: EdgeInsets.only(
                     left: 12,
                     right: 12,
-                    bottom: 16 + (bottomInset > 0 ? bottomInset : 0.0),
-                    top: 8,
+                    bottom: 12 + (bottomInset > 0 ? bottomInset : 0.0),
+                    top: 4,
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                   decoration: BoxDecoration(
                     color: AppColors.gold.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16.0),

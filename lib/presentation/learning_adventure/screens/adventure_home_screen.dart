@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
@@ -32,7 +33,7 @@ class AdventureHomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Header
-                _buildHeader(controller, progress),
+                _buildHeader(context, controller, progress),
 
                 const SizedBox(height: 12),
 
@@ -65,7 +66,7 @@ class AdventureHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(AdventureController ctrl, ProgressService progress) {
+  Widget _buildHeader(BuildContext context, AdventureController ctrl, ProgressService progress) {
     return Container(
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.all(16),
@@ -89,7 +90,11 @@ class AdventureHomeScreen extends StatelessWidget {
           IconButton(
             onPressed: () {
               HapticUtil.light();
-              Get.back();
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                Get.offAllNamed(AppRoutes.home);
+              }
             },
             icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
           ),

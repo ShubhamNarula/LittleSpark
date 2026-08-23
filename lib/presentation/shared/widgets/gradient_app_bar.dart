@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../../../services/audio_service.dart';
 import 'bouncy_button.dart';
 
 class GradientAppBar extends StatelessWidget {
@@ -9,14 +10,36 @@ class GradientAppBar extends StatelessWidget {
   final List<Color> gradient;
   final Widget? trailing;
   final bool showLeading;
+  final VoidCallback? onLeadingPressed;
 
-  const GradientAppBar({
+  GradientAppBar({
     Key? key,
     required this.title,
     required this.gradient,
     this.trailing,
     this.showLeading = true,
+    this.onLeadingPressed,
   }) : super(key: key);
+
+  void _handleBack(BuildContext context) {
+    HapticUtil.light();
+    try {
+      if (Get.isRegistered<AudioService>()) {
+        AudioService.to.playTap();
+      }
+    } catch (_) {}
+
+    if (onLeadingPressed != null) {
+      onLeadingPressed!();
+      return;
+    }
+
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Get.offAllNamed(AppRoutes.home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,19 +83,20 @@ class GradientAppBar extends StatelessWidget {
                       width: 44,
                       height: 44,
                       child: BouncyButton(
-                        onTap: () {
-                          HapticUtil.light();
-                          Get.back();
-                        },
+                        onTap: () => _handleBack(context),
                         child: Container(
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.25),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white,
-                            size: 20.0,
+                          child: const Center(
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                              size: 20.0,
+                            ),
                           ),
                         ),
                       ),

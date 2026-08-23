@@ -41,10 +41,6 @@ LittleSpark is built with a custom dark-mode aesthetic that is gentle on young e
 * **Find Alphabet & Find Numbers**: Time-bound, stage-by-stage guessing puzzles that test shape and value recognition.
 * **Memory Match**: A card-flipping memory matching puzzle game designed to sharpen concentration and cognitive capabilities.
 
-### 8. 🗺️ Learning Adventure Mode
-* An interactive multi-stage roadmap that gamifies the path of learning.
-* Progression path with milestones, stage completions, and reward collections.
-
 ---
 
 ## 🏆 Gamification & Rewards Engine

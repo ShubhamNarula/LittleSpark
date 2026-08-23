@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
+import 'services/analytics_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_routes.dart';
 
@@ -10,10 +10,14 @@ import 'presentation/force_update/force_update_screen.dart';
 import 'services/force_update_service.dart';
 import 'presentation/home/home_screen.dart';
 import 'presentation/home/home_controller.dart';
+import 'presentation/home/learning_map_screen.dart';
 import 'presentation/alphabet/alphabet_screen.dart';
 import 'presentation/alphabet/alphabet_controller.dart';
+import 'presentation/alphabet/letter_tracing_screen.dart';
 import 'presentation/numbers/numbers_screen.dart';
 import 'presentation/numbers/numbers_controller.dart';
+import 'presentation/numbers/number_tracing_screen.dart';
+import 'presentation/numbers/early_math_screen.dart';
 import 'presentation/colors_shapes/colors_shapes_screen.dart';
 import 'presentation/colors_shapes/colors_shapes_controller.dart';
 import 'presentation/animals/animals_screen.dart';
@@ -34,12 +38,18 @@ import 'presentation/profile/profile_screen.dart';
 import 'presentation/profile/profile_controller.dart';
 import 'presentation/mini_games/mini_games_screen.dart';
 import 'presentation/mini_games/mini_games_controller.dart';
+import 'presentation/mini_games/games/listen_choose_game.dart';
+import 'presentation/mini_games/games/pattern_logic_game.dart';
 import 'presentation/rhymes/rhymes_screen.dart';
 import 'presentation/rhymes/rhymes_controller.dart';
+import 'presentation/vocabulary/first_words_screen.dart';
+import 'presentation/vocabulary/body_parts_screen.dart';
+import 'presentation/vocabulary/space_explorer_screen.dart';
 import 'presentation/learning_adventure/controllers/adventure_controller.dart';
 import 'presentation/learning_adventure/screens/adventure_home_screen.dart';
 import 'presentation/learning_adventure/screens/adventure_game_screen.dart';
 import 'presentation/learning_adventure/screens/adventure_result_screen.dart';
+import 'presentation/learning_adventure/screens/story_haven_screen.dart';
 
 class LittleSparkApp extends StatelessWidget {
   const LittleSparkApp({Key? key}) : super(key: key);
@@ -54,7 +64,8 @@ class LittleSparkApp extends StatelessWidget {
       defaultTransition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 300),
       navigatorObservers: [
-        FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+        if (Get.isRegistered<AnalyticsService>() && AnalyticsService.to.observer != null)
+          AnalyticsService.to.observer!,
       ],
       getPages: [
         GetPage(
@@ -75,6 +86,10 @@ class LittleSparkApp extends StatelessWidget {
           }),
         ),
         GetPage(
+          name: AppRoutes.learningMap,
+          page: () => const LearningMapScreen(),
+        ),
+        GetPage(
           name: AppRoutes.alphabet,
           page: () => const AlphabetScreen(),
           binding: BindingsBuilder(() {
@@ -82,11 +97,47 @@ class LittleSparkApp extends StatelessWidget {
           }),
         ),
         GetPage(
+          name: AppRoutes.letterTracing,
+          page: () => const LetterTracingScreen(),
+        ),
+        GetPage(
           name: AppRoutes.numbers,
           page: () => const NumbersScreen(),
           binding: BindingsBuilder(() {
             Get.lazyPut<NumbersController>(() => NumbersController());
           }),
+        ),
+        GetPage(
+          name: AppRoutes.numberTracing,
+          page: () => const NumberTracingScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.earlyMath,
+          page: () => const EarlyMathScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.firstWords,
+          page: () => const FirstWordsScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.bodyParts,
+          page: () => const BodyPartsScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.spaceExplorer,
+          page: () => const SpaceExplorerScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.storyHaven,
+          page: () => const StoryHavenScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.listenChoose,
+          page: () => const ListenChooseGame(),
+        ),
+        GetPage(
+          name: AppRoutes.patternLogic,
+          page: () => const PatternLogicGame(),
         ),
         GetPage(
           name: AppRoutes.colorsShapes,
@@ -179,7 +230,6 @@ class LittleSparkApp extends StatelessWidget {
           name: AppRoutes.learningAdventureGame,
           page: () => const AdventureGameScreen(),
           binding: BindingsBuilder(() {
-            // Reuse the existing controller — do NOT create a new one
             if (!Get.isRegistered<AdventureController>()) {
               Get.put<AdventureController>(AdventureController(), permanent: true);
             }
@@ -189,7 +239,6 @@ class LittleSparkApp extends StatelessWidget {
           name: AppRoutes.learningAdventureResult,
           page: () => const AdventureResultScreen(),
           binding: BindingsBuilder(() {
-            // Reuse the existing controller — do NOT create a new one
             if (!Get.isRegistered<AdventureController>()) {
               Get.put<AdventureController>(AdventureController(), permanent: true);
             }

@@ -17,8 +17,8 @@ class AlphabetFindScreen extends GetView<AlphabetFindController> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const GradientAppBar(
-            title: "Find the Letter! 🔤",
+          GradientAppBar(
+            title: "Find the Alphabet! 🔤",
             gradient: AppColors.alphabetGradient,
             showLeading: true,
           ),

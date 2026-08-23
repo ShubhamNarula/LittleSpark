@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
 import '../shared/widgets/bouncy_button.dart';
 import 'profile_controller.dart';
+import 'widgets/parent_zone_dialog.dart';
 import '../../data/datasources/badges_data.dart';
 import '../../core/utils/haptic_util.dart';
 
@@ -19,9 +20,9 @@ class ProfileScreen extends GetView<ProfileController> {
       body: Column(
         children: [
           // Custom Gradient App Bar
-          const GradientAppBar(
-            title: "My Profile 🧑‍🚀",
-            gradient: AppColors.colorsShapesGradient,
+          GradientAppBar(
+            title: "My Profile 🌟",
+            gradient: AppColors.rewardsGradient,
             showLeading: true,
           ),
           Expanded(
@@ -39,6 +40,10 @@ class ProfileScreen extends GetView<ProfileController> {
                   children: [
                     // Kid profile header card
                     _buildProfileHeaderCard(context),
+                    const SizedBox(height: 20.0),
+
+                    // Avatar Customization Shop
+                    _buildAvatarShopCard(context),
                     const SizedBox(height: 20.0),
 
                     // Badges section title
@@ -230,6 +235,104 @@ class ProfileScreen extends GetView<ProfileController> {
     );
   }
 
+  Widget _buildAvatarShopCard(BuildContext context) {
+    final customAvatars = [
+      {'emoji': '🧑‍🚀', 'name': 'Astronaut', 'cost': 0},
+      {'emoji': '🦁', 'name': 'Lion King', 'cost': 20},
+      {'emoji': '🦄', 'name': 'Unicorn', 'cost': 30},
+      {'emoji': '🦊', 'name': 'Clever Fox', 'cost': 40},
+      {'emoji': '👑', 'name': 'Royal Crown', 'cost': 50},
+      {'emoji': '🦸', 'name': 'Super Hero', 'cost': 60},
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(18.0),
+      decoration: BoxDecoration(
+        color: AppColors.bgMid,
+        borderRadius: BorderRadius.circular(24.0),
+        border: Border.all(color: Colors.white.withOpacity(0.12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Avatar Wardrobe 🎩",
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.gold, fontSize: 18.0),
+              ),
+              Obx(() => Text(
+                    "🪙 ${controller.progress.coins} Coins",
+                    style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold),
+                  )),
+            ],
+          ),
+          const SizedBox(height: 12.0),
+          SizedBox(
+            height: 90.0,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: customAvatars.length,
+              itemBuilder: (ctx, i) {
+                final item = customAvatars[i];
+                final emoji = item['emoji'] as String;
+                final cost = item['cost'] as int;
+
+                return Obx(() {
+                  final isSelected = controller.progress.selectedAvatar == emoji;
+
+                  return GestureDetector(
+                    onTap: () {
+                      HapticUtil.light();
+                      if (controller.progress.coins >= cost || isSelected) {
+                        controller.updateAvatar(emoji);
+                      } else {
+                        Get.rawSnackbar(
+                          message: "Earn $cost coins to unlock $emoji!",
+                          backgroundColor: Colors.orangeAccent,
+                          duration: const Duration(seconds: 2),
+                        );
+                      }
+                    },
+                    child: Container(
+                      width: 76.0,
+                      margin: const EdgeInsets.only(right: 10.0),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.gold.withOpacity(0.25) : Colors.white10,
+                        borderRadius: BorderRadius.circular(18.0),
+                        border: Border.all(
+                          color: isSelected ? AppColors.gold : Colors.white24,
+                          width: isSelected ? 2.0 : 1.0,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(emoji, style: const TextStyle(fontSize: 32.0)),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            isSelected ? "Equipped" : (cost == 0 ? "Free" : "🪙 $cost"),
+                            style: TextStyle(
+                              fontSize: 10.0,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected ? AppColors.gold : Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                });
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildStatCell(String label, String icon, RxInt valObservable) {
     return Column(
       children: [
@@ -281,7 +384,6 @@ class ProfileScreen extends GetView<ProfileController> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Icon (Greyed out if locked)
                 Opacity(
                   opacity: isUnlocked ? 1.0 : 0.25,
                   child: Text(
@@ -320,28 +422,31 @@ class ProfileScreen extends GetView<ProfileController> {
 
   Widget _buildParentZoneButton(BuildContext context) {
     return BouncyButton(
-      onTap: () => _showParentVerification(context),
+      onTap: () {
+        HapticUtil.light();
+        Get.dialog(const ParentZoneDialog());
+      },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 14.0),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
-          borderRadius: BorderRadius.circular(16.0),
-          border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.0),
+          color: Colors.white.withOpacity(0.06),
+          borderRadius: BorderRadius.circular(20.0),
+          border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 1.5),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
               Icons.family_restroom_rounded,
-              color: Colors.white70,
-              size: 20.0,
+              color: AppColors.gold,
+              size: 22.0,
             ),
-            const SizedBox(width: 8.0),
+            const SizedBox(width: 10.0),
             Text(
-              "Parent Zone: Reset Progress 🔄",
-              style: AppTextStyles.bodySmallBold.copyWith(
-                color: Colors.white70,
-                fontSize: 14.0,
+              "Parent Zone: Learning Analytics 📊",
+              style: AppTextStyles.bodyMediumBold.copyWith(
+                color: Colors.white,
+                fontSize: 15.0,
               ),
             ),
           ],
@@ -424,126 +529,6 @@ class ProfileScreen extends GetView<ProfileController> {
         ),
       ),
       backgroundColor: Colors.transparent,
-    );
-  }
-
-  void _showParentVerification(BuildContext context) {
-    HapticUtil.light();
-    controller.generateParentEquation();
-
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.0)),
-        backgroundColor: AppColors.bgMid,
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                "Parent Verification Gate 🔒",
-                style: TextStyle(
-                  fontFamily: 'FredokaOne',
-                  fontSize: 22.0,
-                  color: AppColors.gold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12.0),
-              Text(
-                "Please solve this math equation to prove you are an adult. This keeps children from resetting game data.",
-                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white70),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24.0),
-              Obx(() => Text(
-                    "${controller.parentGateNum1} + ${controller.parentGateNum2} = ?",
-                    style: AppTextStyles.displayMedium.copyWith(
-                      fontSize: 34.0,
-                      color: AppColors.skyBlue,
-                    ),
-                    textAlign: TextAlign.center,
-                  )),
-              const SizedBox(height: 16.0),
-              TextField(
-                controller: controller.mathAnswerController,
-                keyboardType: TextInputType.number,
-                autofocus: true,
-                style: AppTextStyles.bodyExtraLarge.copyWith(color: Colors.white),
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  hintText: "Enter result",
-                  hintStyle: const TextStyle(color: Colors.white24),
-                  filled: true,
-                  fillColor: Colors.white.withOpacity(0.05),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16.0),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              Obx(() {
-                final err = controller.validationError.value;
-                if (err.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10.0),
-                  child: Text(
-                    err,
-                    style: AppTextStyles.bodySmallBold.copyWith(
-                      color: Colors.redAccent,
-                      fontSize: 14.0,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                );
-              }),
-              const SizedBox(height: 24.0),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Get.back(),
-                      child: Text(
-                        "Cancel",
-                        style: AppTextStyles.bodyMediumBold.copyWith(
-                          fontSize: 14.0,
-                          color: Colors.white54,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        final answer = controller.mathAnswerController.text;
-                        if (controller.verifyParentGate(answer)) {
-                          controller.executeWipe();
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                      ),
-                      child: Text(
-                        "Wipe & Reset 🔄",
-                        style: AppTextStyles.bodySmallBold.copyWith(
-                          fontSize: 14.0,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      barrierColor: Colors.black87,
-      useSafeArea: true,
     );
   }
 }

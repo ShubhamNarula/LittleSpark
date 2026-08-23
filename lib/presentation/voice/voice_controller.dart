@@ -4,7 +4,9 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:permission_handler/permission_handler.dart';
 import '../../services/progress_service.dart';
 import '../../services/audio_service.dart';
-import '../../services/tts_service.dart';
+import '../../services/kid_voice_service.dart';
+import '../../services/pronunciation_evaluation_service.dart';
+import '../../services/skill_mastery_service.dart';
 import '../../core/utils/haptic_util.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -22,6 +24,8 @@ class VoiceWordModel {
 
 class VoiceController extends GetxController {
   final ProgressService _progress = ProgressService.to;
+  final KidVoiceService _voice = KidVoiceService.to;
+  final SkillMasteryService _mastery = SkillMasteryService.to;
   final stt.SpeechToText _speech = stt.SpeechToText();
 
   RxBool isListening = false.obs;
@@ -126,7 +130,6 @@ class VoiceController extends GetxController {
         },
         onError: (errorNotification) {
           isListening.value = false;
-          print("Speech recognition error: $errorNotification");
           if (lastResult.value.isEmpty) {
             _simulateRecognition();
           }
@@ -140,13 +143,12 @@ class VoiceController extends GetxController {
         await _speech.listen(
           onResult: (result) {
             lastResult.value = result.recognizedWords;
-            _checkPronunciation(result.recognizedWords);
+            _evaluateAndScore(result.recognizedWords);
           },
           listenFor: const Duration(seconds: 5),
           pauseFor: const Duration(seconds: 2),
         );
       } else {
-        // Fallback for simulators or unsupported platforms
         _simulateRecognition();
       }
     } catch (e) {
@@ -159,36 +161,51 @@ class VoiceController extends GetxController {
     isListening.value = false;
   }
 
-  void _checkPronunciation(String recognized) {
+  void _evaluateAndScore(String recognized) {
     final targetWord = currentCategoryWords[currentCardIndex.value].word;
-    final currentWordLower = targetWord.toLowerCase();
-    if (recognized.toLowerCase().contains(currentWordLower)) {
-      // Correct Match!
+    final eval = PronunciationEvaluationService.evaluate(
+      targetWord: targetWord,
+      recognizedSpeech: recognized,
+    );
+
+    if (eval.isSuccessful) {
       HapticUtil.heavy();
       AudioService.to.playStar();
       _progress.incrementVoicePractice();
-      
-      // Stop listening once matched
+      _progress.addXP(20);
+
+      _mastery.recordAttempt(
+        skillId: 'speech_${targetWord.toLowerCase()}',
+        category: 'speech',
+        title: 'Say $targetWord',
+        isCorrect: true,
+      );
+
       stopListening();
 
-      // Automatically speak the word back out loud so child hears voice feedback!
+      // Speak back
       Future.delayed(const Duration(milliseconds: 300), () {
         speak(targetWord);
       });
 
-      // Show temporary overlay success notification
       Get.rawSnackbar(
-        title: "Spectacular! 🌟",
-        message: "You said '$targetWord' perfectly! +1 Star",
+        title: eval.rating == PronunciationRating.excellent ? "Spectacular! 🌟" : "Great Try! ⭐",
+        message: eval.feedbackText,
         backgroundColor: AppColors.successGreen,
         duration: const Duration(seconds: 3),
         margin: const EdgeInsets.all(12),
         borderRadius: 16,
       );
+    } else {
+      _mastery.recordAttempt(
+        skillId: 'speech_${targetWord.toLowerCase()}',
+        category: 'speech',
+        title: 'Say $targetWord',
+        isCorrect: false,
+      );
     }
   }
 
-  // Graceful simulation of match for testing/simulators if speech engine fails
   void _simulateRecognition() {
     isListening.value = true;
     final target = currentCategoryWords[currentCardIndex.value].word;
@@ -202,22 +219,21 @@ class VoiceController extends GetxController {
       borderRadius: 16,
     );
     
-    // Auto-check correct pronunciation after short delay
     Future.delayed(const Duration(milliseconds: 1500), () {
       isListening.value = false;
       lastResult.value = target;
-      _checkPronunciation(target);
+      _evaluateAndScore(target);
     });
   }
 
   void speak(String text) {
-    TtsService.to.speak(text);
+    _voice.speak(text);
   }
 
   @override
   void onClose() {
     _speech.stop();
-    TtsService.to.stop();
+    _voice.stop();
     super.onClose();
   }
 }

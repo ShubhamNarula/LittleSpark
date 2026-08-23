@@ -3,12 +3,10 @@ import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/constants/app_strings.dart';
-import '../../core/utils/haptic_util.dart';
 import '../../core/constants/app_routes.dart';
+import '../../core/utils/haptic_util.dart';
 import 'home_controller.dart';
 import 'widgets/floating_particles_widget.dart';
-import 'widgets/star_counter_widget.dart';
 import 'widgets/module_card_widget.dart';
 
 class HomeScreen extends GetView<HomeController> {
@@ -20,7 +18,6 @@ class HomeScreen extends GetView<HomeController> {
       Get.put(HomeController(), permanent: true);
     }
 
-    // Refresh controller progress values every time the screen is displayed
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.refreshProgress();
     });
@@ -29,64 +26,13 @@ class HomeScreen extends GetView<HomeController> {
       backgroundColor: AppColors.bgDark,
       body: Stack(
         children: [
-          // Ambient background particle system
           const FloatingParticlesWidget(),
           
-          // Background floating clouds, butterflies, and stars
-          Positioned(
-            left: 20,
-            top: 110,
-            child: const Text("☁️", style: TextStyle(fontSize: 44.0, color: Colors.white12))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveX(begin: 0, end: 30.0, duration: const Duration(seconds: 4), curve: Curves.easeInOut)
-                .moveY(begin: 0, end: -10.0, duration: const Duration(seconds: 3), curve: Curves.easeInOut),
-          ),
-          Positioned(
-            right: 30,
-            top: 240,
-            child: const Text("🦋", style: TextStyle(fontSize: 26.0))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveY(begin: 0, end: -35.0, duration: const Duration(milliseconds: 3500), curve: Curves.easeInOut)
-                .rotate(begin: -0.15, end: 0.15, duration: const Duration(seconds: 2)),
-          ),
-          Positioned(
-            left: 40,
-            top: 420,
-            child: const Text("✨", style: TextStyle(fontSize: 22.0, color: Colors.white24))
-                .animate(onPlay: (c) => c.repeat())
-                .shimmer(duration: const Duration(seconds: 2)),
-          ),
-          // Extra floating decorations
-          Positioned(
-            right: 50,
-            top: 500,
-            child: const Text("🌈", style: TextStyle(fontSize: 20.0))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveX(begin: -10, end: 15, duration: const Duration(seconds: 5), curve: Curves.easeInOut)
-                .fadeIn(duration: const Duration(seconds: 1)),
-          ),
-          Positioned(
-            left: 70,
-            top: 600,
-            child: const Text("🎵", style: TextStyle(fontSize: 18.0, color: Colors.white12))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveY(begin: 0, end: -20, duration: const Duration(seconds: 3), curve: Curves.easeInOut)
-                .rotate(begin: -0.1, end: 0.1, duration: const Duration(milliseconds: 2500)),
-          ),
-          Positioned(
-            right: 20,
-            top: 380,
-            child: const Text("🍂", style: TextStyle(fontSize: 16.0, color: Colors.white10))
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveY(begin: -5, end: 25, duration: const Duration(seconds: 6), curve: Curves.easeInOut)
-                .moveX(begin: 0, end: -15, duration: const Duration(seconds: 4), curve: Curves.easeInOut),
-          ),
-
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Premium Gamified Header Card
+                // Top Header Card with Avatar & Stats
                 Obx(() {
                   final avatar = controller.selectedAvatar.value;
                   final level = controller.level.value;
@@ -95,25 +41,20 @@ class HomeScreen extends GetView<HomeController> {
                   final progressPercent = (xp / xpNeeded).clamp(0.0, 1.0);
 
                   return Container(
-                    margin: const EdgeInsets.only(left: 12.0, right: 12.0, top: 12.0, bottom: 8.0),
-                    padding: const EdgeInsets.all(14.0),
+                    margin: const EdgeInsets.only(left: 12.0, right: 12.0, top: 8.0, bottom: 6.0),
+                    padding: const EdgeInsets.all(12.0),
                     decoration: BoxDecoration(
-                      color: AppColors.bgMid.withOpacity(0.9),
+                      color: AppColors.bgMid.withOpacity(0.92),
                       borderRadius: BorderRadius.circular(24.0),
                       border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.5),
                       boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8.0,
-                          offset: Offset(0, 4),
-                        ),
+                        BoxShadow(color: Colors.black26, blurRadius: 8.0, offset: Offset(0, 4)),
                       ],
                     ),
                     child: Column(
                       children: [
                         Row(
                           children: [
-                            // Avatar with circular XP indicator
                             GestureDetector(
                               onTap: () {
                                 HapticUtil.light();
@@ -123,37 +64,30 @@ class HomeScreen extends GetView<HomeController> {
                                 alignment: Alignment.center,
                                 children: [
                                   SizedBox(
-                                    width: 72.0,
-                                    height: 72.0,
+                                    width: 64.0,
+                                    height: 64.0,
                                     child: CircularProgressIndicator(
                                       value: progressPercent,
-                                      strokeWidth: 5.0,
+                                      strokeWidth: 4.5,
                                       backgroundColor: Colors.white10,
                                       valueColor: const AlwaysStoppedAnimation<Color>(AppColors.lavender),
                                     ),
                                   ),
                                   Container(
-                                    width: 58.0,
-                                    height: 58.0,
+                                    width: 52.0,
+                                    height: 52.0,
                                     decoration: const BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: AppColors.bgDark,
                                     ),
                                     child: Center(
-                                      child: Text(
-                                        avatar,
-                                        style: const TextStyle(fontSize: 32.0),
-                                      ),
+                                      child: Text(avatar, style: const TextStyle(fontSize: 28.0)),
                                     ),
                                   ),
                                 ],
                               ),
-                            )
-                                .animate(onPlay: (c) => c.repeat(reverse: true))
-                                .scale(begin: const Offset(0.96, 0.96), end: const Offset(1.04, 1.04), duration: const Duration(seconds: 2)),
+                            ),
                             const SizedBox(width: 12.0),
-                            
-                            // Greet & Level Info with time-of-day greeting
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,10 +100,10 @@ class HomeScreen extends GetView<HomeController> {
                                   Row(
                                     children: [
                                       Text(
-                                        "Level $level",
-                                        style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0, color: AppColors.gold),
+                                        "Level $level Explorer",
+                                        style: AppTextStyles.displaySmall.copyWith(fontSize: 18.0, color: AppColors.gold),
                                       ),
-                                      const SizedBox(width: 6.0),
+                                      const SizedBox(width: 4.0),
                                       const Text("✨"),
                                     ],
                                   ),
@@ -178,9 +112,7 @@ class HomeScreen extends GetView<HomeController> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12.0),
-                        
-                        // Mini stats Row
+                        const SizedBox(height: 10.0),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
@@ -194,6 +126,95 @@ class HomeScreen extends GetView<HomeController> {
                   );
                 }),
 
+                // Adventure Map Banner
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                  child: GestureDetector(
+                    onTap: () {
+                      HapticUtil.light();
+                      Get.toNamed(AppRoutes.learningMap);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+                        ),
+                        borderRadius: BorderRadius.circular(18.0),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF8B5CF6).withOpacity(0.35),
+                            blurRadius: 8.0,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          const Text("🗺️", style: TextStyle(fontSize: 26.0)),
+                          const SizedBox(width: 10.0),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Learning Adventure Map",
+                                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
+                                ),
+                                Text(
+                                  "Follow the trail through 8 magical learning zones!",
+                                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withOpacity(0.85), fontSize: 11.0),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Adaptive "Practice This" Banner (If weak skill exists)
+                GetBuilder<HomeController>(
+                  builder: (ctl) {
+                    final rec = ctl.practiceRecommendation;
+                    if (rec == null) return const SizedBox.shrink();
+
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(16.0),
+                        border: Border.all(color: Colors.amber.withOpacity(0.3)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Text("💪", style: TextStyle(fontSize: 22.0)),
+                          const SizedBox(width: 10.0),
+                          Expanded(
+                            child: Text(
+                              "Let's practice '${rec.title}' today! You can do it!",
+                              style: AppTextStyles.bodySmallBold.copyWith(color: Colors.amberAccent, fontSize: 12.0),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              if (rec.category == 'alphabet') {
+                                Get.toNamed(AppRoutes.alphabet);
+                              } else {
+                                Get.toNamed(AppRoutes.numbers);
+                              }
+                            },
+                            child: const Text("Practice 🚀", style: TextStyle(color: AppColors.gold, fontSize: 12.0)),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+
                 // Daily Challenge Card
                 Obx(() {
                   final info = controller.currentChallengeInfo;
@@ -206,71 +227,46 @@ class HomeScreen extends GetView<HomeController> {
 
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: completed
-                            ? [AppColors.successGreen.withOpacity(0.15), AppColors.mint.withOpacity(0.1)]
-                            : [AppColors.lavender.withOpacity(0.12), AppColors.skyBlue.withOpacity(0.08)],
-                      ),
-                      borderRadius: BorderRadius.circular(18.0),
+                      color: completed
+                          ? AppColors.successGreen.withOpacity(0.12)
+                          : AppColors.lavender.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(16.0),
                       border: Border.all(
                         color: completed
                             ? AppColors.successGreen.withOpacity(0.3)
                             : AppColors.lavender.withOpacity(0.2),
-                        width: 1.5,
                       ),
                     ),
                     child: Row(
                       children: [
-                        // Challenge emoji with glow
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: completed
-                                ? AppColors.successGreen.withOpacity(0.2)
-                                : AppColors.lavender.withOpacity(0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text(
-                              completed ? "✅" : (info['emoji'] as String? ?? "🎯"),
-                              style: const TextStyle(fontSize: 22),
-                            ),
-                          ),
+                        Text(
+                          completed ? "✅" : (info['emoji'] as String? ?? "🎯"),
+                          style: const TextStyle(fontSize: 20),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                completed ? "Challenge Done! 🎉" : "Daily Challenge",
+                                completed ? "Mission Complete! 🎉" : "Today's Mission: ${info['text']}",
                                 style: AppTextStyles.bodySmallBold.copyWith(
-                                  color: completed ? AppColors.successGreen : AppColors.gold,
+                                  color: completed ? AppColors.successGreen : Colors.white,
                                   fontSize: 12,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                info['text'] as String? ?? '',
-                                style: AppTextStyles.bodySmallBold.copyWith(
-                                  color: Colors.white.withOpacity(0.8),
-                                  fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              // Progress bar
+                              const SizedBox(height: 4),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(4),
                                 child: LinearProgressIndicator(
                                   value: challengeProgress,
-                                  backgroundColor: Colors.white.withOpacity(0.1),
+                                  backgroundColor: Colors.white10,
                                   valueColor: AlwaysStoppedAnimation<Color>(
                                     completed ? AppColors.successGreen : AppColors.lavender,
                                   ),
-                                  minHeight: 5,
+                                  minHeight: 4,
                                 ),
                               ),
                             ],
@@ -280,49 +276,43 @@ class HomeScreen extends GetView<HomeController> {
                         Text(
                           "$progress/$target",
                           style: AppTextStyles.bodySmallBold.copyWith(
-                            color: completed ? AppColors.successGreen : Colors.white54,
-                            fontSize: 13,
+                            color: completed ? AppColors.successGreen : Colors.white60,
+                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
-                  )
-                      .animate()
-                      .fadeIn(duration: const Duration(milliseconds: 500))
-                      .slideY(begin: 0.2, end: 0, duration: const Duration(milliseconds: 400));
+                  );
                 }),
-                
-                const SizedBox(height: 4.0),
-                
-                // Module Grid (Reactive)
+
+                // Modules Grid
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
                     child: GetBuilder<HomeController>(
-                      init: controller,
                       builder: (_) {
                         final screenSize = MediaQuery.of(context).size;
                         final bottomInset = MediaQuery.of(context).padding.bottom;
                         final double dynamicAspectRatio = screenSize.height < 680
-                            ? 1.05
-                            : (screenSize.height < 780 ? 1.0 : 0.95);
+                            ? 1.10
+                            : (screenSize.height < 780 ? 1.02 : 0.98);
 
                         return GridView.builder(
                           physics: const BouncingScrollPhysics(),
                           padding: EdgeInsets.only(bottom: 8.0 + (bottomInset > 0 ? bottomInset : 0.0)),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            crossAxisSpacing: 12.0,
-                            mainAxisSpacing: 12.0,
+                            crossAxisSpacing: 10.0,
+                            mainAxisSpacing: 10.0,
                             childAspectRatio: dynamicAspectRatio,
                           ),
                           itemCount: controller.modules.length,
                           itemBuilder: (ctx, i) {
                             final module = controller.modules[i];
                             return ModuleCardWidget(module: module)
-                                .animate(delay: (i * 80).ms)
-                                .slideY(begin: 0.3, end: 0.0, duration: 400.ms, curve: Curves.easeOutBack)
-                                .fadeIn(duration: 400.ms);
+                                .animate(delay: (i * 40).ms)
+                                .slideY(begin: 0.2, duration: 250.ms)
+                                .fadeIn(duration: 250.ms);
                           },
                         );
                       },
@@ -330,27 +320,28 @@ class HomeScreen extends GetView<HomeController> {
                   ),
                 ),
 
-                // Motivational quote bar
+                // Motivational Quote Bar
                 Builder(builder: (ctx) {
                   final bottomInset = MediaQuery.of(ctx).padding.bottom;
                   return Container(
                     margin: EdgeInsets.only(
                       left: 12,
                       right: 12,
-                      top: 4,
-                      bottom: 8 + (bottomInset > 0 ? bottomInset : 0.0),
+                      top: 2,
+                      bottom: 6 + (bottomInset > 0 ? bottomInset : 0.0),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.gold.withOpacity(0.06),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: AppColors.gold.withOpacity(0.12)),
                     ),
                     child: Text(
                       controller.dailyQuote,
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.gold.withOpacity(0.7),
+                        color: AppColors.gold.withOpacity(0.75),
                         fontStyle: FontStyle.italic,
+                        fontSize: 11.0,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -366,7 +357,7 @@ class HomeScreen extends GetView<HomeController> {
 
   Widget _buildHeaderStatCell(String icon, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 5.0),
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(16.0),
@@ -375,17 +366,11 @@ class HomeScreen extends GetView<HomeController> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            icon,
-            style: const TextStyle(fontSize: 16.0),
-          ),
+          Text(icon, style: const TextStyle(fontSize: 15.0)),
           const SizedBox(width: 6.0),
           Text(
             value,
-            style: AppTextStyles.bodySmallBold.copyWith(
-              fontSize: 14.0,
-              color: color,
-            ),
+            style: AppTextStyles.bodySmallBold.copyWith(fontSize: 13.0, color: color),
           ),
         ],
       ),

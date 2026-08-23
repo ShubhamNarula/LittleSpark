@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
@@ -306,7 +307,11 @@ class _RhymePlayerScreenState extends State<RhymePlayerScreen> with SingleTicker
                             HapticUtil.light();
                             _ytController?.pauseVideo();
                             controller.stopAndClosePlayer();
-                            Get.back();
+                            if (Navigator.of(context).canPop()) {
+                              Navigator.of(context).pop();
+                            } else {
+                              Get.offAllNamed(AppRoutes.rhymes);
+                            }
                           },
                           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 22.0),
                         ),

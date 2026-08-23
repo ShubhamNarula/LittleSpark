@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../data/models/letter_model.dart';
+import '../../../data/datasources/phonics_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -18,6 +19,7 @@ class LetterCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardColor = Color(letter.colorHex);
+    final phonics = PhonicsData.getByLetter(letter.letter);
 
     return GestureDetector(
       onTap: onTap,
@@ -28,10 +30,10 @@ class LetterCardWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.0),
           border: isVisited
               ? Border.all(color: AppColors.gold, width: 2.5)
-              : Border.all(color: Colors.white.withOpacity(0.1), width: 1.0),
+              : Border.all(color: Colors.white.withOpacity(0.15), width: 1.0),
           boxShadow: [
             BoxShadow(
-              color: cardColor.withOpacity(0.4),
+              color: cardColor.withOpacity(0.45),
               blurRadius: 8.0,
               offset: const Offset(0, 3),
             ),
@@ -47,15 +49,31 @@ class LetterCardWidget extends StatelessWidget {
                   Text(
                     letter.letter,
                     style: AppTextStyles.displayMedium.copyWith(
-                      fontSize: 38.0,
+                      fontSize: 34.0,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 2.0),
                   Text(
                     letter.emoji,
-                    style: const TextStyle(fontSize: 22.0),
+                    style: const TextStyle(fontSize: 18.0),
                   ),
+                  if (phonics != null)
+                    Container(
+                      margin: const EdgeInsets.only(top: 2.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 1.0),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.25),
+                        borderRadius: BorderRadius.circular(6.0),
+                      ),
+                      child: Text(
+                        phonics.phonicSound,
+                        style: const TextStyle(
+                          fontSize: 10.0,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -63,19 +81,19 @@ class LetterCardWidget extends StatelessWidget {
             // Checkmark overlay for visited items
             if (isVisited)
               Positioned(
-                top: 6,
-                right: 6,
+                top: 4,
+                right: 4,
                 child: Container(
-                  width: 20.0,
-                  height: 20.0,
+                  width: 18.0,
+                  height: 18.0,
                   decoration: const BoxDecoration(
-                    color: AppColors.successGreen,
+                    color: AppColors.gold,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.check,
-                    size: 12.0,
-                    color: Colors.white,
+                    Icons.star,
+                    size: 11.0,
+                    color: AppColors.bgDark,
                   ),
                 ),
               ),

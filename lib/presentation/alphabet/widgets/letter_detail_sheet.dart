@@ -2,25 +2,74 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../data/models/letter_model.dart';
+import '../../../data/models/phonics_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../alphabet_controller.dart';
+import '../letter_tracing_screen.dart';
 import 'slicing_emoji_widget.dart';
 import 'fill_missing_letter_game.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../../../services/progress_service.dart';
+import '../../../services/skill_mastery_service.dart';
+import '../../../services/audio_service.dart';
+import '../../../services/kid_voice_service.dart';
 
-class LetterDetailSheet extends StatelessWidget {
+class LetterDetailSheet extends StatefulWidget {
   final LetterModel letter;
+  final PhonicsModel phonics;
 
   const LetterDetailSheet({
     Key? key,
     required this.letter,
+    required this.phonics,
   }) : super(key: key);
+
+  @override
+  State<LetterDetailSheet> createState() => _LetterDetailSheetState();
+}
+
+class _LetterDetailSheetState extends State<LetterDetailSheet> {
+  int? _selectedQuizIndex;
+  bool? _isQuizCorrect;
+
+  void _handleQuizAnswer(int index) {
+    if (_selectedQuizIndex != null) return;
+
+    HapticUtil.light();
+    final isCorrect = index == widget.phonics.correctQuizIndex;
+
+    setState(() {
+      _selectedQuizIndex = index;
+      _isQuizCorrect = isCorrect;
+    });
+
+    if (isCorrect) {
+      AudioService.to.playStar();
+      ProgressService.to.addXP(15);
+      ProgressService.to.addStar();
+      SkillMasteryService.to.recordAttempt(
+        skillId: 'letter_${widget.letter.letter.toLowerCase()}_quiz',
+        category: 'alphabet',
+        title: 'Letter ${widget.letter.letter} Quiz',
+        isCorrect: true,
+      );
+    } else {
+      SkillMasteryService.to.recordAttempt(
+        skillId: 'letter_${widget.letter.letter.toLowerCase()}_quiz',
+        category: 'alphabet',
+        title: 'Letter ${widget.letter.letter} Quiz',
+        isCorrect: false,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<AlphabetController>();
-    final letterColor = Color(letter.colorHex);
+    final letterColor = Color(widget.letter.colorHex);
+    final mastery = SkillMasteryService.to.getMastery('letter_${widget.letter.letter.toLowerCase()}');
+    final masteryPercent = mastery?.masteryPercent ?? 40.0;
 
     return Container(
       decoration: const BoxDecoration(
@@ -31,8 +80,8 @@ class LetterDetailSheet extends StatelessWidget {
         ),
       ),
       child: DraggableScrollableSheet(
-        initialChildSize: 0.85,
-        minChildSize: 0.5,
+        initialChildSize: 0.90,
+        minChildSize: 0.55,
         maxChildSize: 0.95,
         expand: false,
         builder: (ctx, scrollController) {
@@ -51,145 +100,373 @@ class LetterDetailSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2.0),
                   ),
                 ),
-                const SizedBox(height: 16.0),
-
-                // Big slicing Emoji (Interactive!)
-                SlicingEmojiWidget(
-                  emoji: letter.emoji,
-                  size: 90.0,
-                )
-                    .animate()
-                    .scale(
-                      begin: const Offset(0.0, 0.0),
-                      end: const Offset(1.0, 1.0),
-                      duration: 600.ms,
-                      curve: Curves.elasticOut,
-                    ),
                 const SizedBox(height: 12.0),
 
-                // Huge Letter with soft rotation sway loop
-                Text(
-                  letter.letter,
-                  style: AppTextStyles.displayLarge.copyWith(
-                    fontSize: 100.0,
-                    color: letterColor,
+                // Mastery Status Bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                        decoration: BoxDecoration(
+                          color: AppColors.gold.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12.0),
+                          border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Text("🏆", style: TextStyle(fontSize: 14.0)),
+                            const SizedBox(width: 4.0),
+                            Text(
+                              mastery?.tierLabel ?? "Explorer 🧭",
+                              style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        "${masteryPercent.toInt()}% Mastered",
+                        style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70),
+                      ),
+                    ],
                   ),
-                )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .rotate(
-                      begin: -0.02,
-                      end: 0.02,
-                      duration: const Duration(seconds: 2),
-                      curve: Curves.easeInOut,
+                ),
+                const SizedBox(height: 12.0),
+
+                // Big slicing Emoji (Interactive!)
+                GestureDetector(
+                  onTap: () {
+                    HapticUtil.light();
+                    AudioService.to.playTap();
+                    controller.speak(widget.letter.word);
+                  },
+                  child: SlicingEmojiWidget(
+                    emoji: widget.letter.emoji,
+                    size: 85.0,
+                  ).animate().scale(
+                        begin: const Offset(0.0, 0.0),
+                        end: const Offset(1.0, 1.0),
+                        duration: 500.ms,
+                        curve: Curves.elasticOut,
+                      ),
+                ),
+                const SizedBox(height: 8.0),
+
+                // Huge Letter with soft rotation sway loop
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        HapticUtil.light();
+                        AudioService.to.playTap();
+                        controller.speak("Letter ${widget.letter.letter}");
+                      },
+                      child: Text(
+                        widget.letter.letter,
+                        style: AppTextStyles.displayLarge.copyWith(
+                          fontSize: 90.0,
+                          color: letterColor,
+                        ),
+                      ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(
+                            begin: -0.02,
+                            end: 0.02,
+                            duration: const Duration(seconds: 2),
+                            curve: Curves.easeInOut,
+                          ),
                     ),
+                    const SizedBox(width: 12.0),
+                    GestureDetector(
+                      onTap: () {
+                        HapticUtil.light();
+                        AudioService.to.playTap();
+                        controller.speak("${widget.letter.letter} says ${widget.phonics.phoneticSpelling}");
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+                        decoration: BoxDecoration(
+                          color: letterColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(16.0),
+                          border: Border.all(color: letterColor.withOpacity(0.5)),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              "Phonics Sound 🔊",
+                              style: AppTextStyles.bodySmall.copyWith(color: Colors.white70, fontSize: 11.0),
+                            ),
+                            Text(
+                              widget.phonics.phonicSound,
+                              style: AppTextStyles.displaySmall.copyWith(
+                                fontSize: 22.0,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 4.0),
-                
+
                 // Lowercase and Uppercase guide
                 Text(
-                  "${letter.letter.toLowerCase()}   ${letter.letter.toUpperCase()}",
+                  "${widget.letter.letter.toLowerCase()}   ${widget.letter.letter.toUpperCase()}",
                   style: AppTextStyles.bodyExtraLarge.copyWith(
                     color: Colors.white.withOpacity(0.6),
                   ),
                 ),
-                const SizedBox(height: 20.0),
+                const SizedBox(height: 16.0),
 
-                // Word Display
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-                  margin: const EdgeInsets.symmetric(horizontal: 24.0),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20.0),
-                  ),
-                  child: Text(
-                    "${letter.letter} is for ${letter.word}",
-                    style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 24.0),
-                    textAlign: TextAlign.center,
+                // Phonics & Word Story Display
+                GestureDetector(
+                  onTap: () {
+                    HapticUtil.light();
+                    AudioService.to.playTap();
+                    controller.speak("${widget.letter.letter} is for ${widget.letter.word}. ${widget.phonics.exampleSentence}");
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(20.0),
+                      border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          "${widget.letter.letter} is for ${widget.letter.word}",
+                          style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 22.0),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4.0),
+                        Text(
+                          widget.phonics.exampleSentence,
+                          style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16.0),
 
-                // Fun Fact Container
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.gold.withOpacity(0.2),
-                        AppColors.warningOrange.withOpacity(0.2),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16.0),
-                  ),
+                // Interactive Action Buttons Row (Hear Phonics & Trace Letter)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Row(
                     children: [
-                      const Text(
-                        "💡",
-                        style: TextStyle(fontSize: 24.0),
-                      ),
-                      const SizedBox(width: 10.0),
+                      // 1. Phonics Narration Button
                       Expanded(
-                        child: Text(
-                          letter.funFact,
-                          style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticUtil.light();
+                            AudioService.to.playTap();
+                            controller.speakPhonicsNarration(widget.phonics);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14.0),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppColors.coral, AppColors.warningOrange],
+                              ),
+                              borderRadius: BorderRadius.circular(16.0),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.coral.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text("🔊", style: TextStyle(fontSize: 20.0)),
+                                const SizedBox(width: 6.0),
+                                Text(
+                                  "Hear Phonics",
+                                  style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white, fontSize: 14.0),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12.0),
+
+                      // 2. Trace This Letter Button
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticUtil.light();
+                            AudioService.to.playTap();
+                            Get.back();
+                            Get.to(() => LetterTracingScreen(
+                                  initialIndex: widget.letter.letter.codeUnitAt(0) - 65,
+                                ));
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 14.0),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppColors.lavender, AppColors.skyBlue],
+                              ),
+                              borderRadius: BorderRadius.circular(16.0),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.lavender.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text("✍️", style: TextStyle(fontSize: 20.0)),
+                                const SizedBox(width: 6.0),
+                                Text(
+                                  "Trace ${widget.letter.letter}",
+                                  style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white, fontSize: 14.0),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20.0),
+                const SizedBox(height: 16.0),
 
-                // Speak Button
+                // 3. Mini Recognition Quiz: "Can you find Apple?"
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.all(16.0),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgMid,
+                    borderRadius: BorderRadius.circular(20.0),
+                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Text("🎯", style: TextStyle(fontSize: 20.0)),
+                          const SizedBox(width: 8.0),
+                          Text(
+                            "Find the word for '${widget.letter.letter}'",
+                            style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12.0),
+                      Wrap(
+                        spacing: 8.0,
+                        runSpacing: 8.0,
+                        children: List.generate(widget.phonics.quizOptions.length, (index) {
+                          final option = widget.phonics.quizOptions[index];
+                          final isSelected = _selectedQuizIndex == index;
+                          final isCorrect = index == widget.phonics.correctQuizIndex;
+
+                          Color btnColor = Colors.white.withOpacity(0.08);
+                          if (isSelected) {
+                            btnColor = isCorrect ? AppColors.mint : Colors.orangeAccent;
+                          }
+
+                          return GestureDetector(
+                            onTap: () => _handleQuizAnswer(index),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+                              decoration: BoxDecoration(
+                                color: btnColor,
+                                borderRadius: BorderRadius.circular(14.0),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? (isCorrect ? AppColors.mint : Colors.orangeAccent)
+                                      : Colors.white.withOpacity(0.15),
+                                ),
+                              ),
+                              child: Text(
+                                option,
+                                style: AppTextStyles.bodySmallBold.copyWith(
+                                  color: isSelected && isCorrect ? AppColors.bgDark : Colors.white,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      if (_isQuizCorrect != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10.0),
+                          child: Text(
+                            _isQuizCorrect! ? "🌟 Correct! +15 XP" : "✨ Great try! Look at the top image!",
+                            style: AppTextStyles.bodySmallBold.copyWith(
+                              color: _isQuizCorrect! ? AppColors.mint : Colors.orangeAccent,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+
+                // Fun Fact Container
                 GestureDetector(
-                  onTap: () => controller.speak("${letter.letter}, ${letter.word}"),
+                  onTap: () {
+                    HapticUtil.light();
+                    AudioService.to.playTap();
+                    controller.speak(widget.letter.funFact);
+                  },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 14.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [AppColors.coral, AppColors.warningOrange],
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.gold.withOpacity(0.18),
+                          AppColors.warningOrange.withOpacity(0.18),
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(16.0),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.coral.withOpacity(0.4),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          "🔊",
-                          style: TextStyle(fontSize: 24.0),
-                        ),
-                        const SizedBox(width: 8.0),
-                        Text(
-                          "Hear it!",
-                          style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white),
+                        const Text("💡", style: TextStyle(fontSize: 22.0)),
+                        const SizedBox(width: 10.0),
+                        Expanded(
+                          child: Text(
+                            widget.letter.funFact,
+                            style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20.0),
+                const SizedBox(height: 16.0),
 
                 // Solve Puzzle Button
                 GestureDetector(
                   onTap: () {
                     HapticUtil.light();
-                    Get.back(); // close letter sheet
+                    AudioService.to.playTap();
+                    Get.back();
                     Get.dialog(
-                      FillMissingLetterGame(letter: letter),
+                      FillMissingLetterGame(letter: widget.letter),
                       barrierDismissible: false,
                     );
                   },
                   child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24.0),
-                    padding: const EdgeInsets.symmetric(vertical: 18.0),
+                    margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [AppColors.mint, Color(0xFF44A08D)],
@@ -197,31 +474,26 @@ class LetterDetailSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20.0),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.mint.withOpacity(0.4),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                          color: AppColors.mint.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
                         ),
                       ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          "🧩",
-                          style: TextStyle(fontSize: 26.0),
-                        ),
+                        const Text("🧩", style: TextStyle(fontSize: 24.0)),
                         const SizedBox(width: 8.0),
                         Text(
                           "Play Spelling Puzzle!",
-                          style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 18.0),
+                          style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 16.0),
                         ),
                       ],
                     ),
                   ),
-                )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(begin: const Offset(0.97, 0.97), end: const Offset(1.03, 1.03), duration: const Duration(milliseconds: 1500), curve: Curves.easeInOut),
-                const SizedBox(height: 32.0),
+                ),
+                const SizedBox(height: 28.0),
               ],
             ),
           );

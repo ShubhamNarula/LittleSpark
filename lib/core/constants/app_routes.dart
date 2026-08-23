@@ -19,4 +19,16 @@ class AppRoutes {
   static const String learningAdventure = '/learning-adventure';
   static const String learningAdventureGame = '/learning-adventure-game';
   static const String learningAdventureResult = '/learning-adventure-result';
+
+  // Next-Gen Learning Modules
+  static const String letterTracing = '/letter-tracing';
+  static const String numberTracing = '/number-tracing';
+  static const String earlyMath = '/early-math';
+  static const String firstWords = '/first-words';
+  static const String bodyParts = '/body-parts';
+  static const String spaceExplorer = '/space-explorer';
+  static const String storyHaven = '/story-haven';
+  static const String learningMap = '/learning-map';
+  static const String listenChoose = '/listen-choose';
+  static const String patternLogic = '/pattern-logic';
 }

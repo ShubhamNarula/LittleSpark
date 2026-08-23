@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../../core/constants/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/models/skill_mastery_model.dart';
 import '../../services/progress_service.dart';
+import '../../services/skill_mastery_service.dart';
 
 class ModuleInfo {
   final String name;
@@ -25,6 +27,7 @@ class ModuleInfo {
 
 class HomeController extends GetxController {
   final ProgressService _progress = ProgressService.to;
+  final SkillMasteryService _mastery = SkillMasteryService.to;
 
   RxInt get totalStars => _progress.totalStarsRx;
   RxSet<String> get unlockedBadges => _progress.unlockedBadges;
@@ -41,6 +44,12 @@ class HomeController extends GetxController {
   RxBool get dailyChallengeCompleted => _progress.dailyChallengeCompletedRx;
 
   Map<String, dynamic>? get currentChallengeInfo => _progress.currentChallengeInfo;
+
+  /// Adaptive skill needing practice
+  SkillMastery? get practiceRecommendation {
+    final list = _mastery.getNeedsPracticeList(limit: 1);
+    return list.isNotEmpty ? list.first : null;
+  }
 
   late final List<ModuleInfo> modules;
 
@@ -108,14 +117,21 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Setup module metrics definitions
+    // Setup rich next-gen module catalog
     modules = [
       ModuleInfo(
-        name: 'A to Z 🔤',
+        name: 'Phonics A to Z 🔤',
         route: AppRoutes.alphabet,
         emoji: '🔤',
         colors: AppColors.alphabetGradient,
         getProgress: () => _progress.visitedLetters.length / 26.0,
+      ),
+      ModuleInfo(
+        name: 'Trace Letters ✍️',
+        route: AppRoutes.letterTracing,
+        emoji: '✍️',
+        colors: const [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+        getProgress: () => (_progress.visitedLetters.length / 26.0) * 0.8,
       ),
       ModuleInfo(
         name: 'Count 1-100 🔢',
@@ -123,6 +139,48 @@ class HomeController extends GetxController {
         emoji: '🔢',
         colors: AppColors.numbersGradient,
         getProgress: () => _progress.visitedNumbers.length / 100.0,
+      ),
+      ModuleInfo(
+        name: 'Early Math ➕',
+        route: AppRoutes.earlyMath,
+        emoji: '➕',
+        colors: const [Color(0xFF10B981), Color(0xFF3B82F6)],
+        getProgress: () => (_progress.visitedNumbers.length / 50.0).clamp(0.0, 1.0),
+      ),
+      ModuleInfo(
+        name: 'First Words 🗣️',
+        route: AppRoutes.firstWords,
+        emoji: '🗣️',
+        colors: const [Color(0xFFEC4899), Color(0xFFF97316)],
+        getProgress: () => (_progress.voicePracticeCount / 15.0).clamp(0.0, 1.0),
+      ),
+      ModuleInfo(
+        name: 'Body Parts 👦',
+        route: AppRoutes.bodyParts,
+        emoji: '👦',
+        colors: const [Color(0xFFF43F5E), Color(0xFFFB923C)],
+        getProgress: () => 0.6,
+      ),
+      ModuleInfo(
+        name: 'Story Haven 📚',
+        route: AppRoutes.storyHaven,
+        emoji: '📚',
+        colors: const [Color(0xFF059669), Color(0xFF10B981)],
+        getProgress: () => (_progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
+      ),
+      ModuleInfo(
+        name: 'Space Explorer 🚀',
+        route: AppRoutes.spaceExplorer,
+        emoji: '🚀',
+        colors: const [Color(0xFF312E81), Color(0xFF8B5CF6)],
+        getProgress: () => 0.75,
+      ),
+      ModuleInfo(
+        name: 'Listen & Choose 🎧',
+        route: AppRoutes.listenChoose,
+        emoji: '🎧',
+        colors: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+        getProgress: () => (_progress.miniGamesPlayed / 10.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(
         name: 'Colors & Shapes 🎨',
@@ -146,11 +204,11 @@ class HomeController extends GetxController {
         getProgress: () => _progress.visitedFruits.length / 35.0,
       ),
       ModuleInfo(
-        name: 'Say It! 🎤',
-        route: AppRoutes.voice,
-        emoji: '🎤',
-        colors: AppColors.voiceGradient,
-        getProgress: () => _progress.voicePracticeCount / 10.0,
+        name: 'Mini Games 🎮',
+        route: AppRoutes.miniGames,
+        emoji: '🎮',
+        colors: AppColors.miniGamesGradient,
+        getProgress: () => _progress.miniGamesPlayed / 20.0,
       ),
       ModuleInfo(
         name: 'My Rewards 🏅',
@@ -159,46 +217,10 @@ class HomeController extends GetxController {
         colors: AppColors.rewardsGradient,
         getProgress: () => _progress.unlockedBadges.length / 8.0,
       ),
-      ModuleInfo(
-        name: 'Mini Games 🎮',
-        route: AppRoutes.miniGames,
-        emoji: '🎮',
-        colors: AppColors.miniGamesGradient,
-        getProgress: () => _progress.miniGamesPlayed / 20.0,
-      ),
-      ModuleInfo(
-        name: 'Find A-Z 🔤',
-        route: AppRoutes.alphabetFind,
-        emoji: '🔍',
-        colors: const [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
-        getProgress: () => alphabetFindProgress,
-      ),
-      ModuleInfo(
-        name: 'Find 1-100 🔢',
-        route: AppRoutes.numbersFind,
-        emoji: '🔎',
-        colors: const [Color(0xFF4ECDC4), Color(0xFF44A08D)],
-        getProgress: () => numbersFindProgress,
-      ),
-      ModuleInfo(
-        name: 'Rhymes & Poems 🎵',
-        route: AppRoutes.rhymes,
-        emoji: '🎵',
-        colors: AppColors.rhymesGradient,
-        getProgress: () => _progress.visitedRhymes.length / 20.0,
-      ),
-      ModuleInfo(
-        name: 'Learning Adventure 🏃',
-        route: AppRoutes.learningAdventure,
-        emoji: '🏃',
-        colors: AppColors.adventureGradient,
-        getProgress: () => _progress.adventureProgress,
-      ),
     ];
   }
 
   void refreshProgress() {
-    // Notify GetX to rebuild reactive widgets relying on progress service
     update();
   }
 }

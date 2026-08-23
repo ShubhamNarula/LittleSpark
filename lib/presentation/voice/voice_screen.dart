@@ -21,7 +21,7 @@ class VoiceScreen extends GetView<VoiceController> {
       body: Column(
         children: [
           // Gradient App Bar
-          const GradientAppBar(
+          GradientAppBar(
             title: "Say It! 🎤",
             gradient: AppColors.voiceGradient,
           ),

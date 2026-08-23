@@ -25,6 +25,20 @@ class MiniGamesController extends GetxController {
 
   final List<MiniGameInfo> games = [
     MiniGameInfo(
+      name: 'Listen & Choose',
+      emoji: '🎧',
+      description: 'Listen to the audio cue and tap the match!',
+      difficultyStars: 1,
+      gameId: 'listen_choose',
+    ),
+    MiniGameInfo(
+      name: 'Pattern & Logic',
+      emoji: '🧩',
+      description: 'Solve sequence patterns and odd one out!',
+      difficultyStars: 2,
+      gameId: 'pattern_logic',
+    ),
+    MiniGameInfo(
       name: 'Bubble Pop ABCs',
       emoji: '🫧',
       description: 'Pop the right letter bubbles!',
@@ -72,13 +86,6 @@ class MiniGamesController extends GetxController {
       description: 'Solve magical math problems!',
       difficultyStars: 3,
       gameId: 'math_wizard',
-    ),
-    MiniGameInfo(
-      name: 'Pattern Match',
-      emoji: '🧩',
-      description: 'Find what comes next!',
-      difficultyStars: 2,
-      gameId: 'pattern_match',
     ),
     MiniGameInfo(
       name: 'Daily Spin',

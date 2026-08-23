@@ -17,8 +17,8 @@ class NumbersFindScreen extends GetView<NumbersFindController> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const GradientAppBar(
-            title: "Find the Number! 🔢",
+          GradientAppBar(
+            title: "Find Numbers 🔢",
             gradient: AppColors.numbersGradient,
             showLeading: true,
           ),

@@ -28,8 +28,8 @@ class RhymesScreen extends GetView<RhymesController> {
       body: Column(
         children: [
           // Gradient App Bar (No SafeArea around Column)
-          const GradientAppBar(
-            title: "Rhymes & Poems 🎵",
+          GradientAppBar(
+            title: "Rhyme Time 🎵",
             gradient: AppColors.rhymesGradient,
             showLeading: true,
           ),

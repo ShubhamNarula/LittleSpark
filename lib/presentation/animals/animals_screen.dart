@@ -26,8 +26,8 @@ class AnimalsScreen extends GetView<AnimalsController> {
           Column(
             children: [
               // Gradient App Bar
-              const GradientAppBar(
-                title: "Animal Kingdom 🐾",
+              GradientAppBar(
+                title: "Animal Kingdom 🦁",
                 gradient: AppColors.animalsGradient,
               ),
 

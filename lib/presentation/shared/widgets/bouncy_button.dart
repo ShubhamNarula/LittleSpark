@@ -19,33 +19,20 @@ class _BouncyButtonState extends State<BouncyButton> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) {
-        setState(() {
-          _scale = 0.93;
-        });
-      },
-      onTapUp: (_) {
-        setState(() {
-          _scale = 1.0;
-        });
-        // Optional slight delay to let the scale animation finish bounce back
-        Future.delayed(const Duration(milliseconds: 80), () {
-          if (mounted) {
-            widget.onTap();
-          }
-        });
-      },
-      onTapCancel: () {
-        setState(() {
-          _scale = 1.0;
-        });
-      },
-      child: AnimatedScale(
-        scale: _scale,
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeOut,
-        child: widget.child,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _scale = 0.92),
+        onTapUp: (_) => setState(() => _scale = 1.0),
+        onTapCancel: () => setState(() => _scale = 1.0),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _scale,
+          duration: const Duration(milliseconds: 100),
+          curve: Curves.easeOut,
+          child: widget.child,
+        ),
       ),
     );
   }
