@@ -10,6 +10,7 @@ import '../../../services/audio_service.dart';
 import '../../../services/kid_voice_service.dart';
 import '../../../services/progress_service.dart';
 import '../../../services/skill_mastery_service.dart';
+import '../../../services/tts_service.dart';
 import '../../shared/widgets/gradient_app_bar.dart';
 
 class StoryReaderScreen extends StatefulWidget {
@@ -24,7 +25,7 @@ class StoryReaderScreen extends StatefulWidget {
   State<StoryReaderScreen> createState() => _StoryReaderScreenState();
 }
 
-class _StoryReaderScreenState extends State<StoryReaderScreen> {
+class _StoryReaderScreenState extends State<StoryReaderScreen> with WidgetsBindingObserver {
   late ConfettiController _confetti;
   int _currentSceneIndex = 0;
   int? _selectedAnswerIndex;
@@ -34,14 +35,28 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _confetti = ConfettiController(duration: const Duration(seconds: 3));
     _playCurrentSceneNarration();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      KidVoiceService.to.stop();
+      TtsService.to.stop();
+    }
+  }
+
   void _playCurrentSceneNarration() {
+    KidVoiceService.to.stop();
     final scene = widget.story.scenes[_currentSceneIndex];
     Future.delayed(const Duration(milliseconds: 300), () {
-      KidVoiceService.to.speak(scene.narration);
+      if (mounted) {
+        KidVoiceService.to.speak(scene.narration);
+      }
     });
   }
 
@@ -112,6 +127,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     ProgressService.to.addCoins(40);
     ProgressService.to.addXP(60);
     ProgressService.to.addStar();
+    ProgressService.to.advanceDailyChallengeManual('read_stories');
 
     SkillMasteryService.to.recordAttempt(
       skillId: widget.story.id,
@@ -150,6 +166,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
           Center(
             child: ElevatedButton(
               onPressed: () {
+                KidVoiceService.to.stop();
+                TtsService.to.stop();
                 Navigator.of(ctx).pop();
                 Navigator.of(context).pop();
               },
@@ -171,7 +189,10 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _confetti.dispose();
+    KidVoiceService.to.stop();
+    TtsService.to.stop();
     super.dispose();
   }
 
@@ -180,21 +201,36 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     final scene = widget.story.scenes[_currentSceneIndex];
     final storyColor = Color(widget.story.colorHex);
 
-    return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              GradientAppBar(
-                title: widget.story.title,
-                gradient: [storyColor, storyColor.withOpacity(0.7)],
-                showLeading: true,
-                trailing: IconButton(
-                  onPressed: _playCurrentSceneNarration,
-                  icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        KidVoiceService.to.stop();
+        TtsService.to.stop();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgDark,
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                GradientAppBar(
+                  title: widget.story.title,
+                  gradient: [storyColor, storyColor.withOpacity(0.7)],
+                  showLeading: true,
+                  onLeadingPressed: () {
+                    KidVoiceService.to.stop();
+                    TtsService.to.stop();
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else {
+                      Get.back();
+                    }
+                  },
+                  trailing: IconButton(
+                    onPressed: _playCurrentSceneNarration,
+                    icon: const Icon(Icons.volume_up_rounded, color: Colors.white),
+                  ),
                 ),
-              ),
 
               // Progress dots
               Padding(
@@ -412,6 +448,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

@@ -5,6 +5,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/progress_service.dart';
 import '../../../services/skill_mastery_service.dart';
+import '../../../services/premium_tts_service.dart';
 
 class ParentZoneDialog extends StatefulWidget {
   const ParentZoneDialog({Key? key}) : super(key: key);
@@ -210,7 +211,53 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
             Column(
               children: needsPractice.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", Colors.amberAccent)).toList(),
             ),
-          const SizedBox(height: 20.0),
+          // Voice Engine & Quality Test
+          const SizedBox(height: 18.0),
+          Container(
+            padding: const EdgeInsets.all(14.0),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.06),
+              borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: AppColors.lavender.withOpacity(0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.record_voice_over_rounded, color: AppColors.lavender, size: 18.0),
+                    const SizedBox(width: 8.0),
+                    Text(
+                      "Voice Engine Test 🎙️",
+                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.lavender),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6.0),
+                Text(
+                  "Test human-like Neural/Studio voices live:",
+                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white60, fontSize: 11.0),
+                ),
+                const SizedBox(height: 10.0),
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 8.0,
+                  children: [
+                    _buildVoiceTestButton("Great job! 🌟", () {
+                      PremiumTtsService.to.speak("Great job!");
+                    }),
+                    _buildVoiceTestButton("A is for Apple 🍎", () {
+                      PremiumTtsService.to.speak("A is for Apple");
+                    }),
+                    _buildVoiceTestButton("बहुत बढ़िया! 🇮🇳", () {
+                      PremiumTtsService.to.speak("बहुत बढ़िया!");
+                    }),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18.0),
 
           // Reset progress action
           OutlinedButton.icon(
@@ -289,6 +336,30 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
             child: Text(percent, style: AppTextStyles.bodySmallBold.copyWith(color: color, fontSize: 11.0)),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVoiceTestButton(String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: () {
+        HapticUtil.light();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+        decoration: BoxDecoration(
+          color: AppColors.lavender.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(10.0),
+          border: Border.all(color: AppColors.lavender.withOpacity(0.4)),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.bodySmallBold.copyWith(
+            color: Colors.white,
+            fontSize: 12.0,
+          ),
+        ),
       ),
     );
   }

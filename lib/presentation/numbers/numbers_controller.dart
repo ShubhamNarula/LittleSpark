@@ -28,8 +28,38 @@ class NumbersController extends GetxController {
   final RxInt currentRangeIndex = 0.obs;
   final RxList<NumberModel> numbersList = <NumberModel>[].obs;
 
-  // Tab State
-  final RxInt activeTab = 0.obs; // 0: Learn, 1: Play Games
+  // Tab State: 0: Learn Grid, 1: Trace Numbers ✍️, 2: Play Games 🎮
+  final RxInt activeTab = 0.obs;
+
+  // Number Tracing State (1 to 20)
+  final RxInt currentTracingNumber = 1.obs;
+
+  void setTracingNumber(int num) {
+    if (num >= 1 && num <= 20) {
+      currentTracingNumber.value = num;
+      activeTab.value = 1;
+    }
+  }
+
+  void nextTracingNumber() {
+    if (currentTracingNumber.value < 20) {
+      currentTracingNumber.value++;
+    }
+  }
+
+  void prevTracingNumber() {
+    if (currentTracingNumber.value > 1) {
+      currentTracingNumber.value--;
+    }
+  }
+
+  void onNumberTracingCompleted() {
+    final num = currentTracingNumber.value;
+    _progress.addVisitedNumber(num);
+    _progress.addXP(20);
+    _progress.addStar();
+    _progress.addCoins(5);
+  }
 
   // Count Along State
   RxBool isCountAlongMode = false.obs;

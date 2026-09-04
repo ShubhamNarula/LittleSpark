@@ -122,118 +122,122 @@ class ColorsShapesScreen extends GetView<ColorsShapesController> {
   }
 
   Widget _buildColoringBookTab(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 12.0),
-        // Horizontal list of painting objects
-        SizedBox(
-          height: 48.0,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            itemCount: controller.paintingObjects.length,
-            itemBuilder: (ctx, index) {
-              final obj = controller.paintingObjects[index];
-              return Obx(() {
-                final isSelected = controller.activePaintingObject.value == obj;
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: BouncyButton(
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 24.0),
+      child: Column(
+        children: [
+          const SizedBox(height: 10.0),
+          // Horizontal list of painting objects (Lion, Cheetah, Elephant, etc.)
+          SizedBox(
+            height: 48.0,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              itemCount: controller.paintingObjects.length,
+              itemBuilder: (ctx, index) {
+                final obj = controller.paintingObjects[index];
+                return Obx(() {
+                  final isSelected = controller.activePaintingObject.value == obj;
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                    child: BouncyButton(
+                      onTap: () {
+                        HapticUtil.light();
+                        controller.activePaintingObject.value = obj;
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.06),
+                          borderRadius: BorderRadius.circular(16.0),
+                          border: Border.all(
+                            color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.12),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          obj,
+                          style: AppTextStyles.bodySmallBold.copyWith(
+                            fontSize: 14.0,
+                            color: isSelected ? AppColors.bgDark : Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                });
+              },
+            ),
+          ),
+          const SizedBox(height: 12.0),
+
+          // Interactive Canvas with Target Dummy Reference Guide
+          Obx(() => ColoringCanvasWidget(
+                activeObject: controller.activePaintingObject.value,
+                activeColor: controller.activeColor.value,
+              )),
+          const SizedBox(height: 16.0),
+
+          // Paint Color Palette Tray
+          Text(
+            "Color Tray 🎨",
+            style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.white70),
+          ),
+          const SizedBox(height: 8.0),
+          SizedBox(
+            height: 60.0,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              itemCount: controller.colorsList.length,
+              itemBuilder: (ctx, index) {
+                final colorItem = controller.colorsList[index];
+                final col = Color(colorItem.colorHex);
+                
+                return Obx(() {
+                  final isSelected = controller.activeColor.value.value == col.value;
+                  return GestureDetector(
                     onTap: () {
                       HapticUtil.light();
-                      controller.activePaintingObject.value = obj;
+                      controller.selectPaletteColor(colorItem);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      margin: const EdgeInsets.symmetric(horizontal: 6.0),
+                      width: 44.0,
+                      height: 44.0,
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.06),
-                        borderRadius: BorderRadius.circular(16.0),
+                        color: col,
+                        shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.12),
-                          width: 1.5,
+                          color: isSelected ? Colors.white : Colors.transparent,
+                          width: 3.0,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: col.withOpacity(0.4),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        obj,
-                        style: AppTextStyles.bodySmallBold.copyWith(
-                          fontSize: 14.0,
-                          color: isSelected ? AppColors.bgDark : Colors.white,
-                        ),
-                      ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 20.0,
+                            )
+                          : null,
                     ),
-                  ),
-                );
-              });
-            },
+                  );
+                });
+              },
+            ),
           ),
-        ),
-        const SizedBox(height: 16.0),
-
-        // Interactive Canvas
-        Obx(() => ColoringCanvasWidget(
-              activeObject: controller.activePaintingObject.value,
-              activeColor: controller.activeColor.value,
-            )),
-        const SizedBox(height: 20.0),
-
-        // Paint Color Palette Tray
-        Text(
-          "Color Tray 🎨",
-          style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.white70),
-        ),
-        const SizedBox(height: 8.0),
-        SizedBox(
-          height: 60.0,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            itemCount: controller.colorsList.length,
-            itemBuilder: (ctx, index) {
-              final colorItem = controller.colorsList[index];
-              final col = Color(colorItem.colorHex);
-              
-              return Obx(() {
-                final isSelected = controller.activeColor.value.value == col.value;
-                return GestureDetector(
-                  onTap: () {
-                    HapticUtil.light();
-                    controller.selectPaletteColor(colorItem);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6.0),
-                    width: 44.0,
-                    height: 44.0,
-                    decoration: BoxDecoration(
-                      color: col,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected ? Colors.white : Colors.transparent,
-                        width: 3.0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: col.withOpacity(0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: isSelected
-                        ? const Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 20.0,
-                          )
-                        : null,
-                  ),
-                );
-              });
-            },
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

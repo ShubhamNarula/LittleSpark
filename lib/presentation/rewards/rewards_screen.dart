@@ -135,11 +135,70 @@ class RewardsScreen extends GetView<RewardsController> {
                 ),
               ),
 
+              // Sticker Book Navigation Card
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                child: GestureDetector(
+                  onTap: () {
+                    HapticUtil.light();
+                    Get.toNamed(AppRoutes.stickerBook);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20.0),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFD946EF).withOpacity(0.35),
+                          blurRadius: 10.0,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const Text("📖", style: TextStyle(fontSize: 32.0)),
+                        const SizedBox(width: 14.0),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Magic Sticker Book ✨",
+                                style: AppTextStyles.bodyMediumBold.copyWith(
+                                  color: Colors.white,
+                                  fontFamily: 'FredokaOne',
+                                  fontSize: 16.0,
+                                ),
+                              ),
+                              const SizedBox(height: 2.0),
+                              Text(
+                                "Collect special animated stickers & complete albums!",
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: Colors.white.withOpacity(0.85),
+                                  fontSize: 11.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
               const Divider(color: Colors.white24, height: 1.0),
 
               // Badges Grid Section Header
               Padding(
-                padding: const EdgeInsets.only(left: 16.0, top: 16.0, right: 16.0),
+                padding: const EdgeInsets.only(left: 16.0, top: 12.0, right: 16.0),
                 child: Text(
                   "My Badges 🏅",
                   style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 20.0),

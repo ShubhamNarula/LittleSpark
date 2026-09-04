@@ -7,6 +7,8 @@ import '../shared/widgets/gradient_app_bar.dart';
 import '../shared/widgets/progress_chip_widget.dart';
 import '../shared/widgets/confetti_overlay_widget.dart';
 import '../shared/widgets/bouncy_button.dart';
+import '../shared/widgets/tracing_canvas_widget.dart';
+import '../../data/datasources/numbers_data.dart';
 import '../../core/utils/haptic_util.dart';
 import 'numbers_controller.dart';
 import '../../services/tts_service.dart';
@@ -26,9 +28,8 @@ class NumbersScreen extends GetView<NumbersController> {
 
   @override
   Widget build(BuildContext context) {
-    // Reset active tab to Learn Grid (0) on entry and stop any speech
+    // Stop any speech on initial entry
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.activeTab.value = 0;
       TtsService.to.stop();
     });
 
@@ -56,7 +57,7 @@ class NumbersScreen extends GetView<NumbersController> {
                   top: false,
                   child: Column(
                     children: [
-                      // Tab Select Bar
+                      // Tab Select Bar (3 Tabs)
                       _buildTabBar(),
 
                       // Main view
@@ -64,6 +65,8 @@ class NumbersScreen extends GetView<NumbersController> {
                         child: Obx(() {
                           if (controller.activeTab.value == 0) {
                             return _buildLearnView();
+                          } else if (controller.activeTab.value == 1) {
+                            return _buildTracingView();
                           } else {
                             // Trigger confetti on correct game answer
                             if (controller.gameIsCorrect.value) {
@@ -91,18 +94,23 @@ class NumbersScreen extends GetView<NumbersController> {
 
   Widget _buildTabBar() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      margin: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+      padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(20.0),
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(22.0),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: _buildTabButton("Learn Grid 🔢", 0),
+            child: _buildTabButton("Grid 🔢", 0),
           ),
           Expanded(
-            child: _buildTabButton("Play Games 🎮", 1),
+            child: _buildTabButton("Trace ✍️", 1),
+          ),
+          Expanded(
+            child: _buildTabButton("Games 🎮", 2),
           ),
         ],
       ),
@@ -119,20 +127,114 @@ class NumbersScreen extends GetView<NumbersController> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 12.0),
+          padding: const EdgeInsets.symmetric(vertical: 10.0),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.gold : Colors.transparent,
-            borderRadius: BorderRadius.circular(20.0),
+            borderRadius: BorderRadius.circular(18.0),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: AppColors.gold.withOpacity(0.35),
+                      blurRadius: 8.0,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             label,
             style: AppTextStyles.bodyMediumBold.copyWith(
-              fontSize: 14.0,
+              fontSize: 13.0,
               color: isSelected ? AppColors.bgDark : Colors.white70,
             ),
             textAlign: TextAlign.center,
           ),
         ),
+      );
+    });
+  }
+
+  // --- Number Tracing Tab (1-20) ---
+  Widget _buildTracingView() {
+    return Obx(() {
+      final curNum = controller.currentTracingNumber.value;
+      final numberItem = NumbersData.numbers.firstWhere(
+        (n) => n.number == curNum,
+        orElse: () => NumbersData.numbers.first,
+      );
+      final colorBand = _getColorBand(curNum);
+
+      return Column(
+        children: [
+          // Quick Number Selector Carousel (1-20)
+          SizedBox(
+            height: 48.0,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+              itemCount: 20,
+              itemBuilder: (ctx, idx) {
+                final numVal = idx + 1;
+                final isSelected = (numVal == curNum);
+                final isVisited = controller.visitedNumbers.contains(numVal);
+
+                return GestureDetector(
+                  onTap: () {
+                    HapticUtil.light();
+                    controller.currentTracingNumber.value = numVal;
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                    width: 40.0,
+                    height: 40.0,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? colorBand
+                          : (isVisited ? Colors.white.withOpacity(0.12) : Colors.white.withOpacity(0.04)),
+                      borderRadius: BorderRadius.circular(12.0),
+                      border: Border.all(
+                        color: isSelected
+                            ? Colors.white
+                            : (isVisited ? AppColors.mint.withOpacity(0.5) : Colors.white12),
+                        width: isSelected ? 2.0 : 1.0,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        "$numVal",
+                        style: TextStyle(
+                          fontFamily: 'FredokaOne',
+                          color: isSelected ? Colors.white : Colors.white70,
+                          fontSize: 15.0,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8.0),
+
+          // Interactive Number Tracing Canvas
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 4.0),
+              child: TracingCanvasWidget(
+                key: ValueKey("number_tracing_$curNum"),
+                character: "$curNum",
+                title: "${numberItem.word.toUpperCase()} 🔢",
+                primaryColor: colorBand,
+                onCompleted: () => controller.onNumberTracingCompleted(),
+                onPrevious: curNum > 1 ? () => controller.prevTracingNumber() : null,
+                onNext: curNum < 20 ? () => controller.nextTracingNumber() : null,
+              ),
+            ),
+          ),
+        ],
       );
     });
   }

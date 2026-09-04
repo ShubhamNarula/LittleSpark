@@ -9,6 +9,7 @@ import 'profile_controller.dart';
 import 'widgets/parent_zone_dialog.dart';
 import '../../data/datasources/badges_data.dart';
 import '../../core/utils/haptic_util.dart';
+import '../../core/constants/app_routes.dart';
 
 class ProfileScreen extends GetView<ProfileController> {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -40,6 +41,10 @@ class ProfileScreen extends GetView<ProfileController> {
                   children: [
                     // Kid profile header card
                     _buildProfileHeaderCard(context),
+                    const SizedBox(height: 16.0),
+
+                    // Adventure & Rewards Hub Section
+                    _buildHubNavigationSection(context),
                     const SizedBox(height: 20.0),
 
                     // Avatar Customization Shop
@@ -529,6 +534,182 @@ class ProfileScreen extends GetView<ProfileController> {
         ),
       ),
       backgroundColor: Colors.transparent,
+    );
+  }
+
+  Widget _buildHubNavigationSection(BuildContext context) {
+    return Column(
+      children: [
+        // 🗺️ Learning Adventure Map Card
+        GestureDetector(
+          onTap: () {
+            HapticUtil.light();
+            Get.toNamed(AppRoutes.learningMap);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22.0),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF8B5CF6).withOpacity(0.35),
+                  blurRadius: 10.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Text("🗺️", style: TextStyle(fontSize: 32.0)),
+                const SizedBox(width: 14.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Learning Adventure Map 🚀",
+                        style: AppTextStyles.bodyMediumBold.copyWith(
+                          color: Colors.white,
+                          fontFamily: 'FredokaOne',
+                          fontSize: 16.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        "Explore 8 magical zones, beat boss quests & win stars!",
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white.withOpacity(0.85),
+                          fontSize: 12.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16.0),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12.0),
+
+        // 📖 Magic Sticker Book Card
+        GestureDetector(
+          onTap: () {
+            HapticUtil.light();
+            Get.toNamed(AppRoutes.stickerBook);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFD946EF), Color(0xFFEC4899)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22.0),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFD946EF).withOpacity(0.35),
+                  blurRadius: 10.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Text("✨", style: TextStyle(fontSize: 32.0)),
+                const SizedBox(width: 14.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Magic Sticker Book 🌟",
+                        style: AppTextStyles.bodyMediumBold.copyWith(
+                          color: Colors.white,
+                          fontFamily: 'FredokaOne',
+                          fontSize: 16.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        "View your collectible stickers, albums & mystery drops!",
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white.withOpacity(0.85),
+                          fontSize: 12.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16.0),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12.0),
+
+        // 🏅 Full Rewards & Trophies Hall
+        GestureDetector(
+          onTap: () {
+            HapticUtil.light();
+            Get.toNamed(AppRoutes.rewards);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22.0),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFF59E0B).withOpacity(0.35),
+                  blurRadius: 10.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Text("🏆", style: TextStyle(fontSize: 32.0)),
+                const SizedBox(width: 14.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Rewards & Trophies Hall 🎖️",
+                        style: AppTextStyles.bodyMediumBold.copyWith(
+                          color: Colors.white,
+                          fontFamily: 'FredokaOne',
+                          fontSize: 16.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        "Star milestones, badges, and learning achievements!",
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white.withOpacity(0.85),
+                          fontSize: 12.0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16.0),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

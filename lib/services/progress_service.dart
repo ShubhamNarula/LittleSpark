@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'audio_service.dart';
+import 'sticker_service.dart';
 import '../presentation/rewards/widgets/badge_unlock_dialog.dart';
 
 class ProgressService extends GetxService {
@@ -43,6 +44,7 @@ class ProgressService extends GetxService {
   final RxInt _dailyChallengeTarget = 0.obs;
   final RxInt _dailyChallengeProgress = 0.obs;
   final RxBool _dailyChallengeCompleted = false.obs;
+  final RxBool _dailyChallengeClaimed = false.obs;
 
   // Learning Adventure progress
   final RxInt _adventureHighScore = 0.obs;
@@ -194,6 +196,18 @@ class ProgressService extends GetxService {
   int getMemoryMatchLevelStars(int level) => _memoryMatchLevelStars['$level'] ?? 0;
   int getMemoryMatchBestTime(int level) => _memoryMatchBestTimes['$level'] ?? 0;
 
+  // Daily Challenge getters
+  String get dailyChallengeType => _dailyChallengeType.value;
+  RxString get dailyChallengeTypeRx => _dailyChallengeType;
+  int get dailyChallengeTarget => _dailyChallengeTarget.value;
+  RxInt get dailyChallengeTargetRx => _dailyChallengeTarget;
+  int get dailyChallengeProgress => _dailyChallengeProgress.value;
+  RxInt get dailyChallengeProgressRx => _dailyChallengeProgress;
+  bool get dailyChallengeCompleted => _dailyChallengeCompleted.value;
+  RxBool get dailyChallengeCompletedRx => _dailyChallengeCompleted;
+  bool get dailyChallengeClaimed => _dailyChallengeClaimed.value;
+  RxBool get dailyChallengeClaimedRx => _dailyChallengeClaimed;
+
   void completeMemoryMatchLevel(int level, int stars, int timeSeconds) {
     // Update stars if better
     final currentStars = _memoryMatchLevelStars['$level'] ?? 0;
@@ -222,6 +236,7 @@ class ProgressService extends GetxService {
     if (!_visitedRhymes.contains(rhymeId)) {
       _visitedRhymes.add(rhymeId);
       _box.put('visitedRhymes', _visitedRhymes.toList());
+      _advanceDailyChallenge('listen_rhymes');
     }
   }
 
@@ -249,15 +264,6 @@ class ProgressService extends GetxService {
     _box.put('adventureTotalCollected', _adventureTotalCollected.value);
     _advanceDailyChallenge('play_games');
   }
-
-  String get dailyChallengeType => _dailyChallengeType.value;
-  RxString get dailyChallengeTypeRx => _dailyChallengeType;
-  int get dailyChallengeTarget => _dailyChallengeTarget.value;
-  RxInt get dailyChallengeTargetRx => _dailyChallengeTarget;
-  int get dailyChallengeProgress => _dailyChallengeProgress.value;
-  RxInt get dailyChallengeProgressRx => _dailyChallengeProgress;
-  bool get dailyChallengeCompleted => _dailyChallengeCompleted.value;
-  RxBool get dailyChallengeCompletedRx => _dailyChallengeCompleted;
 
   void addStar() {
     _totalStars.value++;
@@ -341,12 +347,15 @@ class ProgressService extends GetxService {
 
   // Daily challenge system
   static const List<Map<String, dynamic>> _challengePool = [
-    {'type': 'learn_letters', 'text': 'Learn 3 new letters today! 🔤', 'target': 3, 'emoji': '🔤'},
-    {'type': 'learn_numbers', 'text': 'Explore 5 new numbers! 🔢', 'target': 5, 'emoji': '🔢'},
-    {'type': 'play_games', 'text': 'Play 2 mini-games! 🎮', 'target': 2, 'emoji': '🎮'},
-    {'type': 'earn_stars', 'text': 'Earn 5 stars today! ⭐', 'target': 5, 'emoji': '⭐'},
-    {'type': 'visit_animals', 'text': 'Discover 3 animals! 🐾', 'target': 3, 'emoji': '🐾'},
-    {'type': 'earn_coins', 'text': 'Collect 20 coins! 🪙', 'target': 20, 'emoji': '🪙'},
+    {'type': 'learn_letters', 'text': 'Trace or learn 3 letters! 🔤', 'target': 3, 'emoji': '🔤', 'route': '/alphabet'},
+    {'type': 'learn_numbers', 'text': 'Explore 5 numbers! 🔢', 'target': 5, 'emoji': '🔢', 'route': '/numbers'},
+    {'type': 'play_games', 'text': 'Play 2 fun mini-games! 🎮', 'target': 2, 'emoji': '🎮', 'route': '/miniGames'},
+    {'type': 'visit_animals', 'text': 'Discover 3 animal friends! 🐾', 'target': 3, 'emoji': '🐾', 'route': '/animals'},
+    {'type': 'visit_fruits', 'text': 'Explore 3 yummy fruits! 🍎', 'target': 3, 'emoji': '🍎', 'route': '/fruits'},
+    {'type': 'read_stories', 'text': 'Read 1 bedtime story! 📖', 'target': 1, 'emoji': '📖', 'route': '/storyHaven'},
+    {'type': 'listen_rhymes', 'text': 'Enjoy 2 nursery rhymes! 🎵', 'target': 2, 'emoji': '🎵', 'route': '/rhymes'},
+    {'type': 'voice_practice', 'text': 'Practice speaking 3 words! 🎤', 'target': 3, 'emoji': '🎤', 'route': '/voice'},
+    {'type': 'earn_coins', 'text': 'Collect 20 shiny coins! 🪙', 'target': 20, 'emoji': '🪙', 'route': '/alphabet'},
   ];
 
   void _setupDailyChallenge() {
@@ -359,6 +368,7 @@ class ProgressService extends GetxService {
       _dailyChallengeTarget.value = _box.get('dailyChallengeTarget', defaultValue: 0) as int;
       _dailyChallengeProgress.value = _box.get('dailyChallengeProgressVal', defaultValue: 0) as int;
       _dailyChallengeCompleted.value = _box.get('dailyChallengeCompleted', defaultValue: false) as bool;
+      _dailyChallengeClaimed.value = _box.get('dailyChallengeClaimed', defaultValue: false) as bool;
     } else {
       // Generate new daily challenge based on day of year for consistency
       final dayOfYear = DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays;
@@ -368,12 +378,14 @@ class ProgressService extends GetxService {
       _dailyChallengeTarget.value = challenge['target'] as int;
       _dailyChallengeProgress.value = 0;
       _dailyChallengeCompleted.value = false;
+      _dailyChallengeClaimed.value = false;
 
       _box.put('dailyChallengeDate', todayStr);
       _box.put('dailyChallengeType', _dailyChallengeType.value);
       _box.put('dailyChallengeTarget', _dailyChallengeTarget.value);
       _box.put('dailyChallengeProgressVal', 0);
       _box.put('dailyChallengeCompleted', false);
+      _box.put('dailyChallengeClaimed', false);
     }
   }
 
@@ -382,7 +394,13 @@ class ProgressService extends GetxService {
     try {
       return _challengePool.firstWhere((c) => c['type'] == _dailyChallengeType.value);
     } catch (_) {
-      return null;
+      return _challengePool.first;
+    }
+  }
+
+  void advanceDailyChallengeManual(String type, [int count = 1]) {
+    for (int i = 0; i < count; i++) {
+      _advanceDailyChallenge(type);
     }
   }
 
@@ -396,9 +414,28 @@ class ProgressService extends GetxService {
     if (_dailyChallengeProgress.value >= _dailyChallengeTarget.value) {
       _dailyChallengeCompleted.value = true;
       _box.put('dailyChallengeCompleted', true);
-      addCoins(25);
-      addXP(30);
+      AudioService.to.playStar();
     }
+  }
+
+  /// Claim daily challenge bonus: Coins + XP + Star + Mystery Sticker Drop
+  void claimDailyChallengeReward() {
+    if (!_dailyChallengeCompleted.value || _dailyChallengeClaimed.value) return;
+
+    _dailyChallengeClaimed.value = true;
+    _box.put('dailyChallengeClaimed', true);
+
+    addCoins(35);
+    addXP(50);
+    addStar();
+    AudioService.to.playBadgeUnlock();
+
+    // Drop a collectible sticker if available
+    try {
+      if (Get.isRegistered<StickerService>()) {
+        StickerService.to.unlockRandomSticker(showOverlay: true);
+      }
+    } catch (_) {}
   }
 
   void resetProgress() {
@@ -475,6 +512,7 @@ class ProgressService extends GetxService {
     if (!_visitedFruits.contains(fruit)) {
       _visitedFruits.add(fruit);
       _box.put('visitedFruits', _visitedFruits.toList());
+      _advanceDailyChallenge('visit_fruits');
       addStar();
     }
   }
@@ -498,6 +536,7 @@ class ProgressService extends GetxService {
   void incrementVoicePractice() {
     _voicePracticeCount.value++;
     _box.put('voicePracticeCount', _voicePracticeCount.value);
+    _advanceDailyChallenge('voice_practice');
     addStar();
   }
 

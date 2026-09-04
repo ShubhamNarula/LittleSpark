@@ -97,8 +97,29 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
     super.dispose();
   }
 
+  bool _isNearActiveStroke(Offset p) {
+    if (_config == null || _currentStrokeIndex >= _config!.strokes.length) return false;
+    final activeStroke = _config!.strokes[_currentStrokeIndex];
+    const double maxAllowedDistance = 44.0;
+    for (final pt in activeStroke.points) {
+      if ((pt - p).distance <= maxAllowedDistance) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void _handlePanStart(DragStartDetails details) {
     if (_isComplete || _config == null) return;
+
+    // Strict sequential enforcement: only allow touch starting on/near the active stroke
+    if (!_isNearActiveStroke(details.localPosition)) {
+      HapticUtil.selection();
+      final strokeNum = _currentStrokeIndex + 1;
+      KidVoiceService.to.speak("Start at stroke $strokeNum ⭐");
+      return;
+    }
+
     HapticUtil.light();
     setState(() {
       _userDrawnStrokes.add([details.localPosition]);
@@ -108,12 +129,14 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
 
   void _handlePanUpdate(DragUpdateDetails details) {
     if (_isComplete || _config == null) return;
-    if (_userDrawnStrokes.isNotEmpty) {
+    if (_userDrawnStrokes.isEmpty) return;
+
+    if (_isNearActiveStroke(details.localPosition)) {
       setState(() {
         _userDrawnStrokes.last.add(details.localPosition);
       });
+      _processActiveStrokeTouch(details.localPosition);
     }
-    _processActiveStrokeTouch(details.localPosition);
   }
 
   void _handlePanEnd(DragEndDetails details) {
@@ -128,7 +151,7 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
     _strokeCoveredIndices.putIfAbsent(_currentStrokeIndex, () => <int>{});
     final coveredSet = _strokeCoveredIndices[_currentStrokeIndex]!;
 
-    const double tolerance = 24.0;
+    const double tolerance = 28.0;
 
     for (int i = 0; i < activeStroke.points.length; i++) {
       final strokePt = activeStroke.points[i];
@@ -161,6 +184,8 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
           _currentStrokeIndex = nextStrokeIndex;
         });
         _guidanceAnimController.forward(from: 0.0);
+        final strokeNum = nextStrokeIndex + 1;
+        KidVoiceService.to.speak("Great! Now trace line $strokeNum.");
       } else {
         _triggerAllStrokesCompleted();
       }
@@ -857,7 +882,30 @@ class StrokePathGenerator {
       }
     }
 
-    // Uppercase letters (A-Z) & Numbers
+    // Multi-digit numbers handling (e.g. "10", "15", "20")
+    if (int.tryParse(char) != null && char.length >= 2) {
+      final strokes = <TracingStroke>[];
+      final digitCount = char.length;
+      final digitWidth = w / digitCount;
+      int currentId = 0;
+
+      for (int i = 0; i < digitCount; i++) {
+        final digit = char[i];
+        final digitRect = Rect.fromLTWH(i * digitWidth, 0, digitWidth, h);
+        final digitStrokes = _generateDigitInRect(digit, digitRect, currentId);
+        strokes.addAll(digitStrokes);
+        currentId += digitStrokes.length;
+      }
+      return strokes;
+    }
+
+    // Single digit number handling ("0" to "9")
+    if (int.tryParse(char) != null && char.length == 1) {
+      final fullRect = Rect.fromLTWH(0, 0, w, h);
+      return _generateDigitInRect(char, fullRect, 0);
+    }
+
+    // Uppercase letters (A-Z)
     final upper = char.toUpperCase();
 
     switch (upper) {
@@ -971,7 +1019,6 @@ class StrokePathGenerator {
         ];
 
       case 'I':
-      case '1':
         return [
           TracingStroke(id: 0, points: _line(Offset(cx, top), Offset(cx, bottom), 26), minimumProgress: 0.85),
           TracingStroke(id: 1, points: _line(Offset(left + (w * 0.1), top), Offset(right - (w * 0.1), top), 14), minimumProgress: 0.85),
@@ -1020,7 +1067,6 @@ class StrokePathGenerator {
         ];
 
       case 'O':
-      case '0':
         return [
           TracingStroke(id: 0, points: _ellipse(cx, cy, (right - left) / 2, (bottom - top) / 2, 40), minimumProgress: 0.85),
         ];
@@ -1112,6 +1158,160 @@ class StrokePathGenerator {
       default:
         return [
           TracingStroke(id: 0, points: _ellipse(cx, cy, (right - left) / 2, (bottom - top) / 2, 36), minimumProgress: 0.85),
+        ];
+    }
+  }
+
+  static List<TracingStroke> _generateDigitInRect(String digit, Rect bounds, int startId) {
+    final w = bounds.width;
+    final h = bounds.height;
+    final left = bounds.left + w * 0.15;
+    final right = bounds.right - w * 0.15;
+    final top = bounds.top + h * 0.12;
+    final bottom = bounds.bottom - h * 0.12;
+    final cx = bounds.center.dx;
+    final cy = bounds.center.dy;
+    final midY = cy;
+
+    switch (digit) {
+      case '0':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _ellipse(cx, cy, (right - left) / 2.1, (bottom - top) / 2.0, 36),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '1':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _line(Offset(cx, top), Offset(cx, bottom), 24),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '2':
+        return [
+          TracingStroke(
+            id: startId,
+            points: [
+              ..._arc(Offset(left + w * 0.05, top + h * 0.12), Offset(cx, top), Offset(right - w * 0.05, top + h * 0.12), 14),
+              ..._line(Offset(right - w * 0.05, top + h * 0.12), Offset(left, bottom), 18),
+            ],
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _line(Offset(left, bottom), Offset(right, bottom), 16),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '3':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _arc(Offset(left, top + h * 0.06), Offset(cx, midY), Offset(right, top + (midY - top) / 2), 20),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _arc(Offset(cx, midY), Offset(left, bottom - h * 0.06), Offset(right, midY + (bottom - midY) / 2), 22),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '4':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _line(Offset(right - w * 0.1, top), Offset(left, midY + h * 0.1), 16),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _line(Offset(left, midY + h * 0.1), Offset(right, midY + h * 0.1), 16),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 2,
+            points: _line(Offset(right - w * 0.18, top + h * 0.08), Offset(right - w * 0.18, bottom), 20),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '5':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _line(Offset(left + w * 0.08, top), Offset(left + w * 0.08, midY), 14),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _arc(Offset(left + w * 0.08, midY), Offset(left, bottom - h * 0.04), Offset(right + w * 0.08, midY + (bottom - midY) / 2), 22),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 2,
+            points: _line(Offset(left + w * 0.08, top), Offset(right - w * 0.05, top), 14),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '6':
+        return [
+          TracingStroke(
+            id: startId,
+            points: [
+              ..._arc(Offset(right - w * 0.08, top + h * 0.08), Offset(cx, bottom), Offset(left - w * 0.08, midY), 22),
+              ..._arc(Offset(cx, bottom), Offset(left, midY), Offset(right + w * 0.06, midY + (bottom - midY) / 2), 20),
+            ],
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '7':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _line(Offset(left, top), Offset(right, top), 16),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _line(Offset(right, top), Offset(cx - w * 0.08, bottom), 22),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '8':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _ellipse(cx, top + (midY - top) / 2, (right - left) / 2.5, (midY - top) / 2.1, 24),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _ellipse(cx, midY + (bottom - midY) / 2, (right - left) / 2.2, (bottom - midY) / 2.1, 26),
+            minimumProgress: 0.82,
+          ),
+        ];
+      case '9':
+        return [
+          TracingStroke(
+            id: startId,
+            points: _ellipse(cx, top + (midY - top) / 2, (right - left) / 2.3, (midY - top) / 2.1, 24),
+            minimumProgress: 0.82,
+          ),
+          TracingStroke(
+            id: startId + 1,
+            points: _line(Offset(right - w * 0.06, top + (midY - top) / 2), Offset(right - w * 0.06, bottom), 22),
+            minimumProgress: 0.82,
+          ),
+        ];
+      default:
+        return [
+          TracingStroke(
+            id: startId,
+            points: _ellipse(cx, cy, (right - left) / 2.2, (bottom - top) / 2.0, 32),
+            minimumProgress: 0.82,
+          ),
         ];
     }
   }

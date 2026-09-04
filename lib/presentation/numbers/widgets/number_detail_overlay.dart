@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../services/tts_service.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../numbers_controller.dart';
 
 class NumberDetailOverlay extends StatelessWidget {
   final NumberModel number;
@@ -187,7 +188,7 @@ class NumberDetailOverlay extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         decoration: BoxDecoration(
                           color: AppColors.coral,
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(14.0),
                           boxShadow: [
                             BoxShadow(
                               color: AppColors.coral.withOpacity(0.3),
@@ -198,9 +199,9 @@ class NumberDetailOverlay extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            "🔊 Hear it!",
+                            "🔊 Hear",
                             style: AppTextStyles.bodySmallBold.copyWith(
-                              fontSize: 14.0, // Enforce 14sp minimum
+                              fontSize: 13.0,
                               color: Colors.white,
                             ),
                           ),
@@ -208,7 +209,48 @@ class NumberDetailOverlay extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12.0),
+                  const SizedBox(width: 8.0),
+
+                  // Trace Number Button (for numbers 1-20)
+                  if (number.number <= 20) ...[
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticUtil.light();
+                          Get.back();
+                          if (Get.isRegistered<NumbersController>()) {
+                            Get.find<NumbersController>().setTracingNumber(number.number);
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [AppColors.mint, Color(0xFF10B981)],
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.mint.withOpacity(0.3),
+                                blurRadius: 8.0,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              "✍️ Trace",
+                              style: AppTextStyles.bodySmallBold.copyWith(
+                                fontSize: 13.0,
+                                color: AppColors.bgDark,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8.0),
+                  ],
                   
                   // Dismiss
                   Expanded(
@@ -221,14 +263,14 @@ class NumberDetailOverlay extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(12.0),
+                          borderRadius: BorderRadius.circular(14.0),
                           border: Border.all(color: Colors.white.withOpacity(0.1)),
                         ),
                         child: Center(
                           child: Text(
-                            "✓ Got it!",
+                            "✓ Close",
                             style: AppTextStyles.bodySmallBold.copyWith(
-                              fontSize: 14.0, // Enforce 14sp minimum
+                              fontSize: 13.0,
                               color: Colors.white,
                             ),
                           ),

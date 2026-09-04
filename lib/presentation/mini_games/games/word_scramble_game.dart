@@ -444,25 +444,25 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
             ),
             const SizedBox(width: 12),
             // Hint
-            Obx(() => GestureDetector(
-                  onTap: _useHint,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [AppColors.gold, Color(0xFFF59E0B)]),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text("💡", style: TextStyle(fontSize: 16)),
-                        const SizedBox(width: 6),
-                        Text("Hint (5 🪙)",
-                            style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.bgDark)),
-                      ],
-                    ),
-                  ),
-                )),
+            GestureDetector(
+              onTap: _useHint,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [AppColors.gold, Color(0xFFF59E0B)]),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("💡", style: TextStyle(fontSize: 16)),
+                    const SizedBox(width: 6),
+                    Text("Hint (5 🪙)",
+                        style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.bgDark)),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
 

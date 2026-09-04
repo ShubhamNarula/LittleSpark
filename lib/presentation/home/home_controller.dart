@@ -162,10 +162,10 @@ class HomeController extends GetxController {
         getProgress: () => 0.6,
       ),
       ModuleInfo(
-        name: 'Story Haven 📚',
+        name: 'Video Stories & Poems 🎬',
         route: AppRoutes.storyHaven,
-        emoji: '📚',
-        colors: const [Color(0xFF059669), Color(0xFF10B981)],
+        emoji: '🎬',
+        colors: const [Color(0xFFEF4444), Color(0xFFF59E0B)],
         getProgress: () => (_progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(

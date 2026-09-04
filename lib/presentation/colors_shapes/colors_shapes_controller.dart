@@ -22,13 +22,18 @@ class ColorsShapesController extends GetxController {
 
   // Coloring Book States
   final Rx<Color> activeColor = const Color(0xFFFF6B6B).obs;
-  final RxString activePaintingObject = 'House 🏠'.obs;
+  final RxString activePaintingObject = 'Lion 🦁'.obs;
   final List<String> paintingObjects = [
+    'Lion 🦁',
+    'Cheetah 🐆',
+    'Elephant 🐘',
+    'Giraffe 🦒',
+    'Butterfly 🦋',
     'House 🏠',
     'Tree 🌳',
-    'Balloon 🎈',
     'Flower 🌸',
-    'Car 🚗'
+    'Car 🚗',
+    'Balloon 🎈',
   ];
 
   void selectPaletteColor(ColorItemModel item) {

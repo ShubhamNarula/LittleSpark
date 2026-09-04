@@ -9,6 +9,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../data/models/rhyme_model.dart';
 import '../../../services/tts_service.dart';
+import '../../../services/kid_voice_service.dart';
 import '../rhymes_controller.dart';
 
 class RhymePlayerScreen extends StatefulWidget {
@@ -18,7 +19,8 @@ class RhymePlayerScreen extends StatefulWidget {
   State<RhymePlayerScreen> createState() => _RhymePlayerScreenState();
 }
 
-class _RhymePlayerScreenState extends State<RhymePlayerScreen> with SingleTickerProviderStateMixin {
+class _RhymePlayerScreenState extends State<RhymePlayerScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final RhymesController controller = Get.find<RhymesController>();
   late AnimationController _rotationController;
   late Worker _isPlayingWorker;
@@ -34,6 +36,7 @@ class _RhymePlayerScreenState extends State<RhymePlayerScreen> with SingleTicker
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final rhyme = controller.playingRhyme.value;
     final videoId = controller.playingVideoId.value;
     _initialRhyme = rhyme;
@@ -137,12 +140,28 @@ class _RhymePlayerScreenState extends State<RhymePlayerScreen> with SingleTicker
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _ytController?.pauseVideo();
+      TtsService.to.stop();
+      KidVoiceService.to.stop();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _rotationController.dispose();
     _isPlayingWorker.dispose();
     _videoStateSubscription?.cancel();
     _videoPositionSubscription?.cancel();
+    _ytController?.pauseVideo();
     _ytController?.close();
+    controller.stopAndClosePlayer();
+    TtsService.to.stop();
+    KidVoiceService.to.stop();
     super.dispose();
   }
 
@@ -247,11 +266,13 @@ class _RhymePlayerScreenState extends State<RhymePlayerScreen> with SingleTicker
       );
     }
 
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
         _ytController?.pauseVideo();
         controller.stopAndClosePlayer();
-        return true;
+        TtsService.to.stop();
+        KidVoiceService.to.stop();
       },
       child: Scaffold(
         backgroundColor: AppColors.bgDark,
