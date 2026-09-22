@@ -151,11 +151,14 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
       Container(
         padding: const EdgeInsets.all(24.0),
         decoration: const BoxDecoration(
-          color: AppColors.bgDark,
+          color: AppColors.bgMid,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(28.0),
             topRight: Radius.circular(28.0),
           ),
+          boxShadow: [
+            BoxShadow(color: Color(0x18000000), blurRadius: 20, offset: Offset(0, -4)),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -164,16 +167,16 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
               width: 90.0,
               height: 90.0,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.2),
+                color: color.withOpacity(0.12),
                 shape: BoxShape.circle,
-                border: Border.all(color: color, width: 2.0),
+                border: Border.all(color: color.withOpacity(0.4), width: 2.0),
               ),
               child: Center(child: Text(part.emoji, style: const TextStyle(fontSize: 48.0))),
             ),
             const SizedBox(height: 12.0),
             Text(part.name, style: AppTextStyles.displaySmall.copyWith(fontSize: 26.0, color: color)),
             const SizedBox(height: 8.0),
-            Text(part.description, style: AppTextStyles.bodyMedium.copyWith(color: Colors.white, fontSize: 16.0), textAlign: TextAlign.center),
+            Text(part.description, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary, fontSize: 16.0), textAlign: TextAlign.center),
             const SizedBox(height: 20.0),
             ElevatedButton.icon(
               onPressed: () => KidVoiceService.to.speak(part.description),
@@ -219,7 +222,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                       label: Text(_isQuizMode ? "Switch to Explore" : "Play 'Find the Part'"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _isQuizMode ? AppColors.mint : AppColors.gold,
-                        foregroundColor: AppColors.bgDark,
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
                       ),
                     ),
@@ -229,8 +232,9 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.gold.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12.0),
+                          border: Border.all(color: AppColors.gold.withOpacity(0.4)),
                         ),
-                        child: Text("Score: $_score ⭐", style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold)),
+                        child: Text("Score: $_score ⭐", style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.warningOrange)),
                       ),
                   ],
                 ),
@@ -243,11 +247,11 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.bgMid,
                     borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.borderLight),
                   ),
                   child: Text(
                     "🎯 Find the: ${_parts[_targetIndex].name}!",
-                    style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0, color: AppColors.gold),
+                    style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0, color: AppColors.warningOrange),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -269,9 +273,11 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                     final isSelected = _selectedCardIndex == i;
                     final isCorrect = i == _targetIndex;
 
-                    Color cardColor = partColor.withOpacity(0.18);
+                    Color cardBg = AppColors.bgMid;
+                    Color borderColor = partColor.withOpacity(0.35);
                     if (_isQuizMode && isSelected) {
-                      cardColor = isCorrect ? AppColors.mint.withOpacity(0.3) : Colors.orangeAccent.withOpacity(0.3);
+                      cardBg = isCorrect ? AppColors.mint.withOpacity(0.15) : AppColors.warningOrange.withOpacity(0.15);
+                      borderColor = isCorrect ? AppColors.mint : AppColors.warningOrange;
                     }
 
                     return GestureDetector(
@@ -279,23 +285,35 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(12.0),
                         decoration: BoxDecoration(
-                          color: cardColor,
+                          color: cardBg,
                           borderRadius: BorderRadius.circular(24.0),
                           border: Border.all(
-                            color: _isQuizMode && isSelected
-                                ? (isCorrect ? AppColors.mint : Colors.orangeAccent)
-                                : partColor.withOpacity(0.4),
-                            width: 2.0,
+                            color: borderColor,
+                            width: (_isQuizMode && isSelected) ? 2.0 : 1.5,
                           ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x08000000),
+                              blurRadius: 8.0,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(part.emoji, style: const TextStyle(fontSize: 44.0)),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: partColor.withOpacity(0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(part.emoji, style: const TextStyle(fontSize: 38.0)),
+                            ),
                             const SizedBox(height: 6.0),
                             Text(
                               part.name,
-                              style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 18.0),
+                              style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 17.0),
                             ),
                           ],
                         ),

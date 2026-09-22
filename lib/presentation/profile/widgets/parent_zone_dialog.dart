@@ -83,20 +83,20 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
           style: TextStyle(
             fontFamily: 'FredokaOne',
             fontSize: 22.0,
-            color: AppColors.gold,
+            color: AppColors.purplePrimary,
           ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 10.0),
         Text(
           "To view learning analytics, please solve this adult math check:",
-          style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 20.0),
         Text(
           "$_num1 + $_num2 = ?",
-          style: AppTextStyles.displayMedium.copyWith(fontSize: 32.0, color: AppColors.skyBlue),
+          style: AppTextStyles.displayMedium.copyWith(fontSize: 32.0, color: AppColors.purplePrimary, fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16.0),
@@ -104,16 +104,20 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
           controller: _mathController,
           keyboardType: TextInputType.number,
           autofocus: true,
-          style: AppTextStyles.bodyExtraLarge.copyWith(color: Colors.white),
+          style: AppTextStyles.bodyExtraLarge.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
           decoration: InputDecoration(
             hintText: "Enter sum",
-            hintStyle: const TextStyle(color: Colors.white24),
+            hintStyle: const TextStyle(color: AppColors.textMuted),
             filled: true,
-            fillColor: Colors.white10,
+            fillColor: AppColors.bgDark,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16.0),
-              borderSide: BorderSide.none,
+              borderSide: const BorderSide(color: AppColors.borderLight),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16.0),
+              borderSide: const BorderSide(color: AppColors.purplePrimary, width: 2),
             ),
           ),
         ),
@@ -131,7 +135,7 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
             Expanded(
               child: TextButton(
                 onPressed: () => Get.back(),
-                child: const Text("Cancel", style: TextStyle(color: Colors.white60)),
+                child: const Text("Cancel", style: TextStyle(color: AppColors.textSecondary)),
               ),
             ),
             const SizedBox(width: 12.0),
@@ -139,11 +143,12 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
               child: ElevatedButton(
                 onPressed: _verifyMath,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.gold,
-                  foregroundColor: AppColors.bgDark,
+                  backgroundColor: AppColors.purplePrimary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
-                child: const Text("Unlock 🔓", style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text("Unlock 🔓", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
               ),
             ),
           ],
@@ -167,7 +172,7 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
             style: TextStyle(
               fontFamily: 'FredokaOne',
               fontSize: 22.0,
-              color: AppColors.gold,
+              color: AppColors.purplePrimary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -192,51 +197,51 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
           const SizedBox(height: 18.0),
 
           // Strong Skills
-          Text("💪 Strong Skills", style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint)),
+          Text("💪 Strong Skills", style: AppTextStyles.bodyMediumBold.copyWith(color: Color(0xFF047857))),
           const SizedBox(height: 6.0),
           if (strongSkills.isEmpty)
-            Text("Keep exploring modules to build mastery!", style: AppTextStyles.bodySmall.copyWith(color: Colors.white54))
+            Text("Keep exploring modules to build mastery!", style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary))
           else
             Column(
-              children: strongSkills.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", AppColors.mint)).toList(),
+              children: strongSkills.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", Color(0xFF047857))).toList(),
             ),
           const SizedBox(height: 14.0),
 
           // Needs Practice Skills
-          Text("🎯 Suggested Practice", style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.amberAccent)),
+          Text("🎯 Suggested Practice", style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange)),
           const SizedBox(height: 6.0),
           if (needsPractice.isEmpty)
-            Text("No struggling areas detected! Outstanding!", style: AppTextStyles.bodySmall.copyWith(color: Colors.white54))
+            Text("No struggling areas detected! Outstanding!", style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary))
           else
             Column(
-              children: needsPractice.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", Colors.amberAccent)).toList(),
+              children: needsPractice.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", AppColors.warningOrange)).toList(),
             ),
           // Voice Engine & Quality Test
           const SizedBox(height: 18.0),
           Container(
             padding: const EdgeInsets.all(14.0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: AppColors.bgDark,
               borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.lavender.withOpacity(0.3)),
+              border: Border.all(color: AppColors.borderLight),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.record_voice_over_rounded, color: AppColors.lavender, size: 18.0),
+                    const Icon(Icons.record_voice_over_rounded, color: AppColors.purplePrimary, size: 18.0),
                     const SizedBox(width: 8.0),
                     Text(
                       "Voice Engine Test 🎙️",
-                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.lavender),
+                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.purplePrimary),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6.0),
                 Text(
                   "Test human-like Neural/Studio voices live:",
-                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white60, fontSize: 11.0),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11.0),
                 ),
                 const SizedBox(height: 10.0),
                 Wrap(
@@ -266,8 +271,8 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
                 title: "Reset All Progress?",
                 titleStyle: const TextStyle(fontFamily: 'FredokaOne', color: Colors.redAccent),
                 middleText: "This will clear all stars, coins, and learning progress. Are you sure?",
-                middleTextStyle: const TextStyle(color: Colors.white70),
-                backgroundColor: AppColors.bgDark,
+                middleTextStyle: const TextStyle(color: AppColors.textSecondary),
+                backgroundColor: AppColors.bgMid,
                 textConfirm: "Yes, Reset",
                 textCancel: "Cancel",
                 confirmTextColor: Colors.white,
@@ -291,8 +296,9 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
           ElevatedButton(
             onPressed: () => Get.back(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white12,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.bgDark,
+              foregroundColor: AppColors.textPrimary,
+              side: const BorderSide(color: AppColors.borderLight),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
             ),
             child: const Text("Close"),
@@ -306,15 +312,16 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
+        color: AppColors.bgDark,
         borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(color: AppColors.borderLight),
       ),
       child: Column(
         children: [
           Text(icon, style: const TextStyle(fontSize: 20.0)),
           const SizedBox(height: 4.0),
-          Text(value, style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white)),
-          Text(title, style: AppTextStyles.bodySmall.copyWith(color: Colors.white54, fontSize: 10.0)),
+          Text(value, style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
+          Text(title, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 10.0)),
         ],
       ),
     );
@@ -326,7 +333,7 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title, style: AppTextStyles.bodySmall.copyWith(color: Colors.white)),
+          Text(title, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary)),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
             decoration: BoxDecoration(
@@ -349,14 +356,15 @@ class _ParentZoneDialogState extends State<ParentZoneDialog> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
         decoration: BoxDecoration(
-          color: AppColors.lavender.withOpacity(0.15),
+          color: AppColors.purplePrimary.withOpacity(0.12),
           borderRadius: BorderRadius.circular(10.0),
-          border: Border.all(color: AppColors.lavender.withOpacity(0.4)),
+          border: Border.all(color: AppColors.purplePrimary.withOpacity(0.35)),
         ),
         child: Text(
           label,
-          style: AppTextStyles.bodySmallBold.copyWith(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColors.purplePrimary,
+            fontWeight: FontWeight.bold,
             fontSize: 12.0,
           ),
         ),

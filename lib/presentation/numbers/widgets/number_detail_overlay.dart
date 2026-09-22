@@ -46,9 +46,9 @@ class NumberDetailOverlay extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  color: AppColors.bgDark,
                   borderRadius: BorderRadius.circular(8.0),
-                  border: Border.all(color: Colors.white.withOpacity(0.15)),
+                  border: Border.all(color: AppColors.borderLight),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -59,7 +59,7 @@ class NumberDetailOverlay extends StatelessWidget {
                       "x10",
                       style: AppTextStyles.bodySmallBold.copyWith(
                         fontSize: 14.0, // Enforce minimum 14sp
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -134,7 +134,7 @@ class NumberDetailOverlay extends StatelessWidget {
               Text(
                 number.word,
                 style: AppTextStyles.displaySmall.copyWith(
-                  color: Colors.white,
+                  color: AppColors.textPrimary,
                   fontSize: 28.0,
                 ),
                 textAlign: TextAlign.center,
@@ -162,13 +162,17 @@ class NumberDetailOverlay extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14.0),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
+                  color: const Color(0xFFFEF3C7),
                   borderRadius: BorderRadius.circular(16.0),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(color: const Color(0xFFFCD34D)),
                 ),
                 child: Text(
                   number.funFact,
-                  style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+                  style: const TextStyle(
+                    color: Color(0xFF78350F),
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.w600,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -242,7 +246,7 @@ class NumberDetailOverlay extends StatelessWidget {
                               "✍️ Trace",
                               style: AppTextStyles.bodySmallBold.copyWith(
                                 fontSize: 13.0,
-                                color: AppColors.bgDark,
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -262,16 +266,16 @@ class NumberDetailOverlay extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.15),
+                          color: AppColors.bgDark,
                           borderRadius: BorderRadius.circular(14.0),
-                          border: Border.all(color: Colors.white.withOpacity(0.1)),
+                          border: Border.all(color: AppColors.borderLight),
                         ),
                         child: Center(
                           child: Text(
                             "✓ Close",
                             style: AppTextStyles.bodySmallBold.copyWith(
                               fontSize: 13.0,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),

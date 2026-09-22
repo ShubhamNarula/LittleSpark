@@ -97,7 +97,7 @@ class _SpaceExplorerScreenState extends State<SpaceExplorerScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12.0),
                 ),
                 child: Text(
@@ -108,7 +108,7 @@ class _SpaceExplorerScreenState extends State<SpaceExplorerScreen> {
               const SizedBox(height: 16.0),
               Text(
                 planet.fact,
-                style: AppTextStyles.bodyMedium.copyWith(color: Colors.white, fontSize: 16.0),
+                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary, fontSize: 16.0),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20.0),
@@ -169,29 +169,36 @@ class _SpaceExplorerScreenState extends State<SpaceExplorerScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14.0),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.18),
+                          color: AppColors.bgMid,
                           borderRadius: BorderRadius.circular(24.0),
-                          border: Border.all(color: color.withOpacity(0.4), width: 1.5),
-                          boxShadow: [
+                          border: Border.all(color: color.withOpacity(0.35), width: 1.5),
+                          boxShadow: const [
                             BoxShadow(
-                              color: color.withOpacity(0.18),
-                              blurRadius: 10.0,
-                              offset: const Offset(0, 4),
+                              color: Color(0x08000000),
+                              blurRadius: 8.0,
+                              offset: Offset(0, 3),
                             ),
                           ],
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(planet.emoji, style: const TextStyle(fontSize: 42.0)),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.12),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(planet.emoji, style: const TextStyle(fontSize: 38.0)),
+                            ),
                             const SizedBox(height: 6.0),
                             Text(
                               planet.name,
-                              style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 18.0),
+                              style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 17.0),
                             ),
                             Text(
                               planet.tag,
-                              style: AppTextStyles.bodySmall.copyWith(color: Colors.white60, fontSize: 11.0),
+                              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11.0),
                             ),
                           ],
                         ),

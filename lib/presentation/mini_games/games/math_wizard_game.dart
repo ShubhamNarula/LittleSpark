@@ -397,8 +397,8 @@ class _MathWizardGameState extends State<MathWizardGame> {
         child: Text(
           text,
           style: AppTextStyles.displaySmall.copyWith(
-            fontSize: 28,
             color: color,
+            fontSize: 24,
           ),
         ),
       ),
@@ -406,11 +406,11 @@ class _MathWizardGameState extends State<MathWizardGame> {
   }
 
   Widget _buildGameOver() {
-    final grade = _score >= 80
-        ? "Grand Wizard 🧙‍♂️"
-        : _score >= 50
-            ? "Magic Scholar 📚"
-            : "Apprentice 🪄";
+    final grade = _score >= 90
+        ? "Grand Wizard! 🌟"
+        : _score >= 60
+            ? "Math Master! 🪄"
+            : "Apprentice! 📚";
 
     return Center(
       child: Container(
@@ -419,10 +419,7 @@ class _MathWizardGameState extends State<MathWizardGame> {
         decoration: BoxDecoration(
           color: AppColors.bgMid,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.lavender.withOpacity(0.4), width: 2),
-          boxShadow: [
-            BoxShadow(color: AppColors.lavender.withOpacity(0.15), blurRadius: 20),
-          ],
+          border: Border.all(color: AppColors.borderLight),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -430,13 +427,13 @@ class _MathWizardGameState extends State<MathWizardGame> {
             const Text("🧙‍♂️", style: TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
             Text("Math Complete!",
-                style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 26)),
+                style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 26)),
             const SizedBox(height: 4),
             Text("Score: $_score / ${_totalRounds * 10}",
-                style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 20)),
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 20)),
             const SizedBox(height: 8),
             Text("Rank: $grade",
-                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.lavender)),
+                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.purplePrimary)),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -459,12 +456,12 @@ class _MathWizardGameState extends State<MathWizardGame> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.bgLight,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.white24),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Text("Back",
-                        style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                   ),
                 ),
               ],

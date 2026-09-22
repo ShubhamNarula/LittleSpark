@@ -320,10 +320,25 @@ class ProgressService extends GetxService {
     _box.put('xp', _xp.value);
   }
 
+  void addStars(int count) {
+    for (int i = 0; i < count; i++) {
+      addStar();
+    }
+  }
+
   void addCoins(int amount) {
     _coins.value += amount;
     _box.put('coins', _coins.value);
     _advanceDailyChallenge('earn_coins');
+  }
+
+  bool spendCoins(int amount) {
+    if (_coins.value >= amount) {
+      _coins.value -= amount;
+      _box.put('coins', _coins.value);
+      return true;
+    }
+    return false;
   }
 
   void updateAvatar(String emoji) {
@@ -343,6 +358,11 @@ class ProgressService extends GetxService {
       _gameHighScores[gameId] = score;
       _box.put('gameHighScores', Map<String, int>.from(_gameHighScores));
     }
+  }
+
+  void recordGameScore(String gameId, int score) {
+    incrementMiniGamesPlayed();
+    updateGameHighScore(gameId, score);
   }
 
   // Daily challenge system
@@ -489,6 +509,8 @@ class ProgressService extends GetxService {
       addStar();
     }
   }
+
+  void addLetterVisit(String letter) => addVisitedLetter(letter);
 
   void addVisitedNumber(int n) {
     if (!_visitedNumbers.contains(n)) {

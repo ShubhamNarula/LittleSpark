@@ -53,24 +53,22 @@ class StickerCardWidget extends StatelessWidget {
         duration: const Duration(milliseconds: 250),
         decoration: BoxDecoration(
           color: isUnlocked
-              ? rarityColor.withOpacity(0.15)
-              : Colors.white.withOpacity(0.04),
+              ? rarityColor.withOpacity(0.12)
+              : AppColors.bgMid,
           borderRadius: BorderRadius.circular(22.0),
           border: Border.all(
             color: isUnlocked
-                ? rarityColor.withOpacity(0.6)
-                : Colors.white.withOpacity(0.08),
+                ? rarityColor.withOpacity(0.5)
+                : AppColors.borderLight,
             width: isUnlocked ? 2.0 : 1.0,
           ),
-          boxShadow: isUnlocked
-              ? [
-                  BoxShadow(
-                    color: rarityColor.withOpacity(0.2),
-                    blurRadius: 10.0,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : [],
+          boxShadow: [
+            BoxShadow(
+              color: isUnlocked ? rarityColor.withOpacity(0.15) : const Color(0x06000000),
+              blurRadius: 8.0,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -103,8 +101,11 @@ class StickerCardWidget extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isUnlocked
                           ? rarityColor.withOpacity(0.2)
-                          : Colors.white.withOpacity(0.05),
+                          : AppColors.bgDark,
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isUnlocked ? rarityColor.withOpacity(0.3) : AppColors.borderLight,
+                      ),
                     ),
                     child: Center(
                       child: isUnlocked
@@ -114,8 +115,8 @@ class StickerCardWidget extends StatelessWidget {
                             )
                           : const Icon(
                               Icons.lock_outline_rounded,
-                              color: Colors.white24,
-                              size: 26.0,
+                              color: AppColors.textSecondary,
+                              size: 24.0,
                             ),
                     ),
                   ),
@@ -125,7 +126,7 @@ class StickerCardWidget extends StatelessWidget {
                   Text(
                     isUnlocked ? sticker.title : "???",
                     style: AppTextStyles.bodySmallBold.copyWith(
-                      color: isUnlocked ? Colors.white : Colors.white38,
+                      color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
                       fontSize: 12.0,
                     ),
                     textAlign: TextAlign.center,
@@ -138,7 +139,7 @@ class StickerCardWidget extends StatelessWidget {
                   Text(
                     isUnlocked ? sticker.rarity : "Locked",
                     style: AppTextStyles.bodySmall.copyWith(
-                      color: isUnlocked ? rarityColor : Colors.white24,
+                      color: isUnlocked ? rarityColor : AppColors.textSecondary,
                       fontSize: 10.0,
                       fontWeight: FontWeight.w600,
                     ),

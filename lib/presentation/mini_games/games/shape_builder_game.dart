@@ -197,7 +197,7 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
               style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 32)),
           const SizedBox(height: 8),
           Text("Drag the right shapes to\ncomplete the picture!",
-              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center),
           const SizedBox(height: 40),
           GestureDetector(
@@ -220,7 +220,7 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
           const SizedBox(height: 20),
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 28),
           ),
         ],
       ),
@@ -240,10 +240,10 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
             children: [
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
               ),
               Text("Level ${_currentLevel + 1}/${_levels.length}",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -265,12 +265,12 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.12)),
+            border: Border.all(color: AppColors.borderLight),
           ),
           child: Column(
             children: [
               Text("Build: ${levelData['name']}",
-                  style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.gold, fontSize: 20)),
+                  style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.purplePrimary, fontSize: 20)),
               const SizedBox(height: 12),
               Text(
                 levelData['emoji'] as String,
@@ -284,7 +284,7 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
 
         // Slots (drop targets)
         const SizedBox(height: 16),
-        Text("Drop pieces here:", style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white54)),
+        Text("Drop pieces here:", style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 12,
@@ -306,14 +306,14 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
                         ? AppColors.successGreen.withOpacity(0.2)
                         : isHovering
                             ? AppColors.lavender.withOpacity(0.2)
-                            : Colors.white.withOpacity(0.06),
+                            : AppColors.bgLight,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: slot.isPlaced
                           ? AppColors.successGreen
                           : isHovering
                               ? AppColors.lavender
-                              : Colors.white24,
+                              : AppColors.borderLight,
                       width: 2,
                       strokeAlign: BorderSide.strokeAlignInside,
                     ),
@@ -323,7 +323,7 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
                         ? Text(slot.emoji, style: const TextStyle(fontSize: 36))
                             .animate()
                             .scale(begin: const Offset(0.3, 0.3), duration: const Duration(milliseconds: 400), curve: Curves.elasticOut)
-                        : Text(slot.label.substring(0, 2), style: TextStyle(fontSize: 24, color: Colors.white.withOpacity(0.3))),
+                        : Text(slot.label.substring(0, 2), style: TextStyle(fontSize: 24, color: AppColors.textSecondary)),
                   ),
                 );
               },
@@ -354,13 +354,13 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            border: Border.all(color: AppColors.borderLight),
           ),
           child: Column(
             children: [
-              Text("Your Pieces:", style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white54)),
+              Text("Your Pieces:", style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textSecondary)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 12,
@@ -404,16 +404,16 @@ class _ShapeBuilderGameState extends State<ShapeBuilderGame> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: AppColors.bgLight,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        border: Border.all(color: AppColors.borderLight),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(piece.emoji, style: const TextStyle(fontSize: 22)),
           const SizedBox(width: 6),
-          Text(piece.label, style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70, fontSize: 12)),
+          Text(piece.label, style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textPrimary, fontSize: 12)),
         ],
       ),
     );

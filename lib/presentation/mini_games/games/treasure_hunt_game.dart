@@ -335,15 +335,11 @@ class _TreasureHuntGameState extends State<TreasureHuntGame> {
               _isCorrect ? "🎉 Correct! +10 points!" : "❌ It was $_correctCount!",
               style: AppTextStyles.bodyMediumBold.copyWith(
                 color: _isCorrect ? AppColors.mint : AppColors.coral,
-                fontSize: 16,
               ),
-            )
-                .animate()
-                .fadeIn(duration: const Duration(milliseconds: 300))
-                .scale(begin: const Offset(0.8, 0.8), duration: const Duration(milliseconds: 300)),
+            ),
           ),
 
-        const SizedBox(height: 40),
+        const Spacer(),
       ],
     );
   }
@@ -356,7 +352,7 @@ class _TreasureHuntGameState extends State<TreasureHuntGame> {
         decoration: BoxDecoration(
           color: AppColors.bgMid,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
+          border: Border.all(color: AppColors.borderLight),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -364,9 +360,9 @@ class _TreasureHuntGameState extends State<TreasureHuntGame> {
             Text(_score >= 50 ? "🏆" : "💰", style: const TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
             Text("Treasure Hunt Complete!",
-                style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24)),
+                style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 24)),
             Text("Score: $_score / ${_totalRounds * 10}",
-                style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 20)),
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 20)),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -389,12 +385,12 @@ class _TreasureHuntGameState extends State<TreasureHuntGame> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.bgLight,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.white24),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Text("Back",
-                        style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                   ),
                 ),
               ],

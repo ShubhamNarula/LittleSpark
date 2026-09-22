@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/audio_service.dart';
@@ -37,13 +38,17 @@ class GradientAppBar extends StatelessWidget {
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else {
-      Get.offAllNamed(AppRoutes.home);
+      Get.offAllNamed(AppRoutes.mainNav);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final double statusBarHeight = MediaQuery.of(context).padding.top;
+    final bool isLight = gradient.isNotEmpty &&
+        ThemeData.estimateBrightnessForColor(gradient.first) == Brightness.light;
+    final Color foregroundColor = isLight ? AppColors.textPrimary : Colors.white;
+    final Color buttonBg = isLight ? Colors.black.withOpacity(0.08) : Colors.white.withOpacity(0.25);
     
     return Container(
       height: 100.0 + statusBarHeight,
@@ -65,7 +70,7 @@ class GradientAppBar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: gradient[0].withOpacity(0.4),
+            color: (gradient.isNotEmpty ? gradient[0] : Colors.black).withOpacity(isLight ? 0.08 : 0.4),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -88,13 +93,13 @@ class GradientAppBar extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.25),
+                            color: buttonBg,
                             shape: BoxShape.circle,
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(
                               Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white,
+                              color: foregroundColor,
                               size: 20.0,
                             ),
                           ),
@@ -110,19 +115,21 @@ class GradientAppBar extends StatelessWidget {
             child: Center(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'FredokaOne',
-                  fontSize: 24.0,
+                  fontSize: 22.0,
                   fontWeight: FontWeight.normal,
                   letterSpacing: 0.5,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 2),
-                      blurRadius: 4.0,
-                    ),
-                  ],
+                  color: foregroundColor,
+                  shadows: isLight
+                      ? null
+                      : const [
+                          Shadow(
+                            color: Colors.black26,
+                            offset: Offset(0, 2),
+                            blurRadius: 4.0,
+                          ),
+                        ],
                 ),
                 textAlign: TextAlign.center,
                 maxLines: 1,

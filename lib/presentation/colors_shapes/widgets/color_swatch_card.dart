@@ -133,9 +133,12 @@ class ColorDetailSheet extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 24.0),
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
-        color: AppColors.bgMid.withOpacity(0.95),
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(28.0),
-        border: Border.all(color: Colors.white30),
+        border: Border.all(color: AppColors.borderLight),
+        boxShadow: const [
+          BoxShadow(color: Color(0x1A000000), blurRadius: 24, offset: Offset(0, 8)),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -144,15 +147,9 @@ class ColorDetailSheet extends StatelessWidget {
           Text(
             colorItem.name,
             style: AppTextStyles.displayLarge.copyWith(
-              fontSize: 56.0,
+              fontSize: 48.0,
               color: colorItem.color,
-              shadows: const [
-                Shadow(
-                  color: Colors.black26,
-                  offset: Offset(0, 2),
-                  blurRadius: 4,
-                ),
-              ],
+              fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 20.0),
@@ -167,8 +164,9 @@ class ColorDetailSheet extends StatelessWidget {
                     width: 68.0,
                     height: 68.0,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.bgDark,
                       borderRadius: BorderRadius.circular(16.0),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Center(
                       child: Text(
@@ -182,9 +180,10 @@ class ColorDetailSheet extends StatelessWidget {
                   const SizedBox(height: 6.0),
                   Text(
                     getEmojiLabel(emoji),
-                    style: AppTextStyles.bodySmallBold.copyWith(
-                      fontSize: 14.0, // Enforce 14sp minimum
-                      color: Colors.white,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
@@ -197,14 +196,16 @@ class ColorDetailSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: const Color(0xFFFCD34D)),
             ),
             child: Text(
               colorItem.roomChallenge,
-              style: AppTextStyles.bodyMediumBold.copyWith(
-                fontSize: 16.0,
-                color: Colors.white,
+              style: const TextStyle(
+                fontSize: 14.0,
+                color: Color(0xFF78350F),
+                fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
             ),
@@ -219,12 +220,17 @@ class ColorDetailSheet extends StatelessWidget {
                 HapticUtil.light();
                 TtsService.to.speak(colorItem.name);
               },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.purplePrimary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text("🔊", style: TextStyle(fontSize: 20.0)),
                   SizedBox(width: 8.0),
-                  Text("Hear it!"),
+                  Text("Hear it!", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                 ],
               ),
             ),

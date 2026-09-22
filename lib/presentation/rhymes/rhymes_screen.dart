@@ -58,13 +58,14 @@ class RhymesScreen extends GetView<RhymesController> {
                       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
                       child: Row(
                         children: [
-                          const Icon(Icons.music_note_rounded, color: AppColors.gold, size: 20),
+                          const Icon(Icons.music_note_rounded, color: AppColors.purplePrimary, size: 20),
                           const SizedBox(width: 8),
                           Text(
                             "Today's Playlist 🎶",
                             style: AppTextStyles.bodyLargeBold.copyWith(
                               fontFamily: 'FredokaOne',
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
+                              fontSize: 18,
                             ),
                           ),
                         ],
@@ -85,7 +86,7 @@ class RhymesScreen extends GetView<RhymesController> {
                                 const SizedBox(height: 12),
                                 Text(
                                   "No poems in this category yet!",
-                                  style: AppTextStyles.bodyMedium.copyWith(color: Colors.white54),
+                                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
                                 ),
                               ],
                             ),
@@ -131,8 +132,12 @@ class RhymesScreen extends GetView<RhymesController> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(20.0),
+        border: Border.all(color: AppColors.borderLight),
+        boxShadow: const [
+          BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+        ],
       ),
       child: Row(
         children: [
@@ -156,14 +161,14 @@ class RhymesScreen extends GetView<RhymesController> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12.0),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.gold : Colors.transparent,
+            color: isSelected ? AppColors.purplePrimary : Colors.transparent,
             borderRadius: BorderRadius.circular(20.0),
           ),
           child: Text(
             label,
             style: AppTextStyles.bodyMediumBold.copyWith(
               fontSize: 14.0,
-              color: isSelected ? AppColors.bgDark : Colors.white70,
+              color: isSelected ? Colors.white : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -297,7 +302,7 @@ class RhymesScreen extends GetView<RhymesController> {
                       ),
                       child: const Icon(
                         Icons.play_arrow_rounded,
-                        color: AppColors.bgDark,
+                        color: Colors.white,
                         size: 18.0,
                       ),
                     ),

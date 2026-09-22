@@ -150,7 +150,7 @@ class VideoStoriesScreen extends StatelessWidget {
                                     ),
                                     child: const Icon(
                                       Icons.play_arrow_rounded,
-                                      color: AppColors.bgDark,
+                                      color: Colors.white,
                                       size: 38.0,
                                     ),
                                   )
@@ -221,17 +221,20 @@ class VideoStoriesScreen extends StatelessWidget {
                                 gradient: isSelected
                                     ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFF59E0B)])
                                     : null,
-                                color: isSelected ? null : Colors.white.withOpacity(0.06),
+                                color: isSelected ? null : AppColors.bgMid,
                                 borderRadius: BorderRadius.circular(18.0),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFFEF4444) : Colors.white.withOpacity(0.12),
+                                  color: isSelected ? const Color(0xFFEF4444) : AppColors.borderLight,
                                 ),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+                                ],
                               ),
                               child: Center(
                                 child: Text(
                                   label,
                                   style: AppTextStyles.bodySmallBold.copyWith(
-                                    color: isSelected ? Colors.white : Colors.white70,
+                                    color: isSelected ? Colors.white : AppColors.textSecondary,
                                     fontSize: 12.0,
                                   ),
                                 ),
@@ -264,12 +267,12 @@ class VideoStoriesScreen extends StatelessWidget {
                             margin: const EdgeInsets.only(bottom: 14.0),
                             padding: const EdgeInsets.all(12.0),
                             decoration: BoxDecoration(
-                              color: AppColors.bgMid.withOpacity(0.9),
+                              color: AppColors.bgMid,
                               borderRadius: BorderRadius.circular(20.0),
-                              border: Border.all(color: Colors.white.withOpacity(0.08)),
+                              border: Border.all(color: AppColors.borderLight),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Colors.black26,
+                                  color: Color(0x08000000),
                                   blurRadius: 8.0,
                                   offset: Offset(0, 3),
                                 ),
@@ -291,7 +294,7 @@ class VideoStoriesScreen extends StatelessWidget {
                                         errorBuilder: (_, __, ___) => Container(
                                           width: 110.0,
                                           height: 72.0,
-                                          color: const Color(0xFF334155),
+                                          color: AppColors.bgLight,
                                           child: Center(
                                             child: Text(story.emoji, style: const TextStyle(fontSize: 28.0)),
                                           ),
@@ -335,7 +338,7 @@ class VideoStoriesScreen extends StatelessWidget {
                                       Text(
                                         story.title,
                                         style: AppTextStyles.bodyMediumBold.copyWith(
-                                          color: Colors.white,
+                                          color: AppColors.textPrimary,
                                           fontSize: 14.0,
                                         ),
                                         maxLines: 2,
@@ -345,21 +348,21 @@ class VideoStoriesScreen extends StatelessWidget {
                                       Text(
                                         "${story.channel} • ⏱️ ${story.duration}",
                                         style: AppTextStyles.bodySmall.copyWith(
-                                          color: Colors.white60,
+                                          color: AppColors.textSecondary,
                                           fontSize: 11.0,
                                         ),
                                       ),
                                       const SizedBox(height: 6.0),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+                                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.08),
+                                          color: AppColors.gold.withOpacity(0.12),
                                           borderRadius: BorderRadius.circular(8.0),
                                         ),
                                         child: Text(
                                           "▶️ Watch Animation",
                                           style: AppTextStyles.bodySmallBold.copyWith(
-                                            color: AppColors.gold,
+                                            color: AppColors.warningOrange,
                                             fontSize: 10.0,
                                           ),
                                         ),

@@ -273,7 +273,7 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
           const SizedBox(height: 20),
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 28),
           ),
         ],
       ),
@@ -291,10 +291,10 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
             children: [
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
               ),
               Text("${_round + 1}/$_totalRounds",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -309,110 +309,97 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
           ),
         ),
 
-        const SizedBox(height: 20),
+        const Spacer(),
 
-        // Emoji clue
-        Text(_currentEmoji, style: const TextStyle(fontSize: 80))
-            .animate(key: ValueKey('emoji_$_round'))
-            .scale(begin: const Offset(0.5, 0.5), duration: const Duration(milliseconds: 500), curve: Curves.elasticOut),
-
+        // Clue emoji
+        Text(
+          _currentEmoji,
+          style: const TextStyle(fontSize: 80),
+        )
+            .animate(key: ValueKey(_currentWord))
+            .scale(begin: const Offset(0.5, 0.5), duration: const Duration(milliseconds: 400), curve: Curves.elasticOut),
+        const SizedBox(height: 8),
+        Text("Spell the word!",
+            style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
         const SizedBox(height: 24),
 
         // Answer slots
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_currentWord.length, (i) {
-            final bool filled = i < _enteredLetters.length;
-            final bool isCorrectPos = filled && _enteredLetters[i] == _currentWord[i];
-            
+            final hasLetter = i < _enteredLetters.length;
+            final letter = hasLetter ? _enteredLetters[i] : "";
+
             return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: 50,
+              margin: const EdgeInsets.symmetric(horizontal: 5),
+              width: 52,
               height: 58,
               decoration: BoxDecoration(
-                color: filled
-                    ? (_wordComplete
-                        ? (isCorrectPos ? AppColors.successGreen.withOpacity(0.25) : Colors.redAccent.withOpacity(0.2))
-                        : AppColors.lavender.withOpacity(0.15))
-                    : Colors.white.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(14),
+                color: hasLetter ? AppColors.purplePrimary.withOpacity(0.15) : AppColors.bgLight,
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: filled
-                      ? AppColors.lavender
-                      : Colors.white.withOpacity(0.2),
+                  color: hasLetter ? AppColors.purplePrimary : AppColors.borderLight,
                   width: 2,
                 ),
               ),
               child: Center(
                 child: Text(
-                  filled ? _enteredLetters[i] : '',
+                  letter,
                   style: AppTextStyles.displaySmall.copyWith(
+                    color: AppColors.textPrimary,
                     fontSize: 26,
-                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-            )
-                .animate(
-                  target: filled ? 1.0 : 0.0,
-                )
-                .scale(
-                  begin: const Offset(0.8, 0.8),
-                  end: const Offset(1.0, 1.0),
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOut,
-                );
+            );
           }),
         ),
 
-        const SizedBox(height: 32),
+        const SizedBox(height: 36),
 
         // Scrambled letter buttons
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 12,
+          runSpacing: 12,
           alignment: WrapAlignment.center,
           children: List.generate(_scrambledLetters.length, (i) {
             final used = _letterUsed[i];
+            final letter = _scrambledLetters[i];
+
             return GestureDetector(
               onTap: () => _onLetterTap(i),
-              child: AnimatedContainer(
+              child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  gradient: used
-                      ? null
-                      : const LinearGradient(colors: [Color(0xFFF472B6), Color(0xFFEC4899)]),
-                  color: used ? Colors.white.withOpacity(0.05) : null,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: used ? Colors.white12 : const Color(0xFFF472B6),
-                    width: 2,
+                opacity: used ? 0.3 : 1.0,
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.bgMid,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.purplePrimary.withOpacity(0.3), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.purplePrimary.withOpacity(0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
-                  boxShadow: used
-                      ? []
-                      : [
-                          BoxShadow(
-                            color: const Color(0xFFF472B6).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                ),
-                child: Center(
-                  child: Text(
-                    _scrambledLetters[i],
-                    style: AppTextStyles.displaySmall.copyWith(
-                      fontSize: 24,
-                      color: used ? Colors.white24 : Colors.white,
+                  child: Center(
+                    child: Text(
+                      letter,
+                      style: AppTextStyles.displaySmall.copyWith(
+                        color: AppColors.purplePrimary,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ),
-            )
-                .animate(delay: Duration(milliseconds: i * 80))
-                .scale(begin: const Offset(0.5, 0.5), duration: const Duration(milliseconds: 300), curve: Curves.elasticOut);
+            );
           }),
         ),
 
@@ -428,16 +415,16 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.08),
+                  color: AppColors.bgLight,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withOpacity(0.15)),
+                  border: Border.all(color: AppColors.borderLight),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.undo_rounded, color: Colors.white54, size: 20),
+                    const Icon(Icons.undo_rounded, color: AppColors.textSecondary, size: 20),
                     const SizedBox(width: 6),
-                    Text("Undo", style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white54)),
+                    Text("Undo", style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -497,7 +484,7 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
         decoration: BoxDecoration(
           color: AppColors.bgMid,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
+          border: Border.all(color: AppColors.borderLight),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -505,9 +492,9 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
             Text(_score >= 80 ? "🏆" : "🔤", style: const TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
             Text("Word Scramble Done!",
-                style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24)),
+                style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 24)),
             Text("Score: $_score | Hints: $_hintsUsed",
-                style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 18)),
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 18)),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -530,12 +517,12 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.bgLight,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.white24),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Text("Back",
-                        style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                   ),
                 ),
               ],

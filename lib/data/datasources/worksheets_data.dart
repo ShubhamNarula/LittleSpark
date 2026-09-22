@@ -1,0 +1,96 @@
+import '../models/worksheet_model.dart';
+
+class WorksheetsData {
+  static const List<WorksheetModel> allWorksheets = [
+    WorksheetModel(
+      id: 'ws_alpha_1',
+      title: 'Alphabet Initial Sounds',
+      category: 'Alphabet',
+      emoji: '🔤',
+      instructions: 'Choose the letter that makes the beginning sound for each picture!',
+      questions: [
+        '🍎 Apple starts with letter...',
+        '🍌 Banana starts with letter...',
+        '🐱 Cat starts with letter...',
+        '🐶 Dog starts with letter...',
+      ],
+      options: ['A', 'B', 'C', 'D'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+    WorksheetModel(
+      id: 'ws_math_1',
+      title: 'Fun Additions Up to 10',
+      category: 'Math',
+      emoji: '➕',
+      instructions: 'Add the items together and find the total sum!',
+      questions: [
+        '2 🎈 + 3 🎈 = ?',
+        '4 ⭐ + 1 ⭐ = ?',
+        '3 🍎 + 3 🍎 = ?',
+        '5 🐱 + 2 🐱 = ?',
+      ],
+      options: ['5', '5', '6', '7'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+    WorksheetModel(
+      id: 'ws_shapes_1',
+      title: 'Shapes & Corners Detective',
+      category: 'Shapes',
+      emoji: '🔺',
+      instructions: 'Match each geometric shape with its special characteristic!',
+      questions: [
+        'Which shape has 3 straight sides?',
+        'Which shape is completely round with no corners?',
+        'Which shape has 4 equal straight sides?',
+        'Which shape looks like a stretched circle?',
+      ],
+      options: ['Triangle', 'Circle', 'Square', 'Oval'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+    WorksheetModel(
+      id: 'ws_animals_1',
+      title: 'Animal Habitats Explorer',
+      category: 'Animals',
+      emoji: '🦁',
+      instructions: 'Where does each wonderful animal live?',
+      questions: [
+        'Where does a Dolphin 🐬 love to swim?',
+        'Where does a Lion 🦁 rule as king?',
+        'Where does an Eagle 🦅 soar high?',
+        'Where does a Cow 🐮 graze peacefully?',
+      ],
+      options: ['In the ocean', 'In the savanna', 'In the sky', 'On the farm'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+    WorksheetModel(
+      id: 'ws_opposites_1',
+      title: 'Opposites Match Challenge',
+      category: 'Opposites',
+      emoji: '↔️',
+      instructions: 'Find the exact opposite for each word!',
+      questions: [
+        'What is the opposite of BIG 🐘?',
+        'What is the opposite of HOT ☀️?',
+        'What is the opposite of DAY 🌞?',
+        'What is the opposite of UP 🎈?',
+      ],
+      options: ['Small', 'Cold', 'Night', 'Down'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+    WorksheetModel(
+      id: 'ws_gk_1',
+      title: 'Community Helpers Match',
+      category: 'General Knowledge',
+      emoji: '🌍',
+      instructions: 'Match each community helper with their important role!',
+      questions: [
+        'Who puts out fires with a fire hose 🚒?',
+        'Who helps you feel better when you are sick 👩‍⚕️?',
+        'Who teaches children to read and write 👨‍🏫?',
+        'Who bakes fresh warm bread and pies 🧑‍🍳?',
+      ],
+      options: ['Firefighter', 'Doctor', 'Teacher', 'Baker'],
+      correctIndices: [0, 1, 2, 3],
+    ),
+  ];
+}

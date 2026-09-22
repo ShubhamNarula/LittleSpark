@@ -388,16 +388,20 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
               if (widget.onPrevious != null)
                 IconButton.filledTonal(
                   onPressed: widget.onPrevious,
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                  style: IconButton.styleFrom(backgroundColor: Colors.white12),
+                  icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.bgMid,
+                    side: const BorderSide(color: AppColors.borderLight),
+                  ),
                 ),
               ElevatedButton.icon(
                 onPressed: _resetCanvas,
-                icon: const Icon(Icons.refresh_rounded, size: 18.0),
-                label: const Text("Clear"),
+                icon: const Icon(Icons.refresh_rounded, size: 18.0, color: AppColors.textSecondary),
+                label: const Text("Clear", style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white12,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.bgMid,
+                  elevation: 0,
+                  side: const BorderSide(color: AppColors.borderLight),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
                   padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
                 ),
@@ -413,11 +417,12 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
                     KidVoiceService.to.speak("${widget.title}.");
                   }
                 },
-                icon: const Icon(Icons.volume_up_rounded, size: 18.0),
-                label: const Text("Hear"),
+                icon: Icon(Icons.volume_up_rounded, size: 18.0, color: widget.primaryColor),
+                label: Text("Hear", style: TextStyle(color: widget.primaryColor, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.primaryColor.withOpacity(0.3),
-                  foregroundColor: Colors.white,
+                  backgroundColor: widget.primaryColor.withOpacity(0.12),
+                  elevation: 0,
+                  side: BorderSide(color: widget.primaryColor.withOpacity(0.3)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
                   padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
                 ),
@@ -425,8 +430,11 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
               if (widget.onNext != null)
                 IconButton.filledTonal(
                   onPressed: widget.onNext,
-                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                  style: IconButton.styleFrom(backgroundColor: AppColors.mint.withOpacity(0.3)),
+                  icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.purplePrimary),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.purplePrimary.withOpacity(0.12),
+                    side: BorderSide(color: AppColors.purplePrimary.withOpacity(0.3)),
+                  ),
                 ),
             ],
           ),

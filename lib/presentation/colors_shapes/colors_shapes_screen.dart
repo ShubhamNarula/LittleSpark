@@ -29,14 +29,14 @@ class ColorsShapesScreen extends GetView<ColorsShapesController> {
             
             // Custom TabBar
             TabBar(
-              indicatorColor: AppColors.gold,
+              indicatorColor: AppColors.purplePrimary,
               labelStyle: AppTextStyles.bodyMediumBold.copyWith(
                 fontFamily: 'FredokaOne',
                 fontSize: 15.0,
               ),
-              labelColor: AppColors.gold,
-              unselectedLabelColor: Colors.white.withOpacity(0.6),
-              dividerColor: Colors.white10,
+              labelColor: AppColors.purplePrimary,
+              unselectedLabelColor: AppColors.textSecondary,
+              dividerColor: AppColors.borderLight,
               tabs: const [
                 Tab(
                   icon: Icon(Icons.palette_rounded),
@@ -150,18 +150,21 @@ class ColorsShapesScreen extends GetView<ColorsShapesController> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.06),
+                          color: isSelected ? AppColors.purplePrimary : AppColors.bgMid,
                           borderRadius: BorderRadius.circular(16.0),
                           border: Border.all(
-                            color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.12),
+                            color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
                             width: 1.5,
                           ),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+                          ],
                         ),
                         child: Text(
                           obj,
                           style: AppTextStyles.bodySmallBold.copyWith(
                             fontSize: 14.0,
-                            color: isSelected ? AppColors.bgDark : Colors.white,
+                            color: isSelected ? Colors.white : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -183,7 +186,7 @@ class ColorsShapesScreen extends GetView<ColorsShapesController> {
           // Paint Color Palette Tray
           Text(
             "Color Tray 🎨",
-            style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.white70),
+            style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary),
           ),
           const SizedBox(height: 8.0),
           SizedBox(

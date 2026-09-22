@@ -27,28 +27,41 @@ class DailyChallengeCard extends StatelessWidget {
       final route = challengeInfo['route'] as String? ?? '/home';
 
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+        margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
         decoration: BoxDecoration(
-          color: isCompleted
-              ? AppColors.mint.withOpacity(0.12)
-              : Colors.white.withOpacity(0.06),
-          borderRadius: BorderRadius.circular(18.0),
+          color: isCompleted ? AppColors.mint.withOpacity(0.08) : AppColors.bgMid,
+          borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: isCompleted
-                ? AppColors.mint.withOpacity(0.4)
-                : Colors.white.withOpacity(0.1),
-            width: 1.2,
+            color: isCompleted ? AppColors.mint.withOpacity(0.4) : AppColors.borderLight,
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: isCompleted ? AppColors.mint.withOpacity(0.1) : const Color(0x06000000),
+              blurRadius: 10.0,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Row(
           children: [
-            // Emoji Icon
-            Text(
-              isClaimed ? "🎉" : (isCompleted ? "🎁" : emoji),
-              style: const TextStyle(fontSize: 22.0),
+            // Emoji Icon container
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: (isCompleted ? AppColors.mint : AppColors.purplePrimary).withOpacity(0.12),
+              ),
+              child: Center(
+                child: Text(
+                  isClaimed ? "🎉" : (isCompleted ? "🎁" : emoji),
+                  style: const TextStyle(fontSize: 20.0),
+                ),
+              ),
             ),
-            const SizedBox(width: 10.0),
+            const SizedBox(width: 12.0),
 
             // Content Column
             Expanded(
@@ -62,10 +75,10 @@ class DailyChallengeCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           isClaimed
-                              ? "Daily Mission Done!"
-                              : (isCompleted ? "Mission Complete! Claim 🎁" : title),
+                              ? "Daily Quest Complete!"
+                              : (isCompleted ? "Quest Complete! Claim 🎁" : title),
                           style: AppTextStyles.bodySmallBold.copyWith(
-                            color: isCompleted ? AppColors.mint : Colors.white,
+                            color: isCompleted ? AppColors.mint : AppColors.textPrimary,
                             fontSize: 13.0,
                           ),
                           maxLines: 1,
@@ -74,23 +87,24 @@ class DailyChallengeCard extends StatelessWidget {
                       ),
                       Text(
                         "$current/$target",
-                        style: AppTextStyles.bodySmallBold.copyWith(
-                          color: isCompleted ? AppColors.mint : Colors.white60,
+                        style: TextStyle(
+                          color: isCompleted ? AppColors.mint : AppColors.textSecondary,
                           fontSize: 12.0,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 5.0),
+                  const SizedBox(height: 6.0),
                   // Slim Progress Bar
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6.0),
                     child: LinearProgressIndicator(
                       value: progressPercent,
-                      minHeight: 5.0,
-                      backgroundColor: Colors.white10,
+                      minHeight: 6.0,
+                      backgroundColor: AppColors.bgLight,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isCompleted ? AppColors.mint : AppColors.gold,
+                        isCompleted ? AppColors.mint : AppColors.purplePrimary,
                       ),
                     ),
                   ),
@@ -98,7 +112,7 @@ class DailyChallengeCard extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: 10.0),
+            const SizedBox(width: 12.0),
 
             // Action Button
             if (!isCompleted)
@@ -108,17 +122,18 @@ class DailyChallengeCard extends StatelessWidget {
                   Get.toNamed(route);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
+                    color: AppColors.purplePrimary.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(12.0),
                   ),
                   child: const Text(
                     "GO 🚀",
                     style: TextStyle(
                       fontFamily: 'FredokaOne',
-                      color: AppColors.gold,
-                      fontSize: 11.0,
+                      color: AppColors.purplePrimary,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -130,17 +145,17 @@ class DailyChallengeCard extends StatelessWidget {
                   progress.claimDailyChallengeReward();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFF59E0B), Color(0xFFEF4444)],
+                      colors: [AppColors.gold, AppColors.warningOrange],
                     ),
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(14.0),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFF59E0B).withOpacity(0.4),
-                        blurRadius: 6.0,
-                        offset: const Offset(0, 2),
+                        color: AppColors.gold.withOpacity(0.4),
+                        blurRadius: 8.0,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -149,7 +164,8 @@ class DailyChallengeCard extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'FredokaOne',
                       color: Colors.white,
-                      fontSize: 11.0,
+                      fontSize: 12.0,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -161,7 +177,7 @@ class DailyChallengeCard extends StatelessWidget {
                     duration: 600.ms,
                   )
             else
-              const Icon(Icons.check_circle_rounded, color: AppColors.mint, size: 20.0),
+              const Icon(Icons.check_circle_rounded, color: AppColors.mint, size: 24.0),
           ],
         ),
       );

@@ -23,11 +23,14 @@ class AnimalDetailSheet extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.bgDark,
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28.0),
-          topRight: Radius.circular(28.0),
+          topLeft: Radius.circular(32.0),
+          topRight: Radius.circular(32.0),
         ),
+        boxShadow: [
+          BoxShadow(color: Color(0x18000000), blurRadius: 24, offset: Offset(0, -4)),
+        ],
       ),
       child: DraggableScrollableSheet(
         initialChildSize: 0.85,
@@ -40,14 +43,14 @@ class AnimalDetailSheet extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                // Drag handle
+                // Drag handle bar
                 Container(
-                  width: 40.0,
-                  height: 4.0,
+                  width: 44.0,
+                  height: 5.0,
                   margin: const EdgeInsets.only(top: 12.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2.0),
+                    color: AppColors.borderLight,
+                    borderRadius: BorderRadius.circular(3.0),
                   ),
                 ),
                 const SizedBox(height: 16.0),
@@ -70,8 +73,9 @@ class AnimalDetailSheet extends StatelessWidget {
                 Text(
                   animal.name,
                   style: AppTextStyles.displayLarge.copyWith(
-                    fontSize: 48.0,
-                    color: AppColors.gold,
+                    fontSize: 40.0,
+                    color: AppColors.purplePrimary,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 16.0),
@@ -93,25 +97,25 @@ class AnimalDetailSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24.0),
+                const SizedBox(height: 20.0),
 
                 // Sound Wave Visualization Simulator
                 Text(
                   "Animal Voice Wave 🎵",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.white60),
+                  style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary, fontSize: 16),
                 ),
                 const SizedBox(height: 12.0),
                 const SoundWaveVisualizer(),
-                const SizedBox(height: 24.0),
+                const SizedBox(height: 20.0),
 
                 // Fun Fact Container
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16.0),
                   padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
-                    borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: Border.all(color: const Color(0xFFFCD34D)),
                   ),
                   child: Row(
                     children: [
@@ -123,13 +127,17 @@ class AnimalDetailSheet extends StatelessWidget {
                       Expanded(
                         child: Text(
                           animal.funFact,
-                          style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+                          style: const TextStyle(
+                            color: Color(0xFF78350F),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28.0),
+                const SizedBox(height: 24.0),
 
                 // Hear name button
                 GestureDetector(
@@ -143,10 +151,10 @@ class AnimalDetailSheet extends StatelessWidget {
                       gradient: const LinearGradient(
                         colors: AppColors.animalsGradient,
                       ),
-                      borderRadius: BorderRadius.circular(16.0),
+                      borderRadius: BorderRadius.circular(18.0),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.animalsGradient[0].withOpacity(0.4),
+                          color: AppColors.animalsGradient[0].withOpacity(0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -158,7 +166,7 @@ class AnimalDetailSheet extends StatelessWidget {
                       children: [
                         const Text(
                           "🔊",
-                          style: TextStyle(fontSize: 24.0),
+                          style: TextStyle(fontSize: 22.0),
                         ),
                         const SizedBox(width: 8.0),
                         Text(
@@ -180,28 +188,30 @@ class AnimalDetailSheet extends StatelessWidget {
 
   Widget _buildInfoChip(String label, String value, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: color.withOpacity(0.3), width: 1.5),
+        border: Border.all(color: color.withOpacity(0.3), width: 1.2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: AppTextStyles.bodySmall.copyWith(
-              fontSize: 14.0, // Enforce 14sp minimum
-              color: Colors.white60,
+            style: TextStyle(
+              fontSize: 12.0,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 2.0),
           Text(
             value,
-            style: AppTextStyles.bodySmallBold.copyWith(
-              fontSize: 14.0, // Enforce 14sp minimum
+            style: TextStyle(
+              fontSize: 14.0,
               color: color,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ],

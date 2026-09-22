@@ -518,11 +518,11 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
+              color: const Color(0xFFFEF3C7),
               borderRadius: BorderRadius.circular(18.0),
-              border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+              border: Border.all(color: const Color(0xFFFCD34D), width: 1.5),
             ),
             child: Row(
               children: [
@@ -538,10 +538,10 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
                     decoration: BoxDecoration(
                       color: AppColors.bgMid,
                       borderRadius: BorderRadius.circular(14.0),
-                      border: Border.all(color: AppColors.gold, width: 2.0),
+                      border: Border.all(color: AppColors.warningOrange, width: 2.0),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.gold.withOpacity(0.3),
+                          color: AppColors.warningOrange.withOpacity(0.25),
                           blurRadius: 8.0,
                           offset: const Offset(0, 2),
                         ),
@@ -573,7 +573,7 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
                           Text(
                             "Reference Guide Picture",
                             style: AppTextStyles.bodySmallBold.copyWith(
-                              color: AppColors.gold,
+                              color: const Color(0xFF78350F),
                               fontSize: 13.0,
                             ),
                           ),
@@ -583,8 +583,9 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
                       Text(
                         "Look at the sample and match the colors! 🌟",
                         style: AppTextStyles.bodySmall.copyWith(
-                          color: Colors.white70,
-                          fontSize: 11.0,
+                          color: const Color(0xFF92400E),
+                          fontSize: 12.0,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -597,7 +598,7 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
                     HapticUtil.light();
                     TtsService.to.speak("Look at the guide picture on the left and paint ${widget.activeObject}!");
                   },
-                  icon: const Icon(Icons.volume_up_rounded, color: AppColors.gold, size: 22.0),
+                  icon: const Icon(Icons.volume_up_rounded, color: Color(0xFF78350F), size: 22.0),
                 ),
               ],
             ),
@@ -612,13 +613,13 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
             width: 270,
             height: 270,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.04),
+              color: AppColors.bgMid,
               borderRadius: BorderRadius.circular(26.0),
-              border: Border.all(color: Colors.white.withOpacity(0.14), width: 2.0),
+              border: Border.all(color: AppColors.borderLight, width: 2.0),
               boxShadow: const [
                 BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 10.0,
+                  color: Color(0x0A000000),
+                  blurRadius: 12.0,
                   offset: Offset(0, 4),
                 ),
               ],
@@ -634,7 +635,7 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
         const SizedBox(height: 10.0),
         Text(
           "Tap any part to paint with selected color 🎨",
-          style: AppTextStyles.bodySmall.copyWith(color: Colors.white54, fontSize: 13.0),
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 13.0),
         ),
       ],
     );
@@ -656,9 +657,9 @@ class ColoringBookPainter extends CustomPainter {
       canvas.drawPath(reg.path, fillPaint);
     }
 
-    // 2. Draw sharp stroke borders to define clear outlines
+    // 2. Draw sharp dark stroke borders so shapes are clearly outlined on white
     final Paint strokePaint = Paint()
-      ..color = Colors.white
+      ..color = const Color(0xFF334155) // Slate-700 dark outline
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round

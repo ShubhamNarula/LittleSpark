@@ -189,7 +189,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                       },
                       icon: const Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         size: 22.0,
                       ),
                     ),
@@ -197,7 +197,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                       child: Text(
                         _currentStory.title,
                         style: AppTextStyles.bodyMediumBold.copyWith(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontSize: 16.0,
                         ),
                         maxLines: 1,
@@ -207,9 +207,9 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                       decoration: BoxDecoration(
-                        color: AppColors.gold.withOpacity(0.2),
+                        color: AppColors.gold.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12.0),
-                        border: Border.all(color: AppColors.gold.withOpacity(0.5)),
+                        border: Border.all(color: AppColors.gold.withOpacity(0.4)),
                       ),
                       child: Row(
                         children: const [
@@ -219,7 +219,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                             "+30 XP",
                             style: TextStyle(
                               fontFamily: 'FredokaOne',
-                              color: AppColors.gold,
+                              color: AppColors.warningOrange,
                               fontSize: 11.0,
                             ),
                           ),
@@ -257,7 +257,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                                 const SizedBox(height: 10),
                                 Text(
                                   'Video unavailable in this region',
-                                  style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70),
+                                  style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textSecondary),
                                 ),
                                 const SizedBox(height: 8),
                                 ElevatedButton.icon(
@@ -304,7 +304,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                         await _ytController?.seekTo(seconds: 0.0);
                         await _ytController?.playVideo();
                       },
-                      icon: const Icon(Icons.replay_rounded, color: Colors.white70, size: 28.0),
+                      icon: const Icon(Icons.replay_rounded, color: AppColors.textSecondary, size: 28.0),
                     ),
                     const SizedBox(width: 20.0),
 
@@ -369,7 +369,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                       _currentStory.title,
                       style: AppTextStyles.displaySmall.copyWith(
                         fontSize: 18.0,
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4.0),
@@ -380,7 +380,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                         Text(
                           _currentStory.channel,
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.white70,
+                            color: AppColors.textSecondary,
                             fontSize: 12.0,
                           ),
                         ),
@@ -388,7 +388,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                         Text(
                           "⏱️ ${_currentStory.duration}",
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.white54,
+                            color: AppColors.textMuted,
                             fontSize: 12.0,
                           ),
                         ),
@@ -399,7 +399,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
               ),
 
               const SizedBox(height: 10.0),
-              const Divider(color: Colors.white12, height: 1.0),
+              const Divider(color: AppColors.borderLight, height: 1.0),
 
               // Related Stories & Rhymes List
               Padding(
@@ -407,7 +407,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                 child: Text(
                   "More Animated Stories & Poems 🍿",
                   style: AppTextStyles.bodyMediumBold.copyWith(
-                    color: AppColors.gold,
+                    color: AppColors.purplePrimary,
                     fontSize: 14.0,
                   ),
                 ),
@@ -427,9 +427,12 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                         margin: const EdgeInsets.only(bottom: 10.0),
                         padding: const EdgeInsets.all(10.0),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.05),
+                          color: AppColors.bgMid,
                           borderRadius: BorderRadius.circular(16.0),
-                          border: Border.all(color: Colors.white.withOpacity(0.08)),
+                          border: Border.all(color: AppColors.borderLight),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -447,7 +450,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                                     errorBuilder: (_, __, ___) => Container(
                                       width: 90.0,
                                       height: 58.0,
-                                      color: AppColors.bgMid,
+                                      color: AppColors.bgLight,
                                       child: Center(
                                         child: Text(item.emoji, style: const TextStyle(fontSize: 24.0)),
                                       ),
@@ -478,7 +481,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                                   Text(
                                     item.title,
                                     style: AppTextStyles.bodySmallBold.copyWith(
-                                      color: Colors.white,
+                                      color: AppColors.textPrimary,
                                       fontSize: 13.0,
                                     ),
                                     maxLines: 2,
@@ -488,7 +491,7 @@ class _VideoStoryPlayerScreenState extends State<VideoStoryPlayerScreen>
                                   Text(
                                     "${item.channel} • ${item.duration}",
                                     style: AppTextStyles.bodySmall.copyWith(
-                                      color: Colors.white54,
+                                      color: AppColors.textSecondary,
                                       fontSize: 11.0,
                                     ),
                                   ),

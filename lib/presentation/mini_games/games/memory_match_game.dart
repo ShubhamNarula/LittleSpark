@@ -469,11 +469,11 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
             children: [
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70),
+                icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
               ),
               const SizedBox(width: 8),
               Text("Memory Match 🧠",
-                  style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24)),
+                  style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 24)),
               const Spacer(),
               _buildStatBadge("🏆", "${_progress.memoryMatchTotalWins}"),
             ],
@@ -625,7 +625,7 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
                       _countdownTimer?.cancel();
                       setState(() => _phase = _GamePhase.levelSelect);
                     },
-                    icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
                   ),
                   // Category badge
                   Container(
@@ -633,10 +633,11 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
                     decoration: BoxDecoration(
                       color: AppColors.bgMid,
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Text(
                       "${_currentLevel.categoryEmoji} ${_currentLevel.category}",
-                      style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70, fontSize: 14),
+                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textPrimary, fontSize: 14),
                     ),
                   ),
                   const Spacer(),

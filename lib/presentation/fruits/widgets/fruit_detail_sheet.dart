@@ -23,15 +23,18 @@ class FruitDetailSheet extends StatelessWidget {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.bgDark,
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28.0),
-          topRight: Radius.circular(28.0),
+          topLeft: Radius.circular(32.0),
+          topRight: Radius.circular(32.0),
         ),
+        boxShadow: [
+          BoxShadow(color: Color(0x18000000), blurRadius: 24, offset: Offset(0, -4)),
+        ],
       ),
       child: DraggableScrollableSheet(
         initialChildSize: 0.85,
-        minChildSize: 0.5,
+        minChildSize: 0.50,
         maxChildSize: 0.95,
         expand: false,
         builder: (ctx, scrollController) {
@@ -40,22 +43,22 @@ class FruitDetailSheet extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                // Drag handle
+                // Drag handle bar
                 Container(
-                  width: 40.0,
-                  height: 4.0,
+                  width: 44.0,
+                  height: 5.0,
                   margin: const EdgeInsets.only(top: 12.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2.0),
+                    color: AppColors.borderLight,
+                    borderRadius: BorderRadius.circular(3.0),
                   ),
                 ),
                 const SizedBox(height: 16.0),
 
-                // Emoji (80sp with bounce)
+                // Fruit/Veggie Emoji
                 Text(
                   item.emoji,
-                  style: const TextStyle(fontSize: 80.0),
+                  style: const TextStyle(fontSize: 90.0),
                 )
                     .animate()
                     .scale(
@@ -70,8 +73,9 @@ class FruitDetailSheet extends StatelessWidget {
                 Text(
                   item.name,
                   style: AppTextStyles.displayLarge.copyWith(
-                    fontSize: 40.0,
+                    fontSize: 36.0,
                     color: themeColor,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 16.0),
@@ -87,16 +91,16 @@ class FruitDetailSheet extends StatelessWidget {
                     _buildDetailChip("🌱 ${item.growsOn}", themeColor),
                   ],
                 ),
-                const SizedBox(height: 24.0),
+                const SizedBox(height: 20.0),
 
                 // Health Benefit container
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16.0),
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
                   decoration: BoxDecoration(
-                    color: AppColors.successGreen.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: AppColors.successGreen.withOpacity(0.3), width: 1.5),
+                    color: AppColors.mint.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: Border.all(color: AppColors.mint.withOpacity(0.35), width: 1.5),
                   ),
                   child: Row(
                     children: [
@@ -111,16 +115,19 @@ class FruitDetailSheet extends StatelessWidget {
                           children: [
                             Text(
                               "Health Benefit:",
-                              style: AppTextStyles.bodySmall.copyWith(
-                                fontSize: 14.0, // Enforce 14sp minimum
-                                color: Colors.white70,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 2.0),
                             Text(
                               item.benefit,
-                              style: AppTextStyles.bodyMediumBold.copyWith(
-                                color: AppColors.successGreen,
+                              style: const TextStyle(
+                                color: Color(0xFF047857), // Deep emerald
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.0,
                               ),
                             ),
                           ],
@@ -129,50 +136,63 @@ class FruitDetailSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24.0),
+                const SizedBox(height: 20.0),
 
                 // Growth Journey Map
                 Text(
                   "Growth Journey 🌱",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.white60),
+                  style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary, fontSize: 16),
                 ),
-                const SizedBox(height: 12.0),
+                const SizedBox(height: 10.0),
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16.0),
                   padding: const EdgeInsets.all(16.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
-                    borderRadius: BorderRadius.circular(16.0),
+                    color: AppColors.bgDark,
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: Border.all(color: AppColors.borderLight),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _buildJourneyStep("🌱", "Seed"),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white24),
+                      const Icon(Icons.arrow_forward_rounded, color: AppColors.textMuted, size: 20),
                       _buildJourneyStep("🌿", "Plant"),
-                      const Icon(Icons.arrow_forward_rounded, color: Colors.white24),
+                      const Icon(Icons.arrow_forward_rounded, color: AppColors.textMuted, size: 20),
                       _buildJourneyStep(item.emoji, item.name),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24.0),
+                const SizedBox(height: 20.0),
 
                 // Fun Fact container
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16.0),
                   padding: const EdgeInsets.all(14.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
-                    borderRadius: BorderRadius.circular(16.0),
-                    border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(18.0),
+                    border: Border.all(color: const Color(0xFFFCD34D)),
                   ),
-                  child: Text(
-                    item.funFact,
-                    style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
-                    textAlign: TextAlign.center,
+                  child: Row(
+                    children: [
+                      const Text("💡", style: TextStyle(fontSize: 22.0)),
+                      const SizedBox(width: 10.0),
+                      Expanded(
+                        child: Text(
+                          item.funFact,
+                          style: const TextStyle(
+                            color: Color(0xFF78350F),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.start,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 28.0),
+                const SizedBox(height: 24.0),
 
                 // TTS audio speak button
                 GestureDetector(
@@ -186,10 +206,10 @@ class FruitDetailSheet extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: gradientColors,
                       ),
-                      borderRadius: BorderRadius.circular(16.0),
+                      borderRadius: BorderRadius.circular(18.0),
                       boxShadow: [
                         BoxShadow(
-                          color: gradientColors[0].withOpacity(0.4),
+                          color: gradientColors[0].withOpacity(0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -201,7 +221,7 @@ class FruitDetailSheet extends StatelessWidget {
                       children: [
                         const Text(
                           "🔊",
-                          style: TextStyle(fontSize: 24.0),
+                          style: TextStyle(fontSize: 22.0),
                         ),
                         const SizedBox(width: 8.0),
                         Text(
@@ -229,15 +249,16 @@ class FruitDetailSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: color.withOpacity(0.2)),
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(14.0),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Text(
         label,
-        style: AppTextStyles.bodySmallBold.copyWith(
-          fontSize: 14.0, // Enforce 14sp minimum constraint
-          color: Colors.white,
+        style: TextStyle(
+          fontSize: 13.0,
+          color: color,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -253,9 +274,10 @@ class FruitDetailSheet extends StatelessWidget {
         const SizedBox(height: 4.0),
         Text(
           stepLabel,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontSize: 14.0, // Enforce 14sp minimum
-            color: Colors.white70,
+          style: TextStyle(
+            fontSize: 13.0,
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

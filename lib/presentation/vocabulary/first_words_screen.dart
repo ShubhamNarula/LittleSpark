@@ -56,9 +56,9 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
                 width: 100.0,
                 height: 100.0,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withOpacity(0.12),
                   shape: BoxShape.circle,
-                  border: Border.all(color: color.withOpacity(0.5), width: 2.0),
+                  border: Border.all(color: color.withOpacity(0.4), width: 2.0),
                 ),
                 child: Center(
                   child: Text(
@@ -75,20 +75,21 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
               const SizedBox(height: 12.0),
               Text(
                 item.simpleSentence,
-                style: AppTextStyles.bodyMedium.copyWith(color: Colors.white, fontSize: 16.0),
+                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary, fontSize: 16.0),
                 textAlign: TextAlign.center,
               ),
               if (item.funFact != null) ...[
                 const SizedBox(height: 12.0),
                 Container(
-                  padding: const EdgeInsets.all(10.0),
+                  padding: const EdgeInsets.all(12.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: const Color(0xFFFEF3C7),
                     borderRadius: BorderRadius.circular(14.0),
+                    border: Border.all(color: const Color(0xFFFCD34D)),
                   ),
                   child: Text(
                     "💡 ${item.funFact!}",
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.gold),
+                    style: const TextStyle(color: Color(0xFF78350F), fontSize: 13.0, fontWeight: FontWeight.w600),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -112,7 +113,7 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
                   const SizedBox(width: 12.0),
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text("Done", style: TextStyle(color: Colors.white70)),
+                    child: const Text("Done", style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -159,15 +160,21 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
                     margin: const EdgeInsets.only(right: 8.0),
                     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.gold : Colors.white10,
+                      color: isSelected ? AppColors.purplePrimary : AppColors.bgMid,
                       borderRadius: BorderRadius.circular(16.0),
+                      border: Border.all(
+                        color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+                      ],
                     ),
                     child: Center(
                       child: Text(
                         cat,
                         style: TextStyle(
                           fontFamily: 'FredokaOne',
-                          color: isSelected ? AppColors.bgDark : Colors.white70,
+                          color: isSelected ? Colors.white : AppColors.textSecondary,
                           fontSize: 14.0,
                         ),
                       ),
@@ -199,30 +206,37 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(14.0),
                     decoration: BoxDecoration(
-                      color: itemColor.withOpacity(0.18),
+                      color: AppColors.bgMid,
                       borderRadius: BorderRadius.circular(24.0),
-                      border: Border.all(color: itemColor.withOpacity(0.4), width: 1.5),
-                      boxShadow: [
+                      border: Border.all(color: itemColor.withOpacity(0.35), width: 1.5),
+                      boxShadow: const [
                         BoxShadow(
-                          color: itemColor.withOpacity(0.15),
-                          blurRadius: 10.0,
-                          offset: const Offset(0, 3),
+                          color: Color(0x08000000),
+                          blurRadius: 8.0,
+                          offset: Offset(0, 3),
                         ),
                       ],
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          item.emoji,
-                          style: const TextStyle(fontSize: 44.0),
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: itemColor.withOpacity(0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            item.emoji,
+                            style: const TextStyle(fontSize: 38.0),
+                          ),
                         ),
                         const SizedBox(height: 8.0),
                         Text(
                           item.word,
                           style: AppTextStyles.bodyLargeBold.copyWith(
-                            color: Colors.white,
-                            fontSize: 18.0,
+                            color: AppColors.textPrimary,
+                            fontSize: 17.0,
                           ),
                         ),
                       ],

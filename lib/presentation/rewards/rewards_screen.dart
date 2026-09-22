@@ -49,12 +49,16 @@ class RewardsScreen extends GetView<RewardsController> {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: AppColors.bgMid,
                             shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.borderLight),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x08000000), blurRadius: 4, offset: Offset(0, 2)),
+                            ],
                           ),
                           child: const Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             size: 20.0,
                           ),
                         ),
@@ -67,7 +71,7 @@ class RewardsScreen extends GetView<RewardsController> {
                           style: TextStyle(
                             fontFamily: 'FredokaOne',
                             fontSize: 24.0,
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -85,7 +89,7 @@ class RewardsScreen extends GetView<RewardsController> {
                     // Giant Star Emoji
                     const Text(
                       "⭐",
-                      style: const TextStyle(fontSize: 80.0),
+                      style: TextStyle(fontSize: 80.0),
                     )
                         .animate(onPlay: (c) => c.repeat())
                         .shimmer(duration: const Duration(seconds: 2)),
@@ -99,9 +103,14 @@ class RewardsScreen extends GetView<RewardsController> {
                             color: AppColors.gold,
                           ),
                         )),
-                    Text(
+                    const Text(
                       "Total Stars Earned",
-                      style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white70),
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 16.0),
 
@@ -115,7 +124,7 @@ class RewardsScreen extends GetView<RewardsController> {
                             borderRadius: BorderRadius.circular(5.0),
                             child: LinearProgressIndicator(
                               value: progressVal,
-                              backgroundColor: Colors.white.withOpacity(0.2),
+                              backgroundColor: AppColors.borderLight,
                               valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
                               minHeight: 10.0,
                             ),
@@ -125,7 +134,7 @@ class RewardsScreen extends GetView<RewardsController> {
                             "$stars/100 stars to LittleSpark Legend 💎",
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 14.0, // Minimum 14sp restriction
-                              color: Colors.white.withOpacity(0.6),
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -194,14 +203,14 @@ class RewardsScreen extends GetView<RewardsController> {
                 ),
               ),
 
-              const Divider(color: Colors.white24, height: 1.0),
+              const Divider(color: AppColors.borderLight, height: 1.0),
 
               // Badges Grid Section Header
               Padding(
                 padding: const EdgeInsets.only(left: 16.0, top: 12.0, right: 16.0),
                 child: Text(
                   "My Badges 🏅",
-                  style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 20.0),
+                  style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 20.0, color: AppColors.textPrimary),
                 ),
               ),
 

@@ -209,10 +209,10 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
               .rotate(begin: -0.05, end: 0.05, duration: const Duration(seconds: 2)),
           const SizedBox(height: 16),
           Text("Color Catcher",
-              style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 32)),
+              style: AppTextStyles.displaySmall.copyWith(color: AppColors.textPrimary, fontSize: 32)),
           const SizedBox(height: 8),
-          Text("Swipe the basket to catch\nobjects of the right color!",
-              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+          Text("Move the basket to catch items\nmatching the target color!",
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center),
           const SizedBox(height: 40),
           GestureDetector(
@@ -235,7 +235,7 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
           const SizedBox(height: 20),
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 28),
           ),
         ],
       ),
@@ -267,7 +267,7 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
               children: [
                 IconButton(
                   onPressed: () => Get.back(),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -282,8 +282,11 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
                 Row(
                   children: List.generate(5, (i) {
                     return Padding(
-                      padding: const EdgeInsets.only(left: 2),
-                      child: Text(i < _lives ? "❤️" : "🖤", style: const TextStyle(fontSize: 16)),
+                      padding: const EdgeInsets.only(left: 4),
+                      child: Text(
+                        i < _lives ? "❤️" : "🖤",
+                        style: const TextStyle(fontSize: 20),
+                      ),
                     );
                   }),
                 ),
@@ -291,21 +294,21 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
             ),
           ),
 
-          // Target color banner
+          // Target color indicator
           Positioned(
-            top: 56, left: 0, right: 0,
+            top: 70, left: 0, right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
-                  color: _targetColor.withOpacity(0.2),
+                  color: AppColors.bgMid,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _targetColor.withOpacity(0.5), width: 2),
+                  border: Border.all(color: _targetColor, width: 2),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text("Catch: ", style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                    Text("Catch: ", style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
                     Text(_targetColorName,
                         style: AppTextStyles.bodyLargeBold.copyWith(color: _targetColor, fontSize: 20)),
                     if (_combo > 1) ...[
@@ -372,7 +375,7 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
                     decoration: BoxDecoration(
                       color: AppColors.bgMid,
                       borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -380,9 +383,9 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
                         const Text("🎨", style: TextStyle(fontSize: 64)),
                         const SizedBox(height: 12),
                         Text("Game Over!",
-                            style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 28)),
-                        Text("Score: $_score",
-                            style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 22)),
+                            style: AppTextStyles.displaySmall.copyWith(color: AppColors.coral, fontSize: 28)),
+                        Text("Final Score: $_score ⭐",
+                            style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.gold, fontSize: 20)),
                         const SizedBox(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -395,7 +398,7 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                                 decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [AppColors.mint, Color(0xFF44A08D)]),
+                                  gradient: const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
                                   borderRadius: BorderRadius.circular(18),
                                 ),
                                 child: Text("Play Again 🔄",
@@ -408,12 +411,12 @@ class _ColorCatcherGameState extends State<ColorCatcherGame> with SingleTickerPr
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
+                                  color: AppColors.bgLight,
                                   borderRadius: BorderRadius.circular(18),
-                                  border: Border.all(color: Colors.white24),
+                                  border: Border.all(color: AppColors.borderLight),
                                 ),
                                 child: Text("Back",
-                                    style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                                    style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                               ),
                             ),
                           ],

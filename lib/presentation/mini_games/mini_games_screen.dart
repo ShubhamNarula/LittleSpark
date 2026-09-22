@@ -17,19 +17,46 @@ import 'games/treasure_hunt_game.dart';
 import 'games/word_scramble_game.dart';
 import 'games/math_wizard_game.dart';
 import 'games/spin_wheel_game.dart';
+import 'games/pattern_match_game.dart';
+import 'games/shadow_match_game.dart';
+import 'games/odd_one_out_game.dart';
+import 'games/missing_letter_game.dart';
+import 'games/missing_number_game.dart';
+import 'games/count_tap_game.dart';
+import '../word_builder/word_builder_screen.dart';
+import 'games/rhyming_match_game.dart';
+import 'games/beginning_sound_game.dart';
+import 'games/number_line_game.dart';
+import 'games/addition_race_game.dart';
+import 'games/subtraction_race_game.dart';
+import 'games/sorting_game.dart';
+import 'games/opposites_game.dart';
+import 'games/simon_says_game.dart';
+import 'games/difference_game.dart';
+import 'games/maze_game.dart';
+import 'games/shopkeeper_game.dart';
+import 'games/clock_game.dart';
+import 'games/money_game.dart';
 
 class MiniGamesScreen extends GetView<MiniGamesController> {
   const MiniGamesScreen({Key? key}) : super(key: key);
 
-  static const List<List<Color>> _cardGradients = [
-    [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-    [Color(0xFF3B82F6), Color(0xFF10B981)],
-    [Color(0xFFFF6B6B), Color(0xFFFF8E53)],
-    [Color(0xFF4ECDC4), Color(0xFF44A08D)],
-    [Color(0xFFC084FC), Color(0xFF818CF8)],
-    [Color(0xFF60A5FA), Color(0xFF3B82F6)],
-    [Color(0xFFFFD700), Color(0xFFF59E0B)],
-    [Color(0xFFF472B6), Color(0xFFEC4899)],
+  @override
+  MiniGamesController get controller => Get.isRegistered<MiniGamesController>()
+      ? Get.find<MiniGamesController>()
+      : Get.put(MiniGamesController());
+
+  static const List<Color> _accentColors = [
+    Color(0xFF8B5CF6), // Purple
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFFF97316), // Orange
+    Color(0xFF10B981), // Emerald
+    Color(0xFFEC4899), // Pink
+    Color(0xFF3B82F6), // Blue
+    Color(0xFFF59E0B), // Amber
+    Color(0xFF6366F1), // Indigo
+    Color(0xFF14B8A6), // Teal
+    Color(0xFFE11D48), // Rose
   ];
 
   void _launchGame(String gameId) {
@@ -66,6 +93,66 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
       case 'spin_wheel':
         gameScreen = const SpinWheelGame();
         break;
+      case 'pattern_match':
+        gameScreen = const PatternMatchGame();
+        break;
+      case 'shadow_match':
+        gameScreen = const ShadowMatchGame();
+        break;
+      case 'odd_one_out':
+        gameScreen = const OddOneOutGame();
+        break;
+      case 'missing_letter':
+        gameScreen = const MissingLetterGame();
+        break;
+      case 'missing_number':
+        gameScreen = const MissingNumberGame();
+        break;
+      case 'count_tap':
+        gameScreen = const CountTapGame();
+        break;
+      case 'word_builder':
+        gameScreen = const WordBuilderScreen();
+        break;
+      case 'rhyming_match':
+        gameScreen = const RhymingMatchGame();
+        break;
+      case 'beginning_sound':
+        gameScreen = const BeginningSoundGame();
+        break;
+      case 'number_line':
+        gameScreen = const NumberLineGame();
+        break;
+      case 'addition_race':
+        gameScreen = const AdditionRaceGame();
+        break;
+      case 'subtraction_race':
+        gameScreen = const SubtractionRaceGame();
+        break;
+      case 'sorting_game':
+        gameScreen = const SortingGame();
+        break;
+      case 'opposites_game':
+        gameScreen = const OppositesGame();
+        break;
+      case 'simon_says':
+        gameScreen = const SimonSaysGame();
+        break;
+      case 'difference_game':
+        gameScreen = const DifferenceGame();
+        break;
+      case 'maze_game':
+        gameScreen = const MazeGame();
+        break;
+      case 'shopkeeper_game':
+        gameScreen = const ShopkeeperGame();
+        break;
+      case 'clock_game':
+        gameScreen = const ClockGame();
+        break;
+      case 'money_game':
+        gameScreen = const MoneyGame();
+        break;
       default:
         return;
     }
@@ -74,58 +161,107 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<MiniGamesController>()) {
+      Get.put(MiniGamesController());
+    }
     return Scaffold(
       backgroundColor: AppColors.bgDark,
-      body: Column(
-        children: [
-          // App Bar
-          GradientAppBar(
-            title: "Mini Games 🎮",
-            gradient: AppColors.miniGamesGradient,
-          ),
-
-          // Stats bar
-          Obx(() => Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(16.0),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildStatBadge("🎮", "${controller.miniGamesPlayed.value}", "Played"),
-                    _buildStatBadge("🪙", "${controller.coins.value}", "Coins"),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: [
+                  if (Navigator.canPop(context)) ...[
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
+                      onPressed: () => Get.back(),
+                    ),
+                    const SizedBox(width: 4),
                   ],
-                ),
-              )),
-
-          // Game Cards List
-          Expanded(
-            child: ListView.builder(
-              padding: EdgeInsets.only(
-                left: 16.0,
-                right: 16.0,
-                top: 8.0,
-                bottom: 24.0 + (MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom : 0.0),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.purplePrimary.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Text("🎮", style: TextStyle(fontSize: 28)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Play & Learn Arena",
+                          style: AppTextStyles.displaySmall.copyWith(
+                            color: AppColors.purplePrimary,
+                            fontSize: 22,
+                          ),
+                        ),
+                        Text(
+                          "Mini games for phonics, logic, math & fun!",
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              physics: const BouncingScrollPhysics(),
-              itemCount: controller.games.length,
-              itemBuilder: (ctx, i) {
-                final game = controller.games[i];
-                final gradient = _cardGradients[i % _cardGradients.length];
-                final highScore = controller.getHighScore(game.gameId);
-
-                return _buildGameCard(game, gradient, highScore)
-                    .animate(delay: Duration(milliseconds: i * 60))
-                    .slideX(begin: 0.2, end: 0.0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic)
-                    .fadeIn(duration: const Duration(milliseconds: 300));
-              },
             ),
-          ),
-        ],
+
+            // Stats bar
+            Obx(() => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+                  decoration: BoxDecoration(
+                    color: AppColors.bgMid,
+                    borderRadius: BorderRadius.circular(16.0),
+                    border: Border.all(color: AppColors.borderLight, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildStatBadge("🎮", "${controller.miniGamesPlayed.value}", "Games Played"),
+                      Container(height: 24, width: 1, color: AppColors.borderLight),
+                      _buildStatBadge("🪙", "${controller.coins.value}", "Coins Earned"),
+                    ],
+                  ),
+                )),
+
+            // Game Cards List
+            Expanded(
+              child: ListView.builder(
+                padding: EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  top: 8.0,
+                  bottom: 24.0 + (MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom : 0.0),
+                ),
+                physics: const BouncingScrollPhysics(),
+                itemCount: controller.games.length,
+                itemBuilder: (ctx, i) {
+                  final game = controller.games[i];
+                  final accent = _accentColors[i % _accentColors.length];
+                  final highScore = controller.getHighScore(game.gameId);
+
+                  return _buildGameCard(game, accent, highScore)
+                      .animate(delay: Duration(milliseconds: i * 40))
+                      .slideX(begin: 0.1, end: 0.0, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic)
+                      .fadeIn(duration: const Duration(milliseconds: 250));
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -141,7 +277,7 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
             Text(
               value,
               style: AppTextStyles.bodyMediumBold.copyWith(
-                color: AppColors.gold,
+                color: AppColors.purplePrimary,
                 fontSize: 16.0,
               ),
             ),
@@ -151,7 +287,7 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
         Text(
           label,
           style: AppTextStyles.bodySmall.copyWith(
-            color: Colors.white38,
+            color: AppColors.textSecondary,
             fontSize: 12.0,
           ),
         ),
@@ -159,45 +295,43 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
     );
   }
 
-  Widget _buildGameCard(MiniGameInfo game, List<Color> gradient, int highScore) {
+  Widget _buildGameCard(MiniGameInfo game, Color accentColor, int highScore) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14.0),
+      margin: const EdgeInsets.only(bottom: 12.0),
       child: BouncyButton(
         onTap: () => _launchGame(game.gameId),
         child: Container(
-          padding: const EdgeInsets.all(18.0),
+          padding: const EdgeInsets.all(14.0),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: gradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24.0),
-            boxShadow: [
+            color: AppColors.bgMid,
+            borderRadius: BorderRadius.circular(20.0),
+            border: Border.all(color: AppColors.borderLight, width: 1.2),
+            boxShadow: const [
               BoxShadow(
-                color: gradient[0].withOpacity(0.35),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+                color: Color(0x06000000),
+                blurRadius: 8,
+                offset: Offset(0, 3),
               ),
             ],
           ),
           child: Row(
             children: [
               Container(
-                width: 70.0,
-                height: 70.0,
+                width: 58.0,
+                height: 58.0,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(20.0),
+                  color: accentColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(16.0),
+                  border: Border.all(color: accentColor.withOpacity(0.25), width: 1),
                 ),
                 child: Center(
                   child: Text(
                     game.emoji,
-                    style: const TextStyle(fontSize: 38.0),
+                    style: const TextStyle(fontSize: 30.0),
                   ),
                 ),
               ),
-              const SizedBox(width: 16.0),
+              const SizedBox(width: 14.0),
 
               // Game info
               Expanded(
@@ -207,17 +341,19 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
                     Text(
                       game.name,
                       style: AppTextStyles.bodyLargeBold.copyWith(
-                        color: Colors.white,
-                        fontSize: 18.0,
+                        color: AppColors.textPrimary,
+                        fontSize: 16.0,
                       ),
                     ),
-                    const SizedBox(height: 4.0),
+                    const SizedBox(height: 3.0),
                     Text(
                       game.description,
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.85),
-                        fontSize: 13.0,
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6.0),
                     Row(
@@ -227,18 +363,26 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
                             padding: const EdgeInsets.only(right: 2.0),
                             child: Icon(
                               si < game.difficultyStars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              size: 16.0,
-                              color: si < game.difficultyStars ? AppColors.gold : Colors.white38,
+                              size: 15.0,
+                              color: si < game.difficultyStars ? AppColors.gold : const Color(0xFFCBD5E1),
                             ),
                           );
                         }),
                         const Spacer(),
                         if (highScore > 0)
-                          Text(
-                            "Best: $highScore",
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: Colors.white70,
-                              fontSize: 12.0,
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: accentColor.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              "Best: $highScore",
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: accentColor,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11.0,
+                              ),
                             ),
                           ),
                       ],
@@ -246,18 +390,19 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
                   ],
                 ),
               ),
+              const SizedBox(width: 10),
 
               Container(
-                width: 42.0,
-                height: 42.0,
+                width: 38.0,
+                height: 38.0,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.25),
+                  color: accentColor.withOpacity(0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 28.0,
+                  color: accentColor,
+                  size: 24.0,
                 ),
               ),
             ],

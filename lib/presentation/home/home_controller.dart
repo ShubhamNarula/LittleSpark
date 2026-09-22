@@ -12,6 +12,7 @@ class ModuleInfo {
   final String route;
   final String emoji;
   final List<Color> colors;
+  final String category;
   final double Function() getProgress;
 
   ModuleInfo({
@@ -19,6 +20,7 @@ class ModuleInfo {
     required this.route,
     required this.emoji,
     required this.colors,
+    this.category = 'all',
     required this.getProgress,
   });
 
@@ -28,6 +30,8 @@ class ModuleInfo {
 class HomeController extends GetxController {
   final ProgressService _progress = ProgressService.to;
   final SkillMasteryService _mastery = SkillMasteryService.to;
+
+  final RxString selectedCategory = 'all'.obs;
 
   RxInt get totalStars => _progress.totalStarsRx;
   RxSet<String> get unlockedBadges => _progress.unlockedBadges;
@@ -53,6 +57,18 @@ class HomeController extends GetxController {
 
   late final List<ModuleInfo> modules;
 
+  List<ModuleInfo> get filteredModules {
+    if (selectedCategory.value == 'all') {
+      return modules;
+    }
+    return modules.where((m) => m.category == selectedCategory.value || m.category == 'all').toList();
+  }
+
+  void setCategory(String category) {
+    selectedCategory.value = category;
+    update();
+  }
+
   /// Time-of-day greeting emoji and text
   String get greetingEmoji {
     final hour = DateTime.now().hour;
@@ -63,9 +79,9 @@ class HomeController extends GetxController {
 
   String get greetingText {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning!';
-    if (hour < 17) return 'Good Afternoon!';
-    return 'Good Evening!';
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
   }
 
   /// Rotating motivational quotes
@@ -117,12 +133,13 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Setup rich next-gen module catalog
+    // Setup rich next-gen module catalog with categories
     modules = [
       ModuleInfo(
         name: 'Phonics A to Z 🔤',
         route: AppRoutes.alphabet,
         emoji: '🔤',
+        category: 'abc',
         colors: AppColors.alphabetGradient,
         getProgress: () => _progress.visitedLetters.length / 26.0,
       ),
@@ -130,6 +147,7 @@ class HomeController extends GetxController {
         name: 'Trace Letters ✍️',
         route: AppRoutes.letterTracing,
         emoji: '✍️',
+        category: 'abc',
         colors: const [Color(0xFF8B5CF6), Color(0xFF6366F1)],
         getProgress: () => (_progress.visitedLetters.length / 26.0) * 0.8,
       ),
@@ -137,6 +155,7 @@ class HomeController extends GetxController {
         name: 'Count 1-100 🔢',
         route: AppRoutes.numbers,
         emoji: '🔢',
+        category: 'math',
         colors: AppColors.numbersGradient,
         getProgress: () => _progress.visitedNumbers.length / 100.0,
       ),
@@ -144,6 +163,7 @@ class HomeController extends GetxController {
         name: 'Early Math ➕',
         route: AppRoutes.earlyMath,
         emoji: '➕',
+        category: 'math',
         colors: const [Color(0xFF10B981), Color(0xFF3B82F6)],
         getProgress: () => (_progress.visitedNumbers.length / 50.0).clamp(0.0, 1.0),
       ),
@@ -151,6 +171,7 @@ class HomeController extends GetxController {
         name: 'First Words 🗣️',
         route: AppRoutes.firstWords,
         emoji: '🗣️',
+        category: 'abc',
         colors: const [Color(0xFFEC4899), Color(0xFFF97316)],
         getProgress: () => (_progress.voicePracticeCount / 15.0).clamp(0.0, 1.0),
       ),
@@ -158,13 +179,15 @@ class HomeController extends GetxController {
         name: 'Body Parts 👦',
         route: AppRoutes.bodyParts,
         emoji: '👦',
+        category: 'discovery',
         colors: const [Color(0xFFF43F5E), Color(0xFFFB923C)],
         getProgress: () => 0.6,
       ),
       ModuleInfo(
-        name: 'Video Stories & Poems 🎬',
+        name: 'Video Stories 🎬',
         route: AppRoutes.storyHaven,
         emoji: '🎬',
+        category: 'art',
         colors: const [Color(0xFFEF4444), Color(0xFFF59E0B)],
         getProgress: () => (_progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
       ),
@@ -172,13 +195,15 @@ class HomeController extends GetxController {
         name: 'Space Explorer 🚀',
         route: AppRoutes.spaceExplorer,
         emoji: '🚀',
-        colors: const [Color(0xFF312E81), Color(0xFF8B5CF6)],
+        category: 'discovery',
+        colors: const [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
         getProgress: () => 0.75,
       ),
       ModuleInfo(
         name: 'Listen & Choose 🎧',
         route: AppRoutes.listenChoose,
         emoji: '🎧',
+        category: 'games',
         colors: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
         getProgress: () => (_progress.miniGamesPlayed / 10.0).clamp(0.0, 1.0),
       ),
@@ -186,6 +211,7 @@ class HomeController extends GetxController {
         name: 'Colors & Shapes 🎨',
         route: AppRoutes.colorsShapes,
         emoji: '🎨',
+        category: 'art',
         colors: AppColors.colorsShapesGradient,
         getProgress: () => (_progress.visitedColors.length + _progress.visitedShapes.length) / 22.0,
       ),
@@ -193,6 +219,7 @@ class HomeController extends GetxController {
         name: 'Animal Kingdom 🐾',
         route: AppRoutes.animals,
         emoji: '🐾',
+        category: 'discovery',
         colors: AppColors.animalsGradient,
         getProgress: () => _progress.visitedAnimals.length / 24.0,
       ),
@@ -200,6 +227,7 @@ class HomeController extends GetxController {
         name: 'Fruits & Veggies 🍎',
         route: AppRoutes.fruits,
         emoji: '🍎',
+        category: 'discovery',
         colors: AppColors.fruitsVeggiesGradient,
         getProgress: () => _progress.visitedFruits.length / 35.0,
       ),
@@ -207,6 +235,7 @@ class HomeController extends GetxController {
         name: 'Mini Games 🎮',
         route: AppRoutes.miniGames,
         emoji: '🎮',
+        category: 'games',
         colors: AppColors.miniGamesGradient,
         getProgress: () => _progress.miniGamesPlayed / 20.0,
       ),
@@ -214,6 +243,7 @@ class HomeController extends GetxController {
         name: 'My Rewards 🏅',
         route: AppRoutes.rewards,
         emoji: '🏅',
+        category: 'all',
         colors: AppColors.rewardsGradient,
         getProgress: () => _progress.unlockedBadges.length / 8.0,
       ),

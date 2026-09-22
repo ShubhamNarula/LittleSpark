@@ -90,13 +90,16 @@ class VoiceScreen extends GetView<VoiceController> {
                   topLeft: Radius.circular(32.0),
                   topRight: Radius.circular(32.0),
                 ),
+                boxShadow: [
+                  BoxShadow(color: Color(0x10000000), blurRadius: 16, offset: Offset(0, -4)),
+                ],
               ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   "Try saying it! 🗣️",
-                  style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white),
+                  style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 14.0),
                 
@@ -128,7 +131,7 @@ class VoiceScreen extends GetView<VoiceController> {
                               ]
                             : [
                                 BoxShadow(
-                                  color: AppColors.mint.withOpacity(0.2),
+                                  color: AppColors.mint.withOpacity(0.3),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 )
@@ -150,7 +153,7 @@ class VoiceScreen extends GetView<VoiceController> {
                 // Listening Status Text
                 Obx(() => Text(
                       controller.isListening.value ? "Listening... 👂" : "Tap mic to practice!",
-                      style: AppTextStyles.bodyMedium.copyWith(color: AppColors.white70),
+                      style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
                     )),
                 
                 // spoken result match text
@@ -167,7 +170,7 @@ class VoiceScreen extends GetView<VoiceController> {
                       ),
                       child: Text(
                         "You said: '$recognized' 🌟",
-                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.successGreen),
+                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.buttonGreen),
                         textAlign: TextAlign.center,
                       ),
                     )
@@ -199,19 +202,22 @@ class VoiceScreen extends GetView<VoiceController> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.1),
+            color: isSelected ? AppColors.purplePrimary : AppColors.bgMid,
             borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
-              color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.15),
+              color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
               width: 1.5,
             ),
+            boxShadow: const [
+              BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+            ],
           ),
           child: Center(
             child: Text(
               label,
               style: AppTextStyles.bodySmallBold.copyWith(
                 fontSize: 14.0, // Enforce 14sp minimum
-                color: isSelected ? AppColors.bgDark : Colors.white,
+                color: isSelected ? Colors.white : AppColors.textPrimary,
               ),
             ),
           ),
@@ -237,13 +243,13 @@ class WordCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
       padding: const EdgeInsets.all(24.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(28.0),
-        border: Border.all(color: Colors.white.withOpacity(0.12)),
+        border: Border.all(color: AppColors.borderLight),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black26,
-            blurRadius: 10,
+            color: Color(0x0A000000),
+            blurRadius: 12,
             offset: Offset(0, 4),
           ),
         ],
@@ -263,7 +269,7 @@ class WordCard extends StatelessWidget {
           // Word string text
           Text(
             word.word,
-            style: AppTextStyles.displayLarge.copyWith(fontSize: 42.0),
+            style: AppTextStyles.displayLarge.copyWith(fontSize: 42.0, color: AppColors.textPrimary),
           ),
           const SizedBox(height: 16.0),
 
@@ -275,7 +281,7 @@ class WordCard extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 3.0),
                 padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
                 decoration: BoxDecoration(
-                  color: AppColors.skyBlue.withOpacity(0.2),
+                  color: AppColors.skyBlue.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10.0),
                   border: Border.all(color: AppColors.skyBlue.withOpacity(0.3)),
                 ),
@@ -283,7 +289,7 @@ class WordCard extends StatelessWidget {
                   syl,
                   style: AppTextStyles.bodyMediumBold.copyWith(
                     fontSize: 16.0,
-                    color: AppColors.skyBlue,
+                    color: const Color(0xFF0284C7),
                   ),
                 ),
               );
@@ -331,11 +337,11 @@ class WordCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
                   decoration: BoxDecoration(
-                    color: AppColors.lavender,
+                    color: AppColors.purplePrimary,
                     borderRadius: BorderRadius.circular(14.0),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.lavender.withOpacity(0.3),
+                        color: AppColors.purplePrimary.withOpacity(0.3),
                         blurRadius: 8.0,
                         offset: const Offset(0, 3),
                       ),

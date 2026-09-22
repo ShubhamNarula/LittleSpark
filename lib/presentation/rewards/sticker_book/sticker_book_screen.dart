@@ -35,14 +35,12 @@ class StickerBookScreen extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.bgMid,
-                    const Color(0xFF2E1065).withOpacity(0.5),
-                  ],
-                ),
+                color: AppColors.bgMid,
                 borderRadius: BorderRadius.circular(22.0),
-                border: Border.all(color: const Color(0xFFD946EF).withOpacity(0.3)),
+                border: Border.all(color: AppColors.borderLight),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
+                ],
               ),
               child: Column(
                 children: [
@@ -56,7 +54,7 @@ class StickerBookScreen extends StatelessWidget {
                           Text(
                             "My Magic Album",
                             style: AppTextStyles.bodyMediumBold.copyWith(
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                               fontFamily: 'FredokaOne',
                             ),
                           ),
@@ -65,7 +63,7 @@ class StickerBookScreen extends StatelessWidget {
                       Text(
                         "$unlocked / $total Collected",
                         style: AppTextStyles.bodySmallBold.copyWith(
-                          color: AppColors.gold,
+                          color: AppColors.warningOrange,
                         ),
                       ),
                     ],
@@ -77,7 +75,7 @@ class StickerBookScreen extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: percent,
                       minHeight: 10.0,
-                      backgroundColor: Colors.white.withOpacity(0.1),
+                      backgroundColor: AppColors.borderLight,
                       valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
                     ),
                   ),
@@ -109,19 +107,22 @@ class StickerBookScreen extends StatelessWidget {
                         gradient: isSelected
                             ? const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)])
                             : null,
-                        color: isSelected ? null : Colors.white.withOpacity(0.06),
+                        color: isSelected ? null : AppColors.bgMid,
                         borderRadius: BorderRadius.circular(18.0),
                         border: Border.all(
                           color: isSelected
                               ? const Color(0xFFD946EF)
-                              : Colors.white.withOpacity(0.12),
+                              : AppColors.borderLight,
                         ),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x04000000), blurRadius: 4, offset: Offset(0, 1)),
+                        ],
                       ),
                       child: Center(
                         child: Text(
                           label,
                           style: AppTextStyles.bodySmallBold.copyWith(
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : AppColors.textPrimary,
                             fontSize: 12.0,
                           ),
                         ),

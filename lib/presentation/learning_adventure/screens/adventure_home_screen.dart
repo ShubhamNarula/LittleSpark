@@ -16,6 +16,9 @@ class AdventureHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!Get.isRegistered<AdventureController>()) {
+      Get.put<AdventureController>(AdventureController(), permanent: true);
+    }
     final controller = Get.find<AdventureController>();
     final progress = ProgressService.to;
 
@@ -43,7 +46,7 @@ class AdventureHomeScreen extends StatelessWidget {
                   child: Text(
                     '🌍 Choose Your World',
                     style: AppTextStyles.displaySmall.copyWith(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 20,
                     ),
                   )
@@ -67,59 +70,66 @@ class AdventureHomeScreen extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, AdventureController ctrl, ProgressService progress) {
+    final canPop = Navigator.of(context).canPop();
     return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: AppColors.adventureGradient,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        color: AppColors.bgMid,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.borderLight, width: 1.2),
+        boxShadow: const [
           BoxShadow(
-            color: const Color(0xFF7C3AED).withOpacity(0.4),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Color(0x06000000),
+            blurRadius: 8,
+            offset: Offset(0, 3),
           ),
         ],
       ),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () {
-              HapticUtil.light();
-              if (Navigator.of(context).canPop()) {
+          if (canPop)
+            IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () {
+                HapticUtil.light();
                 Navigator.of(context).pop();
-              } else {
-                Get.offAllNamed(AppRoutes.home);
-              }
-            },
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+              },
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20),
+            ),
+          if (canPop) const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.purplePrimary.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Text('🏃', style: TextStyle(fontSize: 24)),
           ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '🏃 Learning Adventure',
+                  'Learning Adventure',
                   style: AppTextStyles.displaySmall.copyWith(
-                    fontSize: 20,
-                    color: Colors.white,
-                    fontFamily: 'FredokaOne',
+                    fontSize: 18,
+                    color: AppColors.purplePrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Obx(() => Text(
-                      'Stage ${progress.adventureUnlockedStage} Unlocked • High Score: ${progress.adventureHighScore}',
-                      style: AppTextStyles.bodySmall.copyWith(color: Colors.white70, fontSize: 12),
+                      'Stage ${progress.adventureUnlockedStage} • High Score: ${progress.adventureHighScore}',
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11),
                     )),
               ],
             ),
           ),
           // Stats column
           Obx(() => Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   _buildStatChip('⭐', '${progress.adventureTotalStars}', AppColors.gold),
                   const SizedBox(height: 4),
@@ -128,23 +138,22 @@ class AdventureHomeScreen extends StatelessWidget {
               )),
         ],
       ),
-    ).animate().fadeIn(duration: 400.ms).slideY(begin: -0.2, end: 0);
+    ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.1, end: 0);
   }
 
   Widget _buildStatChip(String icon, String val, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 14)),
+          Text(icon, style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 4),
-          Text(val, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold, fontFamily: 'Nunito')),
+          Text(val, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.bold, fontFamily: 'Nunito')),
         ],
       ),
     );
@@ -200,6 +209,8 @@ class _WorldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = world.gradientColors.isNotEmpty ? world.gradientColors.first : AppColors.purplePrimary;
+
     return GestureDetector(
       onTap: isUnlocked
           ? () {
@@ -212,50 +223,52 @@ class _WorldCard extends StatelessWidget {
                 title: '🔒 Locked',
                 message: 'Complete earlier stages to unlock ${world.name}!',
                 duration: const Duration(seconds: 2),
-                backgroundColor: Colors.white10,
+                backgroundColor: AppColors.bgMid,
                 borderRadius: 12,
                 margin: const EdgeInsets.all(12),
               );
             },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
+        margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isUnlocked
-                ? world.gradientColors
-                : [Colors.grey.shade800, Colors.grey.shade700],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+          color: AppColors.bgMid,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isUnlocked ? AppColors.borderLight : const Color(0xFFE2E8F0),
+            width: 1.2,
           ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: (isUnlocked ? world.gradientColors[0] : Colors.grey).withOpacity(0.35),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
+              color: Color(0x06000000),
+              blurRadius: 8,
+              offset: Offset(0, 3),
             ),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               // World emoji with pulsing animation
               Container(
-                width: 72,
-                height: 72,
+                width: 60,
+                height: 60,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
-                  borderRadius: BorderRadius.circular(20),
+                  color: isUnlocked ? primaryColor.withOpacity(0.12) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isUnlocked ? primaryColor.withOpacity(0.25) : const Color(0xFFE2E8F0),
+                    width: 1,
+                  ),
                 ),
                 child: Center(
-                  child: Text(world.emoji, style: const TextStyle(fontSize: 38)),
+                  child: Text(world.emoji, style: TextStyle(fontSize: 32, color: isUnlocked ? null : Colors.grey)),
                 ),
               )
                   .animate(onPlay: (c) => c.repeat(reverse: true))
                   .scale(
-                    begin: const Offset(0.92, 0.92),
-                    end: const Offset(1.08, 1.08),
+                    begin: const Offset(0.95, 0.95),
+                    end: const Offset(1.05, 1.05),
                     duration: const Duration(milliseconds: 1800),
                     curve: Curves.easeInOut,
                   ),
@@ -272,47 +285,41 @@ class _WorldCard extends StatelessWidget {
                           child: Text(
                             world.name,
                             style: AppTextStyles.bodyLargeBold.copyWith(
-                              color: Colors.white,
-                              fontSize: 18,
+                              color: isUnlocked ? AppColors.textPrimary : AppColors.textSecondary,
+                              fontSize: 16,
                             ),
                           ),
                         ),
                         if (!isUnlocked)
-                          const Icon(Icons.lock_rounded, color: Colors.white54, size: 20),
+                          const Icon(Icons.lock_rounded, color: Color(0xFF94A3B8), size: 18),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       world.description,
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.8),
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     // Stage progress bar
-                    _buildStageProgress(),
+                    _buildStageProgress(primaryColor),
                   ],
                 ),
               ),
 
               if (isUnlocked) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.25),
+                    color: primaryColor.withOpacity(0.14),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
-                )
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scale(
-                      begin: const Offset(0.9, 0.9),
-                      end: const Offset(1.1, 1.1),
-                      duration: const Duration(milliseconds: 1000),
-                    ),
+                  child: Icon(Icons.play_arrow_rounded, color: primaryColor, size: 24),
+                ),
               ],
             ],
           ),
@@ -321,7 +328,7 @@ class _WorldCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStageProgress() {
+  Widget _buildStageProgress(Color accentColor) {
     final completedStages = stages
         .where((s) => progress.adventureUnlockedStage > s.stageNumber)
         .length;
@@ -335,15 +342,15 @@ class _WorldCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: ratio.clamp(0.0, 1.0),
-            backgroundColor: Colors.white.withOpacity(0.15),
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+            backgroundColor: const Color(0xFFF1F5F9),
+            valueColor: AlwaysStoppedAnimation<Color>(accentColor),
             minHeight: 5,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           '$completedStages / $total stages',
-          style: AppTextStyles.bodySmall.copyWith(color: Colors.white60, fontSize: 11),
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 11),
         ),
       ],
     );

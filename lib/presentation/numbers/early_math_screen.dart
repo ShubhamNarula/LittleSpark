@@ -323,15 +323,21 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
         margin: const EdgeInsets.only(right: 8.0),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.mint : Colors.white10,
+          color: isSelected ? AppColors.purplePrimary : AppColors.bgMid,
           borderRadius: BorderRadius.circular(16.0),
+          border: Border.all(
+            color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
+          ),
+          boxShadow: const [
+            BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+          ],
         ),
         child: Center(
           child: Text(
             title,
             style: TextStyle(
               fontFamily: 'FredokaOne',
-              color: isSelected ? AppColors.bgDark : Colors.white70,
+              color: isSelected ? Colors.white : AppColors.textPrimary,
               fontSize: 14.0,
             ),
           ),
@@ -363,17 +369,21 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(22.0),
+            border: Border.all(color: AppColors.borderLight, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x08000000), blurRadius: 10, offset: Offset(0, 4)),
+            ],
           ),
           child: Column(
             children: [
               Text(
                 "Tap and Count to $_targetCount ⭐",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 8.0),
               Text(
                 "Counted: $_countedSoFar / $_targetCount",
-                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.gold),
+                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange),
               ),
             ],
           ),
@@ -393,12 +403,15 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                 width: 72.0,
                 height: 72.0,
                 decoration: BoxDecoration(
-                  color: isTapped ? AppColors.gold.withOpacity(0.3) : Colors.white10,
+                  color: isTapped ? AppColors.gold.withOpacity(0.25) : AppColors.bgMid,
                   borderRadius: BorderRadius.circular(20.0),
                   border: Border.all(
-                    color: isTapped ? AppColors.gold : Colors.white24,
+                    color: isTapped ? AppColors.gold : AppColors.borderLight,
                     width: 2.0,
                   ),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                  ],
                 ),
                 child: Center(
                   child: Text(
@@ -424,10 +437,14 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(22.0),
+            border: Border.all(color: AppColors.borderLight, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x08000000), blurRadius: 10, offset: Offset(0, 4)),
+            ],
           ),
           child: Text(
             prompt,
-            style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0),
+            style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0, color: AppColors.textPrimary),
             textAlign: TextAlign.center,
           ),
         ),
@@ -441,9 +458,12 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: AppColors.bgMid,
                     borderRadius: BorderRadius.circular(24.0),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: AppColors.borderLight, width: 2.0),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                    ],
                   ),
                   child: Wrap(
                     spacing: 8.0,
@@ -461,9 +481,12 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(16.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: AppColors.bgMid,
                     borderRadius: BorderRadius.circular(24.0),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: AppColors.borderLight, width: 2.0),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                    ],
                   ),
                   child: Wrap(
                     spacing: 8.0,
@@ -488,12 +511,16 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(22.0),
+            border: Border.all(color: AppColors.borderLight, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x08000000), blurRadius: 10, offset: Offset(0, 4)),
+            ],
           ),
           child: Column(
             children: [
               Text(
                 "Visual Addition ➕",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16.0),
               Row(
@@ -505,7 +532,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    child: Text("➕", style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24.0)),
+                    child: Text("➕", style: AppTextStyles.displaySmall.copyWith(color: AppColors.warningOrange, fontSize: 24.0)),
                   ),
                   Wrap(
                     spacing: 4.0,
@@ -513,15 +540,15 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    child: Text("=", style: AppTextStyles.displaySmall.copyWith(color: Colors.white70, fontSize: 24.0)),
+                    child: Text("=", style: AppTextStyles.displaySmall.copyWith(color: AppColors.textSecondary, fontSize: 24.0)),
                   ),
-                  Text("?", style: AppTextStyles.displaySmall.copyWith(color: AppColors.mint, fontSize: 28.0)),
+                  Text("?", style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 28.0)),
                 ],
               ),
               const SizedBox(height: 6.0),
               Text(
                 "$_num1 + $_num2 = ?",
-                style: AppTextStyles.displayMedium.copyWith(fontSize: 28.0, color: Colors.white),
+                style: AppTextStyles.displayMedium.copyWith(fontSize: 28.0, color: AppColors.textPrimary),
               ),
             ],
           ),
@@ -541,9 +568,15 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                   width: 76.0,
                   height: 76.0,
                   decoration: BoxDecoration(
-                    color: isSelected ? (isCorrect ? AppColors.mint : Colors.orangeAccent) : AppColors.bgMid,
+                    color: isSelected ? (isCorrect ? AppColors.buttonGreen : AppColors.warningOrange) : AppColors.bgMid,
                     borderRadius: BorderRadius.circular(20.0),
-                    border: Border.all(color: Colors.white24, width: 1.5),
+                    border: Border.all(
+                      color: isSelected ? Colors.transparent : AppColors.borderLight,
+                      width: 1.5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                    ],
                   ),
                   child: Center(
                     child: Text(
@@ -551,7 +584,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                       style: TextStyle(
                         fontFamily: 'FredokaOne',
                         fontSize: 32.0,
-                        color: isSelected ? AppColors.bgDark : Colors.white,
+                        color: isSelected ? Colors.white : AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -566,7 +599,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             padding: const EdgeInsets.only(top: 16.0),
             child: Text(
               _mathFeedback,
-              style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.orangeAccent),
+              style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange),
             ),
           ),
       ],
@@ -581,12 +614,16 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(22.0),
+            border: Border.all(color: AppColors.borderLight, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x08000000), blurRadius: 10, offset: Offset(0, 4)),
+            ],
           ),
           child: Column(
             children: [
               Text(
                 "Visual Subtraction ➖",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: AppColors.textPrimary),
               ),
               const SizedBox(height: 16.0),
               Row(
@@ -606,15 +643,15 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    child: Text("=", style: AppTextStyles.displaySmall.copyWith(color: Colors.white70, fontSize: 24.0)),
+                    child: Text("=", style: AppTextStyles.displaySmall.copyWith(color: AppColors.textSecondary, fontSize: 24.0)),
                   ),
-                  Text("?", style: AppTextStyles.displaySmall.copyWith(color: AppColors.mint, fontSize: 28.0)),
+                  Text("?", style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 28.0)),
                 ],
               ),
               const SizedBox(height: 6.0),
               Text(
                 "$_num1 - $_num2 = ?",
-                style: AppTextStyles.displayMedium.copyWith(fontSize: 28.0, color: Colors.white),
+                style: AppTextStyles.displayMedium.copyWith(fontSize: 28.0, color: AppColors.textPrimary),
               ),
             ],
           ),
@@ -634,9 +671,15 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                   width: 76.0,
                   height: 76.0,
                   decoration: BoxDecoration(
-                    color: isSelected ? (isCorrect ? AppColors.mint : Colors.orangeAccent) : AppColors.bgMid,
+                    color: isSelected ? (isCorrect ? AppColors.buttonGreen : AppColors.warningOrange) : AppColors.bgMid,
                     borderRadius: BorderRadius.circular(20.0),
-                    border: Border.all(color: Colors.white24, width: 1.5),
+                    border: Border.all(
+                      color: isSelected ? Colors.transparent : AppColors.borderLight,
+                      width: 1.5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                    ],
                   ),
                   child: Center(
                     child: Text(
@@ -644,7 +687,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
                       style: TextStyle(
                         fontFamily: 'FredokaOne',
                         fontSize: 32.0,
-                        color: isSelected ? AppColors.bgDark : Colors.white,
+                        color: isSelected ? Colors.white : AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -659,7 +702,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             padding: const EdgeInsets.only(top: 16.0),
             child: Text(
               _mathFeedback,
-              style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.orangeAccent),
+              style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange),
             ),
           ),
       ],

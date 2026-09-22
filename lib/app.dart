@@ -51,6 +51,26 @@ import 'presentation/learning_adventure/screens/adventure_game_screen.dart';
 import 'presentation/learning_adventure/screens/adventure_result_screen.dart';
 import 'presentation/rewards/sticker_book/sticker_book_screen.dart';
 import 'presentation/video_stories/video_stories_screen.dart';
+import 'services/localization_service.dart';
+import 'presentation/navigation/main_navigation_screen.dart';
+import 'presentation/profile_setup/profile_setup_screen.dart';
+import 'presentation/parent_zone/parent_zone_screen.dart';
+import 'presentation/alphabet/alphabet_academy_screen.dart';
+import 'presentation/phonics/phonics_academy_screen.dart';
+import 'presentation/word_builder/word_builder_screen.dart';
+import 'presentation/numbers/numbers_100_screen.dart';
+import 'presentation/math/math_arena_screen.dart';
+import 'presentation/time/time_world_screen.dart';
+import 'presentation/money/money_world_screen.dart';
+import 'presentation/general_knowledge/general_knowledge_screen.dart';
+import 'presentation/life_skills/life_skills_screen.dart';
+import 'presentation/opposites/opposites_screen.dart';
+import 'presentation/learning_walls/learning_walls_screen.dart';
+import 'presentation/art_studio/art_studio_screen.dart';
+import 'presentation/art_gallery/art_gallery_screen.dart';
+import 'presentation/worksheets/worksheet_center_screen.dart';
+import 'presentation/worksheets/interactive_worksheet_screen.dart';
+import 'presentation/rewards/star_mall_screen.dart';
 
 class LittleSparkApp extends StatelessWidget {
   const LittleSparkApp({Key? key}) : super(key: key);
@@ -59,8 +79,11 @@ class LittleSparkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       title: 'LittleSpark',
-      theme: AppTheme.darkTheme,
-      initialRoute: AppRoutes.splash,
+      translations: LocalizationService(),
+      locale: LocalizationService.currentLocale,
+      fallbackLocale: LocalizationService.localeEn,
+      theme: AppTheme.lightTheme,
+      home: const InteractiveWorksheetScreen(initialCategory: 'Shapes'),
       debugShowCheckedModeBanner: false,
       defaultTransition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 300),
@@ -79,10 +102,16 @@ class LittleSparkApp extends StatelessWidget {
         ),
         GetPage(
           name: AppRoutes.home,
-          page: () => const HomeScreen(),
+          page: () => const MainNavigationScreen(),
           binding: BindingsBuilder(() {
             if (!Get.isRegistered<HomeController>()) {
               Get.put<HomeController>(HomeController(), permanent: true);
+            }
+            if (!Get.isRegistered<MiniGamesController>()) {
+              Get.lazyPut<MiniGamesController>(() => MiniGamesController(), fenix: true);
+            }
+            if (!Get.isRegistered<AdventureController>()) {
+              Get.lazyPut<AdventureController>(() => AdventureController(), fenix: true);
             }
           }),
         ),
@@ -248,6 +277,93 @@ class LittleSparkApp extends StatelessWidget {
         GetPage(
           name: AppRoutes.stickerBook,
           page: () => const StickerBookScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.mainNav,
+          page: () => const MainNavigationScreen(),
+          binding: BindingsBuilder(() {
+            if (!Get.isRegistered<HomeController>()) {
+              Get.put<HomeController>(HomeController(), permanent: true);
+            }
+            if (!Get.isRegistered<MiniGamesController>()) {
+              Get.lazyPut<MiniGamesController>(() => MiniGamesController(), fenix: true);
+            }
+            if (!Get.isRegistered<AdventureController>()) {
+              Get.lazyPut<AdventureController>(() => AdventureController(), fenix: true);
+            }
+          }),
+        ),
+        GetPage(
+          name: AppRoutes.profileSetup,
+          page: () => const ProfileSetupScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.parentZone,
+          page: () => const ParentZoneScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.alphabetAcademy,
+          page: () => const AlphabetAcademyScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.phonicsAcademy,
+          page: () => const PhonicsAcademyScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.wordBuilder,
+          page: () => const WordBuilderScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.numbers100,
+          page: () => const Numbers100Screen(),
+        ),
+        GetPage(
+          name: AppRoutes.mathArena,
+          page: () => const MathArenaScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.timeWorld,
+          page: () => const TimeWorldScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.moneyWorld,
+          page: () => const MoneyWorldScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.generalKnowledge,
+          page: () => const GeneralKnowledgeScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.lifeSkills,
+          page: () => const LifeSkillsScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.opposites,
+          page: () => const OppositesScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.learningWalls,
+          page: () => const LearningWallsScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.artStudio,
+          page: () => const ArtStudioScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.artGallery,
+          page: () => const ArtGalleryScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.worksheetCenter,
+          page: () => const WorksheetCenterScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.interactiveWorksheets,
+          page: () => const InteractiveWorksheetScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.starMall,
+          page: () => const StarMallScreen(),
         ),
       ],
     );

@@ -14,6 +14,10 @@ import 'services/skill_mastery_service.dart';
 import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
 import 'services/video_stories_service.dart';
+import 'services/profile_service.dart';
+import 'services/screen_time_service.dart';
+import 'services/adaptive_difficulty_service.dart';
+import 'services/app_pin_service.dart';
 import 'app.dart';
 
 void main() async {
@@ -53,6 +57,10 @@ void main() async {
   await Hive.openBox('mastery');
   await Hive.openBox('stickers');
   await Hive.openBox('video_stories');
+  await Hive.openBox('profiles');
+  await Hive.openBox('art_gallery');
+  await Hive.openBox('worksheets');
+  await Hive.openBox('daily_plan');
   
   // Initialize global services so they are available on direct routing / web refresh
   final audio = Get.put(AudioService(), permanent: true);
@@ -78,6 +86,18 @@ void main() async {
 
   final progress = Get.put(ProgressService(), permanent: true);
   await progress.init();
+
+  final profileService = Get.put(ProfileService(), permanent: true);
+  await profileService.init();
+
+  final screenTime = Get.put(ScreenTimeService(), permanent: true);
+  await screenTime.init();
+
+  final adaptiveDiff = Get.put(AdaptiveDifficultyService(), permanent: true);
+  await adaptiveDiff.init();
+
+  final appPin = Get.put(AppPinService(), permanent: true);
+  await appPin.init();
   
   // Enforce portrait orientation (on mobile/tablets)
   try {
@@ -87,13 +107,13 @@ void main() async {
     ]);
   } catch (_) {}
 
-  // Status Bar Styling
+  // Status Bar Styling for Light Theme
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.white,
+    systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
   runApp(const LittleSparkApp());

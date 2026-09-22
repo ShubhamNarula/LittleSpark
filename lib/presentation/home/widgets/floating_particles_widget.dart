@@ -12,29 +12,28 @@ class FloatingParticlesWidget extends StatelessWidget {
     final random = Random(42); // Fixed seed for consistent layout
 
     // Particle types for variety
-    const particleEmojis = ['✨', '⭐', '💫', '♥️', '🎵', '🌟'];
+    const particleEmojis = ['✨', '⭐', '💫', '🎈', '🎵', '🌟'];
 
     return IgnorePointer(
       child: Stack(
         children: [
-          // Dot particles (original style, more of them)
-          ...List.generate(24, (index) {
+          // Dot particles with soft playful pastels for light theme
+          ...List.generate(18, (index) {
             final double left = random.nextDouble() * size.width;
             final double startY = size.height + (random.nextDouble() * 300);
-            final double particleSize = 3.0 + (random.nextDouble() * 7.0);
+            final double particleSize = 3.0 + (random.nextDouble() * 6.0);
             
-            // Different "depth" layers: farther = smaller, slower, dimmer
             final int layer = index % 3; // 0=far, 1=mid, 2=near
-            final double opacity = [0.05, 0.1, 0.18][layer];
-            final int speedMultiplier = [8, 5, 3][layer];
+            final double opacity = [0.12, 0.20, 0.30][layer];
+            final int speedMultiplier = [9, 6, 4][layer];
             
             final List<Color> layerColors = [
+              AppColors.purplePrimary,
+              AppColors.coral,
               AppColors.gold,
-              AppColors.lavender,
               AppColors.mint,
               AppColors.skyBlue,
-              AppColors.coral,
-              Colors.white,
+              AppColors.pastelPink,
             ];
             final Color color = layerColors[index % layerColors.length].withOpacity(opacity);
             
@@ -49,9 +48,6 @@ class FloatingParticlesWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: color,
                   shape: BoxShape.circle,
-                  boxShadow: layer == 2
-                      ? [BoxShadow(color: color, blurRadius: 4)]
-                      : null,
                 ),
               )
                   .animate(onPlay: (c) => c.repeat())
@@ -67,11 +63,11 @@ class FloatingParticlesWidget extends StatelessWidget {
             );
           }),
 
-          // Tiny emoji particles (subtle, drifting)
-          ...List.generate(6, (index) {
+          // Subtle emoji particles (drifting)
+          ...List.generate(5, (index) {
             final double left = 20 + random.nextDouble() * (size.width - 40);
-            final double startY = size.height * 0.3 + random.nextDouble() * size.height * 0.5;
-            final int durationSecs = 6 + random.nextInt(6);
+            final double startY = size.height * 0.25 + random.nextDouble() * size.height * 0.55;
+            final int durationSecs = 7 + random.nextInt(5);
             final emoji = particleEmojis[index % particleEmojis.length];
 
             return Positioned(
@@ -79,7 +75,7 @@ class FloatingParticlesWidget extends StatelessWidget {
               top: startY,
               child: Text(
                 emoji,
-                style: TextStyle(fontSize: 12 + random.nextDouble() * 8, color: Colors.white10),
+                style: TextStyle(fontSize: 14 + random.nextDouble() * 6, color: Colors.black.withOpacity(0.08)),
               )
                   .animate(onPlay: (c) => c.repeat(reverse: true))
                   .moveY(

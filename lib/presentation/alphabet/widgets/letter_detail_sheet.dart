@@ -73,11 +73,14 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.bgDark,
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28.0),
-          topRight: Radius.circular(28.0),
+          topLeft: Radius.circular(32.0),
+          topRight: Radius.circular(32.0),
         ),
+        boxShadow: [
+          BoxShadow(color: Color(0x18000000), blurRadius: 24, offset: Offset(0, -4)),
+        ],
       ),
       child: DraggableScrollableSheet(
         initialChildSize: 0.90,
@@ -92,12 +95,12 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
               children: [
                 // Drag handle bar
                 Container(
-                  width: 40.0,
-                  height: 4.0,
+                  width: 44.0,
+                  height: 5.0,
                   margin: const EdgeInsets.only(top: 12.0),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(2.0),
+                    color: AppColors.borderLight,
+                    borderRadius: BorderRadius.circular(3.0),
                   ),
                 ),
                 const SizedBox(height: 12.0),
@@ -113,7 +116,7 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                         decoration: BoxDecoration(
                           color: AppColors.gold.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+                          border: Border.all(color: AppColors.gold.withOpacity(0.4)),
                         ),
                         child: Row(
                           children: [
@@ -121,14 +124,14 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                             const SizedBox(width: 4.0),
                             Text(
                               mastery?.tierLabel ?? "Explorer 🧭",
-                              style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold),
+                              style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.warningOrange),
                             ),
                           ],
                         ),
                       ),
                       Text(
                         "${masteryPercent.toInt()}% Mastered",
-                        style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70),
+                        style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -142,9 +145,17 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                     AudioService.to.playTap();
                     controller.speak(widget.letter.word);
                   },
-                  child: SlicingEmojiWidget(
-                    emoji: widget.letter.emoji,
-                    size: 85.0,
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.bgDark,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.borderLight),
+                    ),
+                    child: SlicingEmojiWidget(
+                      emoji: widget.letter.emoji,
+                      size: 85.0,
+                    ),
                   ).animate().scale(
                         begin: const Offset(0.0, 0.0),
                         end: const Offset(1.0, 1.0),
@@ -169,6 +180,7 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                         style: AppTextStyles.displayLarge.copyWith(
                           fontSize: 90.0,
                           color: letterColor,
+                          fontWeight: FontWeight.w900,
                         ),
                       ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(
                             begin: -0.02,
@@ -177,7 +189,7 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                             curve: Curves.easeInOut,
                           ),
                     ),
-                    const SizedBox(width: 12.0),
+                    const SizedBox(width: 14.0),
                     GestureDetector(
                       onTap: () {
                         HapticUtil.light();
@@ -185,23 +197,29 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                         controller.speak("${widget.letter.letter} says ${widget.phonics.phoneticSpelling}");
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                         decoration: BoxDecoration(
-                          color: letterColor.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(16.0),
-                          border: Border.all(color: letterColor.withOpacity(0.5)),
+                          color: letterColor.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(18.0),
+                          border: Border.all(color: letterColor.withOpacity(0.35), width: 1.5),
                         ),
                         child: Column(
                           children: [
                             Text(
                               "Phonics Sound 🔊",
-                              style: AppTextStyles.bodySmall.copyWith(color: Colors.white70, fontSize: 11.0),
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11.0,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               widget.phonics.phonicSound,
-                              style: AppTextStyles.displaySmall.copyWith(
-                                fontSize: 22.0,
-                                color: Colors.white,
+                              style: TextStyle(
+                                fontSize: 24.0,
+                                color: letterColor,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ],
@@ -210,13 +228,15 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4.0),
+                const SizedBox(height: 6.0),
 
                 // Lowercase and Uppercase guide
                 Text(
                   "${widget.letter.letter.toLowerCase()}   ${widget.letter.letter.toUpperCase()}",
-                  style: AppTextStyles.bodyExtraLarge.copyWith(
-                    color: Colors.white.withOpacity(0.6),
+                  style: AppTextStyles.displaySmall.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 4,
                   ),
                 ),
                 const SizedBox(height: 16.0),
@@ -229,24 +249,31 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                     controller.speak("${widget.letter.letter} is for ${widget.letter.word}. ${widget.phonics.exampleSentence}");
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 14.0),
                     margin: const EdgeInsets.symmetric(horizontal: 20.0),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
+                      color: AppColors.bgDark,
                       borderRadius: BorderRadius.circular(20.0),
-                      border: Border.all(color: Colors.white.withOpacity(0.1)),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Column(
                       children: [
                         Text(
                           "${widget.letter.letter} is for ${widget.letter.word}",
-                          style: AppTextStyles.bodyExtraLarge.copyWith(fontSize: 22.0),
+                          style: AppTextStyles.bodyExtraLarge.copyWith(
+                            color: AppColors.textPrimary,
+                            fontSize: 22.0,
+                            fontWeight: FontWeight.bold,
+                          ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 4.0),
+                        const SizedBox(height: 6.0),
                         Text(
                           widget.phonics.exampleSentence,
-                          style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                            fontSize: 14.0,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -314,12 +341,12 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                             padding: const EdgeInsets.symmetric(vertical: 14.0),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [AppColors.lavender, AppColors.skyBlue],
+                                colors: [AppColors.purplePrimary, Color(0xFF6366F1)],
                               ),
                               borderRadius: BorderRadius.circular(16.0),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.lavender.withOpacity(0.3),
+                                  color: AppColors.purplePrimary.withOpacity(0.3),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),
@@ -349,9 +376,9 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                   margin: const EdgeInsets.symmetric(horizontal: 20.0),
                   padding: const EdgeInsets.all(16.0),
                   decoration: BoxDecoration(
-                    color: AppColors.bgMid,
+                    color: AppColors.bgDark,
                     borderRadius: BorderRadius.circular(20.0),
-                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                    border: Border.all(color: AppColors.borderLight),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -362,7 +389,7 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                           const SizedBox(width: 8.0),
                           Text(
                             "Find the word for '${widget.letter.letter}'",
-                            style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
+                            style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary, fontSize: 15),
                           ),
                         ],
                       ),
@@ -375,28 +402,43 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                           final isSelected = _selectedQuizIndex == index;
                           final isCorrect = index == widget.phonics.correctQuizIndex;
 
-                          Color btnColor = Colors.white.withOpacity(0.08);
+                          Color btnColor = AppColors.bgMid;
+                          Color textColor = AppColors.textPrimary;
+                          Color borderColor = AppColors.borderLight;
+
                           if (isSelected) {
-                            btnColor = isCorrect ? AppColors.mint : Colors.orangeAccent;
+                            if (isCorrect) {
+                              btnColor = AppColors.buttonGreen.withOpacity(0.15);
+                              textColor = AppColors.buttonGreen;
+                              borderColor = AppColors.buttonGreen;
+                            } else {
+                              btnColor = AppColors.warningOrange.withOpacity(0.15);
+                              textColor = AppColors.warningOrange;
+                              borderColor = AppColors.warningOrange;
+                            }
                           }
 
                           return GestureDetector(
                             onTap: () => _handleQuizAnswer(index),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                               decoration: BoxDecoration(
                                 color: btnColor,
                                 borderRadius: BorderRadius.circular(14.0),
                                 border: Border.all(
-                                  color: isSelected
-                                      ? (isCorrect ? AppColors.mint : Colors.orangeAccent)
-                                      : Colors.white.withOpacity(0.15),
+                                  color: borderColor,
+                                  width: isSelected ? 2 : 1,
                                 ),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+                                ],
                               ),
                               child: Text(
                                 option,
-                                style: AppTextStyles.bodySmallBold.copyWith(
-                                  color: isSelected && isCorrect ? AppColors.bgDark : Colors.white,
+                                style: TextStyle(
+                                  color: textColor,
+                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                  fontSize: 14,
                                 ),
                               ),
                             ),
@@ -409,7 +451,7 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                           child: Text(
                             _isQuizCorrect! ? "🌟 Correct! +15 XP" : "✨ Great try! Look at the top image!",
                             style: AppTextStyles.bodySmallBold.copyWith(
-                              color: _isQuizCorrect! ? AppColors.mint : Colors.orangeAccent,
+                              color: _isQuizCorrect! ? AppColors.buttonGreen : AppColors.warningOrange,
                             ),
                           ),
                         ),
@@ -427,15 +469,11 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 20.0),
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.gold.withOpacity(0.18),
-                          AppColors.warningOrange.withOpacity(0.18),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(16.0),
+                      color: const Color(0xFFFEF3C7), // Warm pastel amber
+                      borderRadius: BorderRadius.circular(18.0),
+                      border: Border.all(color: const Color(0xFFFCD34D)),
                     ),
                     child: Row(
                       children: [
@@ -444,7 +482,11 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                         Expanded(
                           child: Text(
                             widget.letter.funFact,
-                            style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+                            style: const TextStyle(
+                              color: Color(0xFF78350F), // High contrast deep amber brown
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -469,12 +511,12 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppColors.mint, Color(0xFF44A08D)],
+                        colors: [AppColors.mint, Color(0xFF059669)],
                       ),
                       borderRadius: BorderRadius.circular(20.0),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.mint.withOpacity(0.3),
+                          color: AppColors.mint.withOpacity(0.35),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),

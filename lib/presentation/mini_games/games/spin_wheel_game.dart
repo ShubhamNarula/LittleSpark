@@ -145,11 +145,11 @@ class _SpinWheelGameState extends State<SpinWheelGame>
                 children: [
                   IconButton(
                     onPressed: () => Get.back(),
-                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54),
+                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
                   ),
                   const Spacer(),
                   Text("Daily Spin 🎡",
-                      style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24)),
+                      style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 24)),
                   const Spacer(),
                   const SizedBox(width: 48),
                 ],
@@ -161,7 +161,7 @@ class _SpinWheelGameState extends State<SpinWheelGame>
             // Spin instruction
             if (!_showResult && !_alreadySpunToday)
               Text("Spin the wheel for free rewards!",
-                  style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70))
+                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary))
                   .animate()
                   .fadeIn(),
 
@@ -171,9 +171,9 @@ class _SpinWheelGameState extends State<SpinWheelGame>
                   const Text("😴", style: TextStyle(fontSize: 60)),
                   const SizedBox(height: 12),
                   Text("Come back tomorrow!",
-                      style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white54)),
+                      style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary)),
                   Text("You already spun today.",
-                      style: AppTextStyles.bodySmall.copyWith(color: Colors.white38)),
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
                 ],
               ),
 

@@ -73,8 +73,9 @@ class AnimalsScreen extends GetView<AnimalsController> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(20.0),
+        border: Border.all(color: AppColors.borderLight),
       ),
       child: Row(
         children: [
@@ -101,14 +102,14 @@ class AnimalsScreen extends GetView<AnimalsController> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12.0),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.gold : Colors.transparent,
+            color: isSelected ? AppColors.purplePrimary : Colors.transparent,
             borderRadius: BorderRadius.circular(20.0),
           ),
           child: Text(
             label,
             style: AppTextStyles.bodyMediumBold.copyWith(
               fontSize: 14.0,
-              color: isSelected ? AppColors.bgDark : Colors.white70,
+              color: isSelected ? Colors.white : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -147,7 +148,7 @@ class AnimalsScreen extends GetView<AnimalsController> {
               return Center(
                 child: Text(
                   "No animals found! 🦁",
-                  style: AppTextStyles.bodyLarge.copyWith(color: AppColors.white60),
+                  style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textSecondary),
                 ),
               );
             }
@@ -206,19 +207,22 @@ class AnimalsScreen extends GetView<AnimalsController> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.1),
+            color: isSelected ? AppColors.purplePrimary : AppColors.bgMid,
             borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
-              color: isSelected ? AppColors.gold : Colors.white.withOpacity(0.15),
+              color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
               width: 1.5,
             ),
+            boxShadow: const [
+              BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2)),
+            ],
           ),
           child: Center(
             child: Text(
               label,
               style: AppTextStyles.bodySmallBold.copyWith(
                 fontSize: 14.0,
-                color: isSelected ? AppColors.bgDark : Colors.white,
+                color: isSelected ? Colors.white : AppColors.textPrimary,
               ),
             ),
           ),
@@ -241,18 +245,21 @@ class AnimalsScreen extends GetView<AnimalsController> {
             decoration: BoxDecoration(
               color: AppColors.bgMid,
               borderRadius: BorderRadius.circular(24.0),
-              border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.5),
+              border: Border.all(color: AppColors.borderLight, width: 1.5),
+              boxShadow: const [
+                BoxShadow(color: Color(0x08000000), blurRadius: 10, offset: Offset(0, 4)),
+              ],
             ),
             child: Column(
               children: [
                 Text(
                   controller.quizType.value == 0 ? "Animal Voice Quiz 📣" : "Animal Fact Quiz 💡",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.gold, fontSize: 16.0),
+                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange, fontSize: 16.0),
                 ),
                 const SizedBox(height: 16.0),
                 Text(
                   controller.quizQuestion.value,
-                  style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                  style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: AppColors.textPrimary),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -274,14 +281,16 @@ class AnimalsScreen extends GetView<AnimalsController> {
                     final bool isOptSelected = controller.quizSelectedName.value == opt.name;
                     final bool isCorrect = opt.name == controller.quizCorrectAnimal.value.name;
 
-                    Color cardBg = Colors.white.withOpacity(0.08);
-                    Color borderCol = Colors.white.withOpacity(0.15);
+                    Color cardBg = AppColors.bgMid;
+                    Color borderCol = AppColors.borderLight;
+                    Color textColor = AppColors.textPrimary;
 
                     if (controller.quizIsAnswered.value && isOptSelected) {
                       cardBg = isCorrect
-                          ? AppColors.successGreen.withOpacity(0.25)
-                          : Colors.redAccent.withOpacity(0.25);
+                          ? AppColors.successGreen.withOpacity(0.15)
+                          : Colors.redAccent.withOpacity(0.15);
                       borderCol = isCorrect ? AppColors.successGreen : Colors.redAccent;
+                      textColor = isCorrect ? AppColors.buttonGreen : Colors.redAccent;
                     }
 
                     return BouncyButton(
@@ -293,10 +302,11 @@ class AnimalsScreen extends GetView<AnimalsController> {
                           color: cardBg,
                           borderRadius: BorderRadius.circular(20.0),
                           border: Border.all(color: borderCol, width: 2.0),
-                          boxShadow: [
+                          boxShadow: const [
                             BoxShadow(
-                              color: borderCol.withOpacity(0.1),
+                              color: Color(0x08000000),
                               blurRadius: 8,
+                              offset: Offset(0, 3),
                             ),
                           ],
                         ),
@@ -311,7 +321,7 @@ class AnimalsScreen extends GetView<AnimalsController> {
                               opt.name,
                               style: AppTextStyles.bodySmallBold.copyWith(
                                 fontSize: 14.0,
-                                color: Colors.white,
+                                color: textColor,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -335,7 +345,7 @@ class AnimalsScreen extends GetView<AnimalsController> {
                 children: [
                   Text(
                     "🎉 Correct! You are an animal expert! +5 Coins 🪙",
-                    style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint, fontSize: 16.0),
+                    style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.buttonGreen, fontSize: 16.0),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16.0),
@@ -345,15 +355,16 @@ class AnimalsScreen extends GetView<AnimalsController> {
                       controller.generateQuizQuestion();
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.mint,
+                      backgroundColor: AppColors.buttonGreen,
                       padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 36.0),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+                      elevation: 3,
                     ),
                     child: Text(
                       "Next Quiz ➔",
                       style: AppTextStyles.bodySmallBold.copyWith(
                         fontSize: 14.0,
-                        color: AppColors.bgDark,
+                        color: Colors.white,
                       ),
                     ),
                   ),
@@ -362,7 +373,7 @@ class AnimalsScreen extends GetView<AnimalsController> {
             } else {
               return Text(
                 "Listen to the clue and choose the correct animal!",
-                style: AppTextStyles.bodySmall.copyWith(color: Colors.white30, fontSize: 14.0),
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary, fontSize: 14.0),
                 textAlign: TextAlign.center,
               );
             }

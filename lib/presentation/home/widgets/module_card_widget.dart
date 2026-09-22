@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/audio_service.dart';
-import '../../../services/progress_service.dart';
 import '../home_controller.dart';
 
 class ModuleCardWidget extends StatelessWidget {
@@ -19,6 +18,7 @@ class ModuleCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isNew = module.progress < 0.1;
+    final primaryColor = module.colors.isNotEmpty ? module.colors[0] : AppColors.purplePrimary;
 
     return GestureDetector(
       onTap: () {
@@ -29,109 +29,142 @@ class ModuleCardWidget extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: module.colors,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(24.0),
+          color: AppColors.bgMid,
+          borderRadius: BorderRadius.circular(22.0),
+          border: Border.all(color: primaryColor.withOpacity(0.18), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: module.colors[0].withOpacity(0.4),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: primaryColor.withOpacity(0.12),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
+            ),
+            const BoxShadow(
+              color: Color(0x06000000),
+              blurRadius: 4,
+              offset: Offset(0, 1),
             ),
           ],
         ),
         child: Stack(
           children: [
-            // Main content
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Bouncing Emoji icon
-                    Text(
-                      module.emoji,
-                      style: const TextStyle(fontSize: 44.0),
-                    )
-                        .animate(onPlay: (c) => c.repeat(reverse: true))
-                        .moveY(
-                          begin: 0.0,
-                          end: -4.0,
-                          duration: const Duration(seconds: 2),
-                          curve: Curves.easeInOut,
-                        ),
-                    const SizedBox(height: 6.0),
-                    
-                    // Module Name
-                    Text(
-                      module.name,
-                      style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6.0),
-                    
-                    // Progress Indicator
-                    SizedBox(
-                      width: 110,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4.0),
-                        child: LinearProgressIndicator(
-                          value: module.progress,
-                          backgroundColor: Colors.white.withOpacity(0.2),
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
-                          minHeight: 5.0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4.0),
-                    
-                    // Progress Text
-                    Text(
-                      "${(module.progress * 100).toInt()}% done",
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.white.withOpacity(0.6),
-                      ),
-                    ),
-                  ],
+            // Top Accent Glow Strip
+            Positioned(
+              top: 0,
+              left: 20,
+              right: 20,
+              height: 4,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: module.colors),
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(4)),
                 ),
               ),
             ),
 
-            // "NEW" shimmer badge for modules with < 10% progress
+            // Card Content
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 12.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 2),
+                  // Emoji in pastel circle
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: primaryColor.withOpacity(0.12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        module.emoji,
+                        style: const TextStyle(fontSize: 32.0),
+                      )
+                          .animate(onPlay: (c) => c.repeat(reverse: true))
+                          .moveY(
+                            begin: 0.0,
+                            end: -3.0,
+                            duration: const Duration(seconds: 2),
+                            curve: Curves.easeInOut,
+                          ),
+                    ),
+                  ),
+                  const SizedBox(height: 10.0),
+
+                  // Module Name
+                  Text(
+                    module.name,
+                    style: AppTextStyles.bodyMediumBold.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: 14.0,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 8.0),
+
+                  // Progress Bar & Percentage
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6.0),
+                          child: LinearProgressIndicator(
+                            value: module.progress,
+                            backgroundColor: AppColors.bgLight,
+                            valueColor: AlwaysStoppedAnimation<Color>(primaryColor),
+                            minHeight: 6.0,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8.0),
+                      Text(
+                        "${(module.progress * 100).toInt()}%",
+                        style: TextStyle(
+                          fontSize: 11.0,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            // "NEW" Badge
             if (isNew)
               Positioned(
                 top: 8,
                 right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: AppColors.gold,
+                    gradient: const LinearGradient(
+                      colors: [AppColors.gold, AppColors.warningOrange],
+                    ),
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.gold.withOpacity(0.5),
-                        blurRadius: 6,
+                        color: AppColors.gold.withOpacity(0.4),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: Text(
+                  child: const Text(
                     "NEW",
-                    style: AppTextStyles.bodySmallBold.copyWith(
-                      color: AppColors.bgDark,
-                      fontSize: 10,
-                      letterSpacing: 1.0,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
                     ),
                   ),
-                )
-                    .animate(onPlay: (c) => c.repeat())
-                    .shimmer(duration: const Duration(seconds: 2), color: Colors.white.withOpacity(0.5)),
+                ),
               ),
           ],
         ),

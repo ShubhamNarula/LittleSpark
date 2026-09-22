@@ -210,7 +210,7 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
               style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 32)),
           const SizedBox(height: 8),
           Text("Find what comes next\nin the pattern!",
-              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center),
           const SizedBox(height: 40),
           GestureDetector(
@@ -233,7 +233,7 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
           const SizedBox(height: 20),
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 28),
           ),
         ],
       ),
@@ -251,10 +251,10 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
             children: [
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary),
               ),
               Text("${_round + 1}/$_totalRounds",
-                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -273,7 +273,7 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
 
         // Pattern display
         Text("What comes next?",
-            style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white70, fontSize: 18)),
+            style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 18)),
         const SizedBox(height: 20),
 
         // Pattern items
@@ -283,7 +283,7 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
           decoration: BoxDecoration(
             color: AppColors.bgMid,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.lavender.withOpacity(0.2)),
+            border: Border.all(color: AppColors.lavender.withOpacity(0.4)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -333,16 +333,16 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
           runSpacing: 16,
           alignment: WrapAlignment.center,
           children: _options.map((opt) {
-            Color bg = Colors.white.withOpacity(0.08);
-            Color border = Colors.white.withOpacity(0.15);
+            Color bg = AppColors.bgLight;
+            Color border = AppColors.borderLight;
 
             if (_answered) {
               if (opt == _correctNext) {
                 bg = AppColors.successGreen.withOpacity(0.25);
                 border = AppColors.successGreen;
               } else {
-                bg = Colors.white.withOpacity(0.04);
-                border = Colors.white.withOpacity(0.08);
+                bg = AppColors.bgLight.withOpacity(0.5);
+                border = AppColors.borderLight.withOpacity(0.5);
               }
             }
 
@@ -391,7 +391,7 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
         decoration: BoxDecoration(
           color: AppColors.bgMid,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
+          border: Border.all(color: AppColors.borderLight),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -399,9 +399,9 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
             const Text("🧩", style: TextStyle(fontSize: 64)),
             const SizedBox(height: 12),
             Text("Pattern Complete!",
-                style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 24)),
+                style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 24)),
             Text("Score: $_score / ${_totalRounds * 10}",
-                style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 20)),
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.textPrimary, fontSize: 20)),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -424,12 +424,12 @@ class _PatternMatchGameState extends State<PatternMatchGame> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
+                      color: AppColors.bgLight,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.white24),
+                      border: Border.all(color: AppColors.borderLight),
                     ),
                     child: Text("Back",
-                        style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                        style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                   ),
                 ),
               ],

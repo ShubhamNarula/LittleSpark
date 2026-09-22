@@ -84,10 +84,10 @@ class ProfileScreen extends GetView<ProfileController> {
       decoration: BoxDecoration(
         color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(28.0),
-        border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.5),
+        border: Border.all(color: AppColors.borderLight, width: 1.5),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black38,
+            color: Color(0x0A000000),
             blurRadius: 12.0,
             offset: Offset(0, 4),
           ),
@@ -136,7 +136,7 @@ class ProfileScreen extends GetView<ProfileController> {
                     ),
                     child: const Icon(
                       Icons.edit_rounded,
-                      color: AppColors.bgDark,
+                      color: Colors.white,
                       size: 16.0,
                     ),
                   ),
@@ -149,7 +149,7 @@ class ProfileScreen extends GetView<ProfileController> {
           // Name and Level Badge
           Text(
             "Little Explorer 🌟",
-            style: AppTextStyles.displaySmall.copyWith(fontSize: 24.0),
+            style: AppTextStyles.displaySmall.copyWith(fontSize: 24.0, color: AppColors.textPrimary, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6.0),
           Obx(() {
@@ -159,11 +159,11 @@ class ProfileScreen extends GetView<ProfileController> {
               decoration: BoxDecoration(
                 color: AppColors.gold.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12.0),
-                border: Border.all(color: AppColors.gold.withOpacity(0.3), width: 1.0),
+                border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 1.0),
               ),
               child: Text(
                 "Level $level",
-                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.gold),
+                style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.warningOrange),
               ),
             );
           }),
@@ -184,11 +184,11 @@ class ProfileScreen extends GetView<ProfileController> {
                   children: [
                     Text(
                       "XP Progress",
-                      style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70),
+                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textSecondary),
                     ),
                     Text(
                       "$xp / $xpNeeded XP",
-                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.lavender),
+                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.purplePrimary),
                     ),
                   ],
                 ),
@@ -198,8 +198,9 @@ class ProfileScreen extends GetView<ProfileController> {
                     Container(
                       height: 16.0,
                       decoration: BoxDecoration(
-                        color: Colors.white10,
+                        color: AppColors.bgDark,
                         borderRadius: BorderRadius.circular(8.0),
+                        border: Border.all(color: AppColors.borderLight),
                       ),
                     ),
                     AnimatedContainer(
@@ -208,12 +209,12 @@ class ProfileScreen extends GetView<ProfileController> {
                       width: MediaQuery.of(context).size.width * 0.75 * progressPercent,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [AppColors.lavender, AppColors.skyBlue],
+                          colors: [AppColors.purplePrimary, AppColors.skyBlue],
                         ),
                         borderRadius: BorderRadius.circular(8.0),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.lavender.withOpacity(0.4),
+                            color: AppColors.purplePrimary.withOpacity(0.4),
                             blurRadius: 4.0,
                           ),
                         ],
@@ -255,7 +256,10 @@ class ProfileScreen extends GetView<ProfileController> {
       decoration: BoxDecoration(
         color: AppColors.bgMid,
         borderRadius: BorderRadius.circular(24.0),
-        border: Border.all(color: Colors.white.withOpacity(0.12)),
+        border: Border.all(color: AppColors.borderLight),
+        boxShadow: const [
+          BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,11 +269,11 @@ class ProfileScreen extends GetView<ProfileController> {
             children: [
               Text(
                 "Avatar Wardrobe 🎩",
-                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.gold, fontSize: 18.0),
+                style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.purplePrimary, fontSize: 18.0),
               ),
               Obx(() => Text(
                     "🪙 ${controller.progress.coins} Coins",
-                    style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold),
+                    style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.warningOrange),
                   )),
             ],
           ),
@@ -305,10 +309,10 @@ class ProfileScreen extends GetView<ProfileController> {
                       width: 76.0,
                       margin: const EdgeInsets.only(right: 10.0),
                       decoration: BoxDecoration(
-                        color: isSelected ? AppColors.gold.withOpacity(0.25) : Colors.white10,
+                        color: isSelected ? AppColors.purplePrimary.withOpacity(0.15) : AppColors.bgDark,
                         borderRadius: BorderRadius.circular(18.0),
                         border: Border.all(
-                          color: isSelected ? AppColors.gold : Colors.white24,
+                          color: isSelected ? AppColors.purplePrimary : AppColors.borderLight,
                           width: isSelected ? 2.0 : 1.0,
                         ),
                       ),
@@ -322,7 +326,7 @@ class ProfileScreen extends GetView<ProfileController> {
                             style: TextStyle(
                               fontSize: 10.0,
                               fontWeight: FontWeight.bold,
-                              color: isSelected ? AppColors.gold : Colors.white70,
+                              color: isSelected ? AppColors.purplePrimary : AppColors.textSecondary,
                             ),
                           ),
                         ],
@@ -348,11 +352,11 @@ class ProfileScreen extends GetView<ProfileController> {
         const SizedBox(height: 4.0),
         Obx(() => Text(
               "${valObservable.value}",
-              style: AppTextStyles.bodyExtraLarge.copyWith(color: Colors.white),
+              style: AppTextStyles.titleMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
             )),
         Text(
           label,
-          style: AppTextStyles.bodySmall.copyWith(color: Colors.white60),
+          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -379,12 +383,15 @@ class ProfileScreen extends GetView<ProfileController> {
           return Container(
             padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 4.0),
             decoration: BoxDecoration(
-              color: isUnlocked ? AppColors.bgMid : Colors.white.withOpacity(0.04),
+              color: isUnlocked ? AppColors.bgMid : AppColors.bgLight,
               borderRadius: BorderRadius.circular(20.0),
               border: Border.all(
-                color: isUnlocked ? Color(badge.colorHex).withOpacity(0.5) : Colors.white.withOpacity(0.08),
+                color: isUnlocked ? Color(badge.colorHex).withOpacity(0.5) : AppColors.borderLight,
                 width: 1.5,
               ),
+              boxShadow: isUnlocked
+                  ? const [BoxShadow(color: Color(0x06000000), blurRadius: 4, offset: Offset(0, 2))]
+                  : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -399,9 +406,10 @@ class ProfileScreen extends GetView<ProfileController> {
                 const SizedBox(height: 6.0),
                 Text(
                   badge.name,
-                  style: AppTextStyles.bodySmallBold.copyWith(
-                    color: isUnlocked ? Colors.white : Colors.white30,
-                    fontSize: 14.0,
+                  style: TextStyle(
+                    color: isUnlocked ? AppColors.textPrimary : AppColors.textMuted,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.0,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 1,
@@ -410,9 +418,10 @@ class ProfileScreen extends GetView<ProfileController> {
                 const SizedBox(height: 2.0),
                 Text(
                   isUnlocked ? "Unlocked!" : "Locked",
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 14.0,
-                    color: isUnlocked ? AppColors.mint : Colors.white30,
+                  style: TextStyle(
+                    fontSize: 12.0,
+                    fontWeight: FontWeight.bold,
+                    color: isUnlocked ? AppColors.buttonGreen : AppColors.textMuted,
                   ),
                 ),
               ],
@@ -434,16 +443,19 @@ class ProfileScreen extends GetView<ProfileController> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 14.0),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.06),
+          color: AppColors.bgMid,
           borderRadius: BorderRadius.circular(20.0),
-          border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 1.5),
+          border: Border.all(color: AppColors.purplePrimary.withOpacity(0.35), width: 1.5),
+          boxShadow: const [
+            BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
               Icons.family_restroom_rounded,
-              color: AppColors.gold,
+              color: AppColors.purplePrimary,
               size: 22.0,
             ),
             const SizedBox(width: 10.0),

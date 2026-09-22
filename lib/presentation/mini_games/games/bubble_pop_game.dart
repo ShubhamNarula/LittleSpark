@@ -198,7 +198,7 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
               style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 32)),
           const SizedBox(height: 8),
           Text("Pop the correct letter bubbles!\nDon't pop wrong ones — you have 5 lives!",
-              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center),
           const SizedBox(height: 40),
           GestureDetector(
@@ -221,7 +221,7 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
           const SizedBox(height: 20),
           IconButton(
             onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
+            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary, size: 28),
           ),
         ],
       ),
@@ -239,7 +239,7 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
             children: [
               IconButton(
                 onPressed: () => Get.back(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 28),
+                icon: const Icon(Icons.close_rounded, color: AppColors.textPrimary, size: 28),
               ),
               // Score
               Container(
@@ -267,9 +267,9 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
           ),
         ),
 
-        // Target letter prompt
+        // Target Letter Prompt
         Positioned(
-          top: 60, left: 0, right: 0,
+          top: 70, left: 0, right: 0,
           child: Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -284,9 +284,9 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
                   const Text("🔊", style: TextStyle(fontSize: 22)),
                   const SizedBox(width: 8),
                   Text("Pop: ",
-                      style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70, fontSize: 16)),
+                      style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary, fontSize: 16)),
                   Text(_targetLetter,
-                      style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 28)),
+                      style: AppTextStyles.displaySmall.copyWith(color: AppColors.purplePrimary, fontSize: 28)),
                   if (_streak > 1) ...[
                     const SizedBox(width: 12),
                     Text("🔥 x$_streak",
@@ -318,7 +318,7 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
               )
                   .animate()
                   .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.8, 1.8), duration: const Duration(milliseconds: 300))
-                  .fadeOut(duration: const Duration(milliseconds: 300)),
+                  .fadeOut(),
             );
           }
           return Positioned(
@@ -333,82 +333,90 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      b.color.withOpacity(0.9),
-                      b.color.withOpacity(0.4),
+                      b.color.withOpacity(0.85),
+                      b.color.withOpacity(0.6),
                     ],
-                    center: const Alignment(-0.3, -0.3),
                   ),
-                  border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: b.color.withOpacity(0.4),
+                      color: b.color.withOpacity(0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
-                ),
-                child: Center(
-                  child: Text(
-                    b.letter,
-                    style: AppTextStyles.displaySmall.copyWith(
-                      color: Colors.white,
-                      fontSize: b.size * 0.45,
-                      shadows: [
-                        Shadow(color: Colors.black26, blurRadius: 4, offset: const Offset(1, 2)),
-                      ],
-                    ),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.6),
+                    width: 2,
                   ),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Shine highlight
+                    Positioned(
+                      top: b.size * 0.15,
+                      left: b.size * 0.2,
+                      child: Container(
+                        width: b.size * 0.2,
+                        height: b.size * 0.1,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      b.letter,
+                      style: AppTextStyles.displaySmall.copyWith(
+                        color: Colors.white,
+                        fontSize: b.size * 0.45,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           );
         }),
 
-        // Game Over overlay
+        // Game Over Overlay
         if (_gameOver)
           Positioned.fill(
             child: Container(
               color: Colors.black54,
               child: Center(
                 child: Container(
-                  margin: const EdgeInsets.all(32),
-                  padding: const EdgeInsets.all(32),
+                  margin: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.all(28),
                   decoration: BoxDecoration(
                     color: AppColors.bgMid,
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
-                    boxShadow: [
-                      BoxShadow(color: AppColors.gold.withOpacity(0.2), blurRadius: 30),
-                    ],
+                    border: Border.all(color: AppColors.borderLight),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_score >= 50 ? "🏆" : "🫧", style: const TextStyle(fontSize: 64)),
+                      const Text("💥", style: TextStyle(fontSize: 60)),
                       const SizedBox(height: 12),
                       Text("Game Over!",
-                          style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 28)),
+                          style: AppTextStyles.displaySmall.copyWith(color: AppColors.coral, fontSize: 28)),
                       const SizedBox(height: 8),
-                      Text("Score: $_score",
-                          style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 22)),
+                      Text("Final Score: $_score ⭐",
+                          style: AppTextStyles.bodyLargeBold.copyWith(color: AppColors.gold, fontSize: 20)),
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _bubbles.clear();
-                              });
-                              _startGame();
-                            },
+                            onTap: _startGame,
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [AppColors.mint, Color(0xFF44A08D)]),
+                                gradient: const LinearGradient(colors: [Color(0xFF10B981), Color(0xFF059669)]),
                                 borderRadius: BorderRadius.circular(18),
                               ),
-                              child: Text("Play Again 🔄",
+                              child: Text("Play Again",
                                   style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white)),
                             ),
                           ),
@@ -418,12 +426,12 @@ class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateM
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: AppColors.bgLight,
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.white24),
+                                border: Border.all(color: AppColors.borderLight),
                               ),
                               child: Text("Back",
-                                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
+                                  style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
                             ),
                           ),
                         ],
