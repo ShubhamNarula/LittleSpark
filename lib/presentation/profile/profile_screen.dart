@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
+import '../shared/widgets/magical_living_background.dart';
 import '../shared/widgets/bouncy_button.dart';
 import 'profile_controller.dart';
 import 'widgets/parent_zone_dialog.dart';
@@ -17,9 +18,10 @@ class ProfileScreen extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Column(
-        children: [
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Column(
+          children: [
           // Custom Gradient App Bar
           GradientAppBar(
             title: "My Profile 🌟",
@@ -74,6 +76,7 @@ class ProfileScreen extends GetView<ProfileController> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

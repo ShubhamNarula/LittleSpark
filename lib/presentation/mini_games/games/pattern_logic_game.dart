@@ -274,7 +274,7 @@ class _PatternLogicGameState extends State<PatternLogicGame> {
             children: [
               GradientAppBar(
                 title: "Pattern & Logic 🧩",
-                gradient: const [Color(0xFF3B82F6), Color(0xFF10B981)],
+                gradient: AppColors.magicalPurpleGradient,
                 showLeading: true,
               ),
 

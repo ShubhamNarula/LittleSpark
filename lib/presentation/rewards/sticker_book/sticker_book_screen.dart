@@ -21,7 +21,7 @@ class StickerBookScreen extends StatelessWidget {
           // Gradient App Bar
           GradientAppBar(
             title: "Sticker Book 🌟",
-            gradient: const [Color(0xFF8B5CF6), Color(0xFFD946EF)],
+            gradient: AppColors.magicalPurpleGradient,
             showLeading: true,
           ),
 

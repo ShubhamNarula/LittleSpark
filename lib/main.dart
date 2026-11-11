@@ -14,6 +14,8 @@ import 'services/skill_mastery_service.dart';
 import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
 import 'services/video_stories_service.dart';
+import 'services/ad_service.dart';
+import 'services/child_lock_service.dart';
 import 'app.dart';
 
 void main() async {
@@ -78,6 +80,12 @@ void main() async {
 
   final progress = Get.put(ProgressService(), permanent: true);
   await progress.init();
+
+  final adService = Get.put(AdService(), permanent: true);
+  await adService.init();
+
+  final childLock = Get.put(ChildLockService(), permanent: true);
+  await childLock.init();
   
   // Enforce portrait orientation (on mobile/tablets)
   try {
@@ -90,10 +98,10 @@ void main() async {
   // Status Bar Styling
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
     systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
   runApp(const LittleSparkApp());

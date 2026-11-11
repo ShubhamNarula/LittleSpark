@@ -37,6 +37,18 @@ class HomeController extends GetxController {
   RxInt get dailyStreak => _progress.dailyStreakRx;
   RxString get selectedAvatar => _progress.selectedAvatarRx;
 
+  // Bottom Navigation & Filter state
+  final RxInt selectedTabIndex = 0.obs;
+  final RxString selectedLearnFilter = 'All'.obs;
+
+  void changeTab(int index) {
+    selectedTabIndex.value = index;
+  }
+
+  void setLearnFilter(String filter) {
+    selectedLearnFilter.value = filter;
+  }
+
   // Daily challenge
   RxString get dailyChallengeType => _progress.dailyChallengeTypeRx;
   RxInt get dailyChallengeTarget => _progress.dailyChallengeTargetRx;
@@ -130,7 +142,7 @@ class HomeController extends GetxController {
         name: 'Trace Letters ✍️',
         route: AppRoutes.letterTracing,
         emoji: '✍️',
-        colors: const [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.visitedLetters.length / 26.0) * 0.8,
       ),
       ModuleInfo(
@@ -144,42 +156,42 @@ class HomeController extends GetxController {
         name: 'Early Math ➕',
         route: AppRoutes.earlyMath,
         emoji: '➕',
-        colors: const [Color(0xFF10B981), Color(0xFF3B82F6)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.visitedNumbers.length / 50.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(
         name: 'First Words 🗣️',
         route: AppRoutes.firstWords,
         emoji: '🗣️',
-        colors: const [Color(0xFFEC4899), Color(0xFFF97316)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.voicePracticeCount / 15.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(
         name: 'Body Parts 👦',
         route: AppRoutes.bodyParts,
         emoji: '👦',
-        colors: const [Color(0xFFF43F5E), Color(0xFFFB923C)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => 0.6,
       ),
       ModuleInfo(
         name: 'Video Stories & Poems 🎬',
         route: AppRoutes.storyHaven,
         emoji: '🎬',
-        colors: const [Color(0xFFEF4444), Color(0xFFF59E0B)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(
         name: 'Space Explorer 🚀',
         route: AppRoutes.spaceExplorer,
         emoji: '🚀',
-        colors: const [Color(0xFF312E81), Color(0xFF8B5CF6)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => 0.75,
       ),
       ModuleInfo(
         name: 'Listen & Choose 🎧',
         route: AppRoutes.listenChoose,
         emoji: '🎧',
-        colors: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.miniGamesPlayed / 10.0).clamp(0.0, 1.0),
       ),
       ModuleInfo(

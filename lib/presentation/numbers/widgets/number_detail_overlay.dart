@@ -17,16 +17,16 @@ class NumberDetailOverlay extends StatelessWidget {
   }) : super(key: key);
 
   Color _getColorBand(int val) {
-    if (val <= 10) return const Color(0xFF60A5FA); // blue
-    if (val <= 20) return const Color(0xFF22C55E); // green
-    if (val <= 30) return const Color(0xFFC084FC); // purple
-    if (val <= 40) return const Color(0xFFFB923C); // orange
-    if (val <= 50) return const Color(0xFFFF69B4); // pink
-    if (val <= 60) return const Color(0xFF4ECDC4); // teal
-    if (val <= 70) return const Color(0xFFFF6B6B); // red
-    if (val <= 80) return const Color(0xFF84CC16); // lime
-    if (val <= 90) return const Color(0xFF818CF8); // indigo
-    return const Color(0xFFFFD700); // gold
+    if (val <= 10) return const Color(0xFF5532D9);
+    if (val <= 20) return const Color(0xFF6B47EB);
+    if (val <= 30) return const Color(0xFF704BE9);
+    if (val <= 40) return const Color(0xFF7C5CFC);
+    if (val <= 50) return const Color(0xFF8F6CF6);
+    if (val <= 60) return const Color(0xFF9065FD);
+    if (val <= 70) return const Color(0xFF9F7BF7);
+    if (val <= 80) return const Color(0xFF6B47EB);
+    if (val <= 90) return const Color(0xFF704BE9);
+    return const Color(0xFF8F6CF6);
   }
 
   Widget _buildGroupedDots(int val) {

@@ -247,7 +247,7 @@ class _ListenChooseGameState extends State<ListenChooseGame> {
             children: [
               GradientAppBar(
                 title: "Listen & Choose 🎧",
-                gradient: const [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                gradient: AppColors.magicalPurpleGradient,
                 showLeading: true,
               ),
 

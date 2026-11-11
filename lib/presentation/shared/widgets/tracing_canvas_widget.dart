@@ -40,6 +40,7 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
 
   bool _isComplete = false;
   bool _rewardGranted = false;
+  bool _showLockHint = false;
 
   late ConfettiController _confettiController;
   late AnimationController _guidanceAnimController;
@@ -85,6 +86,7 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
       _strokeCoveredIndices.clear();
       _isComplete = false;
       _rewardGranted = false;
+      _showLockHint = false;
       _config = null;
     });
   }
@@ -356,7 +358,7 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 22.0, vertical: 10.0),
                   decoration: BoxDecoration(
-                    color: AppColors.mint.withOpacity(0.95),
+                    color: AppColors.mint.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(20.0),
                     boxShadow: const [
                       BoxShadow(color: Colors.black45, blurRadius: 10.0, offset: Offset(0, 4)),
@@ -375,13 +377,39 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
                   ),
                 ),
               ),
+
+            // Locked Notice Banner (shown when student tries to skip without completing)
+            if (_showLockHint && !_isComplete)
+              Positioned(
+                top: 18.0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444),
+                    borderRadius: BorderRadius.circular(20.0),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black38, blurRadius: 10.0, offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text("🔒 ", style: TextStyle(fontSize: 14.0)),
+                      Text(
+                        "Please trace completely to unlock Next! ✍️",
+                        style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white, fontSize: 12.0),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 20.0),
 
-        // Controls: Clear, Prev, Hear, Next
+        // Controls: Clear, Prev, Hear, Next (Strictly locked until perfect completion)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -399,7 +427,7 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
                   backgroundColor: Colors.white12,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                 ),
               ),
               ElevatedButton.icon(
@@ -416,17 +444,76 @@ class _TracingCanvasWidgetState extends State<TracingCanvasWidget>
                 icon: const Icon(Icons.volume_up_rounded, size: 18.0),
                 label: const Text("Hear"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.primaryColor.withOpacity(0.3),
+                  backgroundColor: widget.primaryColor.withValues(alpha: 0.3),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                  padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                 ),
               ),
               if (widget.onNext != null)
-                IconButton.filledTonal(
-                  onPressed: widget.onNext,
-                  icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                  style: IconButton.styleFrom(backgroundColor: AppColors.mint.withOpacity(0.3)),
+                GestureDetector(
+                  onTap: () {
+                    if (!_isComplete) {
+                      HapticUtil.heavy();
+                      AudioService.to.playTap();
+                      KidVoiceService.to.speak("Please finish tracing ${widget.character} first! ✍️⭐");
+                      _guidanceAnimController.forward(from: 0.0);
+                      setState(() => _showLockHint = true);
+                      Future.delayed(const Duration(seconds: 3), () {
+                        if (mounted) setState(() => _showLockHint = false);
+                      });
+                      return;
+                    }
+
+                    HapticUtil.medium();
+                    AudioService.to.playTap();
+                    widget.onNext?.call();
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 10.0),
+                    decoration: BoxDecoration(
+                      gradient: _isComplete
+                          ? const LinearGradient(
+                              colors: [Color(0xFF10B981), Color(0xFF34D399)],
+                            )
+                          : null,
+                      color: _isComplete ? null : Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(16.0),
+                      border: Border.all(
+                        color: _isComplete ? Colors.white : Colors.white.withValues(alpha: 0.25),
+                        width: 1.2,
+                      ),
+                      boxShadow: _isComplete
+                          ? const [
+                              BoxShadow(
+                                color: Color(0x6610B981),
+                                blurRadius: 12.0,
+                                offset: Offset(0, 4),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _isComplete ? Icons.arrow_forward_rounded : Icons.lock_rounded,
+                          size: 18.0,
+                          color: _isComplete ? Colors.white : Colors.white54,
+                        ),
+                        const SizedBox(width: 4.0),
+                        Text(
+                          _isComplete ? "Next ➜" : "Next",
+                          style: TextStyle(
+                            fontFamily: 'FredokaOne',
+                            fontSize: 14.0,
+                            color: _isComplete ? Colors.white : Colors.white54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
             ],
           ),
@@ -463,7 +550,7 @@ class _TracingEnginePainter extends CustomPainter {
 
     // 1. Draw Background Translucent Tracks for all strokes
     final bgTrackPaint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = primaryColor.withValues(alpha: 0.12)
       ..strokeWidth = 28.0
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
@@ -502,7 +589,7 @@ class _TracingEnginePainter extends CustomPainter {
             canvas.drawCircle(pt, 1.5, Paint()..color = Colors.white.withOpacity(0.9));
           }
         } else {
-          final futureDotPaint = Paint()..color = Colors.white.withOpacity(0.18);
+          final futureDotPaint = Paint()..color = primaryColor.withValues(alpha: 0.25);
           canvas.drawCircle(pt, 2.5, futureDotPaint);
         }
       }

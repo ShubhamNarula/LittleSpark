@@ -5,6 +5,7 @@ import '../../data/datasources/numbers_data.dart';
 import '../../services/progress_service.dart';
 import '../../services/skill_mastery_service.dart';
 import '../shared/widgets/gradient_app_bar.dart';
+import '../shared/widgets/magical_living_background.dart';
 import '../shared/widgets/tracing_canvas_widget.dart';
 
 class NumberTracingScreen extends StatefulWidget {
@@ -56,39 +57,41 @@ class _NumberTracingScreenState extends State<NumberTracingScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Column(
-        children: [
-          GradientAppBar(
-            title: "Trace Number $_currentNumber 🔢",
-            gradient: AppColors.numbersGradient,
-            showLeading: true,
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: TracingCanvasWidget(
-                    key: ValueKey("number_$_currentNumber"),
-                    character: "$_currentNumber",
-                    title: "${numberItem.word.toUpperCase()} 🌟",
-                    primaryColor: AppColors.numbersGradient[(_currentNumber - 1) % AppColors.numbersGradient.length],
-                    onCompleted: _onTracingCompleted,
-                    onPrevious: _currentNumber > 1
-                        ? () => setState(() => _currentNumber--)
-                        : null,
-                    onNext: _currentNumber < _maxNumber
-                        ? () => setState(() => _currentNumber++)
-                        : null,
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Column(
+          children: [
+            GradientAppBar(
+              title: "Trace Number $_currentNumber 🔢",
+              gradient: AppColors.magicalPurpleGradient,
+              showLeading: true,
+            ),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(vertical: 16.0),
+                    child: TracingCanvasWidget(
+                      key: ValueKey("number_$_currentNumber"),
+                      character: "$_currentNumber",
+                      title: "${numberItem.word.toUpperCase()} 🌟",
+                      primaryColor: AppColors.numbersGradient[(_currentNumber - 1) % AppColors.numbersGradient.length],
+                      onCompleted: _onTracingCompleted,
+                      onPrevious: _currentNumber > 1
+                          ? () => setState(() => _currentNumber--)
+                          : null,
+                      onNext: _currentNumber < _maxNumber
+                          ? () => setState(() => _currentNumber++)
+                          : null,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -203,7 +203,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
             children: [
               GradientAppBar(
                 title: "Body Parts 👦",
-                gradient: const [Color(0xFFEC4899), Color(0xFFF97316)],
+                gradient: AppColors.magicalPurpleGradient,
                 showLeading: true,
               ),
 

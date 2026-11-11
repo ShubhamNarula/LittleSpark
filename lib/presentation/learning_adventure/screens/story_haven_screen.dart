@@ -25,7 +25,7 @@ class StoryHavenScreen extends StatelessWidget {
         children: [
           GradientAppBar(
             title: "Story Haven 📚",
-            gradient: const [Color(0xFF059669), Color(0xFF10B981)],
+            gradient: AppColors.magicalPurpleGradient,
             showLeading: true,
           ),
 

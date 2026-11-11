@@ -5,7 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
 import '../shared/widgets/bouncy_button.dart';
-import '../../core/utils/haptic_util.dart';
+import '../shared/widgets/ad_banner_widget.dart';
 import 'rhymes_controller.dart';
 import '../../data/models/rhyme_model.dart';
 import 'widgets/rhyme_player_screen.dart';
@@ -14,11 +14,11 @@ class RhymesScreen extends GetView<RhymesController> {
   const RhymesScreen({Key? key}) : super(key: key);
 
   static const List<List<Color>> _cardGradients = [
-    [Color(0xFFEC4899), Color(0xFFF472B6)], // pink
-    [Color(0xFF8B5CF6), Color(0xFFA78BFA)], // purple
-    [Color(0xFF3B82F6), Color(0xFF60A5FA)], // blue
-    [Color(0xFF10B981), Color(0xFF34D399)], // green
-    [Color(0xFFF59E0B), Color(0xFFFBBF24)], // amber
+    [Color(0xFF5532D9), Color(0xFF704BE9)],
+    [Color(0xFF6B47EB), Color(0xFF8F6CF6)],
+    [Color(0xFF704BE9), Color(0xFF9065FD)],
+    [Color(0xFF5B22D4), Color(0xFF7A54F7)],
+    [Color(0xFF6E47E8), Color(0xFF8E6AF6)],
   ];
 
   @override
@@ -120,6 +120,14 @@ class RhymesScreen extends GetView<RhymesController> {
                   ],
                 ),
               ),
+            ),
+          ),
+
+          // AdMob Banner
+          const SafeArea(
+            top: false,
+            child: AdBannerWidget(
+              margin: EdgeInsets.only(bottom: 4.0, top: 2.0),
             ),
           ),
         ],

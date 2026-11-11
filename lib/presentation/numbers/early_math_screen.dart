@@ -263,7 +263,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             children: [
               GradientAppBar(
                 title: "Early Math Explorer 🔢",
-                gradient: const [Color(0xFF10B981), Color(0xFF3B82F6)],
+                gradient: AppColors.magicalPurpleGradient,
                 showLeading: true,
               ),
 

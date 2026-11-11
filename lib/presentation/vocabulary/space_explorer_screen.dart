@@ -145,7 +145,7 @@ class _SpaceExplorerScreenState extends State<SpaceExplorerScreen> {
             children: [
               GradientAppBar(
                 title: "Space Explorer 🚀",
-                gradient: const [Color(0xFF312E81), Color(0xFF8B5CF6)],
+                gradient: AppColors.magicalPurpleGradient,
                 showLeading: true,
               ),
 

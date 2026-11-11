@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
+import '../shared/widgets/magical_living_background.dart';
 import '../shared/widgets/progress_chip_widget.dart';
 import '../shared/widgets/confetti_overlay_widget.dart';
 import '../shared/widgets/bouncy_button.dart';
@@ -18,12 +19,12 @@ class NumbersScreen extends GetView<NumbersController> {
   const NumbersScreen({Key? key}) : super(key: key);
 
   Color _getColorBand(int val) {
-    if (val <= 10) return const Color(0xFF60A5FA); // blue
-    if (val <= 20) return const Color(0xFF22C55E); // green
-    if (val <= 50) return const Color(0xFFC084FC); // purple
-    if (val <= 100) return const Color(0xFFFB923C); // orange
-    if (val <= 500) return const Color(0xFFFF69B4); // pink
-    return const Color(0xFF4ECDC4); // teal
+    if (val <= 10) return const Color(0xFF5532D9); // deep theme purple
+    if (val <= 20) return const Color(0xFF6B47EB); // primary purple
+    if (val <= 50) return const Color(0xFF7C5CFC); // vivid purple
+    if (val <= 100) return const Color(0xFF8F6CF6); // soft purple
+    if (val <= 500) return const Color(0xFF9F7BF7); // light purple
+    return const Color(0xFF704BE9);
   }
 
   @override
@@ -37,9 +38,10 @@ class NumbersScreen extends GetView<NumbersController> {
         GlobalKey<ConfettiOverlayWidgetState>();
 
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Stack(
-        children: [
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Stack(
+          children: [
           Column(
             children: [
               // Custom App Bar with stars
@@ -88,6 +90,7 @@ class NumbersScreen extends GetView<NumbersController> {
           // Confetti Overlay
           ConfettiOverlayWidget(key: confettiKey),
         ],
+      ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
+import '../shared/widgets/magical_living_background.dart';
 import '../shared/widgets/progress_chip_widget.dart';
 import 'alphabet_controller.dart';
 import 'letter_tracing_screen.dart';
@@ -15,8 +16,9 @@ class AlphabetScreen extends GetView<AlphabetController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Column(
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Column(
         children: [
           // Gradient Custom App Bar
           Obx(() => GradientAppBar(
@@ -39,7 +41,7 @@ class AlphabetScreen extends GetView<AlphabetController> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+                    colors: AppColors.purpleGradient,
                   ),
                   borderRadius: BorderRadius.circular(18.0),
                   boxShadow: [
@@ -146,6 +148,7 @@ class AlphabetScreen extends GetView<AlphabetController> {
             return const SizedBox.shrink();
           }),
         ],
+      ),
       ),
     );
   }

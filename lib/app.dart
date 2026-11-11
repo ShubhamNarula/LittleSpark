@@ -51,6 +51,7 @@ import 'presentation/learning_adventure/screens/adventure_game_screen.dart';
 import 'presentation/learning_adventure/screens/adventure_result_screen.dart';
 import 'presentation/rewards/sticker_book/sticker_book_screen.dart';
 import 'presentation/video_stories/video_stories_screen.dart';
+import 'presentation/comic_books/comic_books_screen.dart';
 
 class LittleSparkApp extends StatelessWidget {
   const LittleSparkApp({Key? key}) : super(key: key);
@@ -248,6 +249,10 @@ class LittleSparkApp extends StatelessWidget {
         GetPage(
           name: AppRoutes.stickerBook,
           page: () => const StickerBookScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.comicBooks,
+          page: () => const ComicBooksScreen(),
         ),
       ],
     );

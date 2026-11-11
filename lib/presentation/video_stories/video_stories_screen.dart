@@ -31,7 +31,7 @@ class VideoStoriesScreen extends StatelessWidget {
           // Gradient App Bar with Daily Refresh Action
           GradientAppBar(
             title: "Stories & Poems 🎬",
-            gradient: const [Color(0xFFEF4444), Color(0xFFF59E0B)],
+            gradient: AppColors.magicalPurpleGradient,
             showLeading: true,
             trailing: IconButton(
               onPressed: controller.refreshDynamicFeed,

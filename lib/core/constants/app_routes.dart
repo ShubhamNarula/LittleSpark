@@ -32,4 +32,5 @@ class AppRoutes {
   static const String listenChoose = '/listen-choose';
   static const String patternLogic = '/pattern-logic';
   static const String stickerBook = '/sticker-book';
+  static const String comicBooks = '/comic-books';
 }

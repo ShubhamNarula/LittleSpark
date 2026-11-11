@@ -133,7 +133,7 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
         children: [
           GradientAppBar(
             title: "My First Words 🗣️",
-            gradient: const [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+            gradient: AppColors.magicalPurpleGradient,
             showLeading: true,
           ),
 

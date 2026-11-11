@@ -57,6 +57,8 @@ class AudioService extends GetxService {
     } catch (_) {}
   }
 
+  void playPop() => playTap();
+
   void playStar() {
     try {
       _starPlayer.seek(Duration.zero).then((_) => _starPlayer.play()).catchError((_) {});

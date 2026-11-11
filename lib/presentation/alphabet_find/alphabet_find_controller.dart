@@ -4,6 +4,7 @@ import '../../core/utils/haptic_util.dart';
 import '../../services/audio_service.dart';
 import '../../services/tts_service.dart';
 import '../../services/progress_service.dart';
+import '../../services/ad_service.dart';
 
 class AlphabetFindController extends GetxController {
 
@@ -191,7 +192,12 @@ class AlphabetFindController extends GetxController {
   void _onStageComplete() {
     Get.find<TtsService>().speak('Amazing! You finished Stage ${currentStageId.value}!');
     // Navigate back to stage select after 1.5s
-    Future.delayed(const Duration(milliseconds: 1500), () => Get.back());
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      Get.back();
+      if (Get.isRegistered<AdService>()) {
+        AdService.to.showInterstitialAd();
+      }
+    });
   }
 
   void _checkNextStageUnlock() {

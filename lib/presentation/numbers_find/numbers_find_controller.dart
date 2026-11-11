@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../services/audio_service.dart';
 import '../../services/tts_service.dart';
 import '../../services/progress_service.dart';
+import '../../services/ad_service.dart';
 
 class NumbersFindController extends GetxController {
 
@@ -266,6 +267,11 @@ class NumbersFindController extends GetxController {
 
   void _onStageComplete() {
     Get.find<TtsService>().speak('Amazing! You finished Stage ${currentStageId.value}! You are a superstar!');
-    Future.delayed(const Duration(milliseconds: 1500), () => Get.back());
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      Get.back();
+      if (Get.isRegistered<AdService>()) {
+        AdService.to.showInterstitialAd();
+      }
+    });
   }
 }

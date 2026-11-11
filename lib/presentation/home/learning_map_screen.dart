@@ -80,7 +80,7 @@ class LearningMapScreen extends StatelessWidget {
         description: "Fly across the Solar System planets!",
         emoji: "🚀",
         route: '/space-explorer',
-        colors: const [Color(0xFF312E81), Color(0xFF8B5CF6)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => 0.7,
       ),
       MapZone(
@@ -88,7 +88,7 @@ class LearningMapScreen extends StatelessWidget {
         description: "Read fun interactive talking storybooks!",
         emoji: "📖",
         route: '/story-haven',
-        colors: const [Color(0xFF059669), Color(0xFF10B981)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
       ),
       MapZone(
@@ -96,7 +96,7 @@ class LearningMapScreen extends StatelessWidget {
         description: "Learn essential words across 12 categories!",
         emoji: "🏡",
         route: '/first-words',
-        colors: const [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+        colors: AppColors.magicalPurpleGradient,
         getProgress: () => (progress.voicePracticeCount / 10.0).clamp(0.0, 1.0),
       ),
     ];
@@ -107,7 +107,7 @@ class LearningMapScreen extends StatelessWidget {
         children: [
           GradientAppBar(
             title: "Learning Adventure Map 🗺️",
-            gradient: const [Color(0xFF8B5CF6), Color(0xFF3B82F6)],
+            gradient: AppColors.magicalPurpleGradient,
             showLeading: true,
           ),
 

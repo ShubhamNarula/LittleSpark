@@ -5,6 +5,7 @@ import 'package:confetti/confetti.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../../../services/ad_service.dart';
 import '../controllers/adventure_controller.dart';
 import '../data/adventure_content_data.dart';
 
@@ -49,8 +50,6 @@ class _AdventureResultScreenState extends State<AdventureResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final stage = _ctrl.currentStage.value;
-
     return Scaffold(
       backgroundColor: AppColors.bgDark,
       body: Stack(
@@ -300,7 +299,11 @@ class _AdventureResultScreenState extends State<AdventureResultScreen> {
             AppColors.successGreen,
             () {
               HapticUtil.medium();
-              _goNextStage();
+              if (Get.isRegistered<AdService>()) {
+                AdService.to.showInterstitialAd(onComplete: _goNextStage);
+              } else {
+                _goNextStage();
+              }
             },
           ),
           const SizedBox(height: 12),
@@ -319,7 +322,11 @@ class _AdventureResultScreenState extends State<AdventureResultScreen> {
           AppColors.lavender,
           () {
             HapticUtil.light();
-            _ctrl.quitToLobby();
+            if (Get.isRegistered<AdService>()) {
+              AdService.to.showInterstitialAd(onComplete: () => _ctrl.quitToLobby());
+            } else {
+              _ctrl.quitToLobby();
+            }
           },
         ),
       ],

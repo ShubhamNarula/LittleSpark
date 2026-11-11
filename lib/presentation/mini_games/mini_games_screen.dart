@@ -5,7 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../shared/widgets/gradient_app_bar.dart';
 import '../shared/widgets/bouncy_button.dart';
+import '../shared/widgets/ad_banner_widget.dart';
 import '../../core/utils/haptic_util.dart';
+import '../../services/ad_service.dart';
 import 'mini_games_controller.dart';
 import 'games/listen_choose_game.dart';
 import 'games/pattern_logic_game.dart';
@@ -32,7 +34,7 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
     [Color(0xFFF472B6), Color(0xFFEC4899)],
   ];
 
-  void _launchGame(String gameId) {
+  void _launchGame(String gameId) async {
     HapticUtil.medium();
     Widget gameScreen;
     switch (gameId) {
@@ -69,7 +71,10 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
       default:
         return;
     }
-    Get.to(() => gameScreen, transition: Transition.zoom);
+    await Get.to(() => gameScreen, transition: Transition.zoom);
+    if (Get.isRegistered<AdService>()) {
+      AdService.to.showInterstitialAd();
+    }
   }
 
   @override
@@ -105,11 +110,11 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
           // Game Cards List
           Expanded(
             child: ListView.builder(
-              padding: EdgeInsets.only(
+              padding: const EdgeInsets.only(
                 left: 16.0,
                 right: 16.0,
                 top: 8.0,
-                bottom: 24.0 + (MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom : 0.0),
+                bottom: 12.0,
               ),
               physics: const BouncingScrollPhysics(),
               itemCount: controller.games.length,
@@ -123,6 +128,14 @@ class MiniGamesScreen extends GetView<MiniGamesController> {
                     .slideX(begin: 0.2, end: 0.0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic)
                     .fadeIn(duration: const Duration(milliseconds: 300));
               },
+            ),
+          ),
+
+          // AdMob Banner
+          const SafeArea(
+            top: false,
+            child: AdBannerWidget(
+              margin: EdgeInsets.only(bottom: 4.0, top: 2.0),
             ),
           ),
         ],
