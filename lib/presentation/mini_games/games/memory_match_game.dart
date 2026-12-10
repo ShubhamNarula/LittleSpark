@@ -248,14 +248,8 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
 
   void _useHint() {
     if (_hintsRemaining <= 0 || _hintActive || _phase != _GamePhase.playing) return;
-    final cost = 5;
-    if (_progress.coins < cost) {
-      TtsService.to.speak("Not enough coins for a hint!");
-      return;
-    }
 
     HapticUtil.medium();
-    _progress.addCoins(-cost);
     _hintsRemaining--;
     _hintActive = true;
 
@@ -306,15 +300,9 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) {
         showCelebration(context);
-        TtsService.to.speak("Awesome! You won with $stars stars!");
+        TtsService.to.speak("Awesome! You matched all pairs!");
       }
     });
-  }
-
-  int get _earnedStars {
-    if (_moves <= _currentLevel.threeStarMoves) return 3;
-    if (_moves <= _currentLevel.twoStarMoves) return 2;
-    return 1;
   }
 
   String _formatTime(int seconds) {
@@ -486,9 +474,8 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildMiniStat("Levels", "${_progress.memoryMatchMaxLevel - 1}/30", AppColors.mint),
+              _buildMiniStat("Levels", "30 Open", AppColors.mint),
               _buildMiniStat("Wins", "${_progress.memoryMatchTotalWins}", AppColors.gold),
-              _buildMiniStat("Coins", "${_progress.coins}", AppColors.warningOrange),
             ],
           ),
         ),
@@ -508,7 +495,7 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
             itemCount: MemoryMatchData.levels.length,
             itemBuilder: (ctx, i) {
               final level = MemoryMatchData.levels[i];
-              final isUnlocked = level.level <= _progress.memoryMatchMaxLevel;
+              const isUnlocked = true;
               final stars = _progress.getMemoryMatchLevelStars(level.level);
               return _buildLevelCell(level, isUnlocked, stars, i);
             },
@@ -557,16 +544,11 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
                   )),
             ],
             const SizedBox(height: 4),
-            // Star rating
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(3, (si) {
-                return Icon(
-                  si < stars ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: si < stars ? AppColors.gold : Colors.white24,
-                  size: 14,
-                );
-              }),
+            // Completion indicator (no star rating)
+            Icon(
+              stars > 0 ? Icons.check_circle_rounded : Icons.play_circle_outline_rounded,
+              color: stars > 0 ? AppColors.successGreen : AppColors.gold,
+              size: 16,
             ),
           ],
         ),
@@ -909,9 +891,6 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
   // WIN SCREEN
   // =================================================================
   Widget _buildWinScreen() {
-    final stars = _earnedStars;
-    final coinsEarned = stars * 5 + 5;
-    final xpEarned = stars * 10 + 10;
     final hasNextLevel = _currentLevel.level < 30;
 
     return Center(
@@ -930,25 +909,7 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
 
             Text("Level ${_currentLevel.level} Complete!",
                 style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 26)),
-            const SizedBox(height: 16),
-
-            // Stars
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(3, (i) {
-                final earned = i < stars;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(
-                    earned ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: earned ? AppColors.gold : Colors.white24,
-                    size: 44,
-                  ),
-                ).animate(delay: (i * 200).ms)
-                    .scale(begin: const Offset(0.3, 0.3), duration: 400.ms, curve: Curves.elasticOut);
-              }),
-            ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Stats card
             Container(
@@ -963,10 +924,6 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> with TickerProviderSt
                   _buildStatRow("⏱ Time", _formatTime(_elapsedSeconds)),
                   const SizedBox(height: 10),
                   _buildStatRow("👆 Moves", "$_moves"),
-                  const SizedBox(height: 10),
-                  _buildStatRow("🪙 Coins", "+$coinsEarned"),
-                  const SizedBox(height: 10),
-                  _buildStatRow("✨ XP", "+$xpEarned"),
                 ],
               ),
             ),

@@ -12,8 +12,8 @@ class KidVoiceService extends GetxService {
   final RxBool isSpeaking = false.obs;
   AudioPlayer? _directPlayer;
 
-  double _speechRate = 0.95;
-  double _pitch = 1.0;
+  double _speechRate = 0.78;
+  final double _pitch = 1.0;
 
   double get speechRate => _speechRate;
   double get pitch => _pitch;
@@ -89,9 +89,9 @@ class KidVoiceService extends GetxService {
     } catch (_) {}
   }
 
-  /// Specialized clean phonics narration: speaks one concise phrase
+  /// Specialized clean phonics narration: speaks with gentle natural pause
   Future<void> speakPhonics(String letter, String word, {String? customPhonicSound, String? assetPath}) async {
-    await playHumanVoiceOrTTS("$letter for $word.", assetPath: assetPath);
+    await playHumanVoiceOrTTS("$letter, for $word.", assetPath: assetPath);
   }
 
   /// Specialized counting narration helper
@@ -127,7 +127,6 @@ class KidVoiceService extends GetxService {
 
   void updateSettings({double? speechRate, double? pitch}) {
     if (speechRate != null) _speechRate = speechRate;
-    if (pitch != null) _pitch = pitch;
   }
 
   @override

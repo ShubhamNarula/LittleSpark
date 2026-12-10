@@ -268,7 +268,7 @@ class _FillMissingLetterGameState extends State<FillMissingLetterGame> {
                   Column(
                     children: [
                       Text(
-                        "🎉 Great Job! +10 Coins 🪙",
+                        "🎉 Great Job! Well Done!",
                         style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint),
                       ),
                       const SizedBox(height: 14.0),

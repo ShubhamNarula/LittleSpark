@@ -42,7 +42,7 @@ class CustomBottomNavBar extends StatelessWidget {
           _buildNavItem(0, Icons.home_rounded, "Home", "🏠"),
           _buildNavItem(1, Icons.school_rounded, "Learn", "📚"),
           _buildNavItem(2, Icons.sports_esports_rounded, "Games", "🎮"),
-          _buildNavItem(3, Icons.star_rounded, "Rewards", "⭐"),
+          _buildNavItem(3, Icons.palette_rounded, "Stickers", "🎨"),
           _buildNavItem(4, Icons.person_rounded, "Profile", "👦"),
         ],
       ),

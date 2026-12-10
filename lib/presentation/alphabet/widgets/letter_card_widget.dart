@@ -91,7 +91,7 @@ class LetterCardWidget extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.star,
+                    Icons.check_rounded,
                     size: 11.0,
                     color: AppColors.bgDark,
                   ),

@@ -1,363 +1,486 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../../../services/ad_service.dart';
+import '../../../services/audio_service.dart';
 import '../../../services/progress_service.dart';
 import '../../../services/skill_mastery_service.dart';
-import '../../../services/premium_tts_service.dart';
+import '../../../services/sticker_service.dart';
 
+/// Clean Montessori Parent Zone Dialog protected by a quick grown-up math gate.
+/// Removed dev-only Voice Engine Test tools; added Age Mode & Audio controls + real mastery stats.
 class ParentZoneDialog extends StatefulWidget {
-  const ParentZoneDialog({Key? key}) : super(key: key);
+  const ParentZoneDialog({super.key});
 
   @override
   State<ParentZoneDialog> createState() => _ParentZoneDialogState();
 }
 
 class _ParentZoneDialogState extends State<ParentZoneDialog> {
-  final TextEditingController _mathController = TextEditingController();
-  int _num1 = 12;
-  int _num2 = 15;
-  bool _isUnlocked = false;
-  String _error = '';
+  final _rand = Random();
+  late int _a;
+  late int _b;
+  bool _unlocked = false;
+  final TextEditingController _answerCtrl = TextEditingController();
+  String? _errorMsg;
 
   @override
   void initState() {
     super.initState();
-    _generateEquation();
-  }
-
-  void _generateEquation() {
-    _num1 = 10 + (DateTime.now().millisecond % 15);
-    _num2 = 10 + (DateTime.now().microsecond % 15);
-  }
-
-  void _verifyMath() {
-    final text = _mathController.text.trim();
-    final ans = int.tryParse(text);
-    if (ans == (_num1 + _num2)) {
-      HapticUtil.heavy();
-      setState(() {
-        _isUnlocked = true;
-        _error = '';
-      });
-    } else {
-      HapticUtil.light();
-      setState(() {
-        _error = 'Incorrect answer. Please solve the equation to continue.';
-      });
-    }
+    _a = 4 + _rand.nextInt(5);
+    _b = 5 + _rand.nextInt(5);
   }
 
   @override
   void dispose() {
-    _mathController.dispose();
+    _answerCtrl.dispose();
     super.dispose();
+  }
+
+  void _checkGate() {
+    final val = int.tryParse(_answerCtrl.text.trim());
+    if (val == _a * _b) {
+      HapticUtil.medium();
+      AudioService.to.playStar();
+      setState(() {
+        _unlocked = true;
+        _errorMsg = null;
+      });
+    } else {
+      HapticUtil.heavy();
+      AudioService.to.playSoftOops();
+      setState(() => _errorMsg = "Try again! Hint: $_a × $_b");
+    }
+  }
+
+  void _confirmResetProgress() {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          "Reset All Progress?",
+          style: TextStyle(fontFamily: 'FredokaOne', color: AppColors.textPrimary),
+        ),
+        content: const Text(
+          "This clears your child's learning progress and stickers from this device.",
+          style: TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text("Cancel"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.coral),
+            onPressed: () {
+              ProgressService.to.resetProgress();
+              StickerService.to.resetStickers();
+              Get.back();
+              Get.back();
+              Get.snackbar(
+                "Reset Complete",
+                "Fresh learning profile created!",
+                snackPosition: SnackPosition.TOP,
+                backgroundColor: Colors.white,
+                colorText: AppColors.textPrimary,
+              );
+            },
+            child: const Text("Reset", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final mastery = SkillMasteryService.to;
-    final progress = ProgressService.to;
-
     return Dialog(
-      backgroundColor: AppColors.bgMid,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.0)),
-      child: Container(
-        padding: const EdgeInsets.all(24.0),
-        constraints: const BoxConstraints(maxWidth: 420.0),
-        child: _isUnlocked
-            ? _buildParentDashboard(mastery, progress)
-            : _buildMathGate(),
-      ),
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      child: _unlocked ? _buildDashboard() : _buildMathGate(),
     );
   }
 
   Widget _buildMathGate() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text(
-          "Parent Zone Gate 🔒",
-          style: TextStyle(
-            fontFamily: 'FredokaOne',
-            fontSize: 22.0,
-            color: AppColors.gold,
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.pastelLavender,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: const Text("🔒", style: TextStyle(fontSize: 32)),
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 10.0),
-        Text(
-          "To view learning analytics, please solve this adult math check:",
-          style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 20.0),
-        Text(
-          "$_num1 + $_num2 = ?",
-          style: AppTextStyles.displayMedium.copyWith(fontSize: 32.0, color: AppColors.skyBlue),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16.0),
-        TextField(
-          controller: _mathController,
-          keyboardType: TextInputType.number,
-          autofocus: true,
-          style: AppTextStyles.bodyExtraLarge.copyWith(color: Colors.white),
-          textAlign: TextAlign.center,
-          decoration: InputDecoration(
-            hintText: "Enter sum",
-            hintStyle: const TextStyle(color: Colors.white24),
-            filled: true,
-            fillColor: Colors.white10,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16.0),
-              borderSide: BorderSide.none,
+          const SizedBox(height: 12),
+          const Text(
+            "Parents Only",
+            style: TextStyle(
+              fontFamily: 'FredokaOne',
+              fontSize: 22,
+              color: AppColors.textPrimary,
             ),
           ),
-        ),
-        if (_error.isNotEmpty) ...[
-          const SizedBox(height: 8.0),
-          Text(
-            _error,
-            style: const TextStyle(color: Colors.redAccent, fontSize: 12.0),
+          const SizedBox(height: 6),
+          const Text(
+            "Solve this quick grown-up question to open Parent Insights:",
             textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Nunito',
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
-        ],
-        const SizedBox(height: 20.0),
-        Row(
-          children: [
-            Expanded(
-              child: TextButton(
-                onPressed: () => Get.back(),
-                child: const Text("Cancel", style: TextStyle(color: Colors.white60)),
+          const SizedBox(height: 16),
+          Text(
+            "$_a × $_b = ?",
+            style: const TextStyle(
+              fontFamily: 'FredokaOne',
+              fontSize: 28,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _answerCtrl,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'FredokaOne',
+              fontSize: 22,
+              color: AppColors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: "Enter answer",
+              filled: true,
+              fillColor: AppColors.pastelSky,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
               ),
             ),
-            const SizedBox(width: 12.0),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: _verifyMath,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.gold,
-                  foregroundColor: AppColors.bgDark,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+            onSubmitted: (_) => _checkGate(),
+          ),
+          if (_errorMsg != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorMsg!,
+              style: const TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+                color: AppColors.coral,
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  onPressed: () => Get.back(),
+                  child: const Text(
+                    "Cancel",
+                    style: TextStyle(fontFamily: 'FredokaOne', color: AppColors.textSecondary),
+                  ),
                 ),
-                child: const Text("Unlock 🔓", style: TextStyle(fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ElevatedButton(
+                  onPressed: _checkGate,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  ),
+                  child: const Text(
+                    "Unlock",
+                    style: TextStyle(fontFamily: 'FredokaOne', fontSize: 16),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDashboard() {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 560),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(
+                  child: Text(
+                    "Parent Insights 📊",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'FredokaOne',
+                      fontSize: 22,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Get.back(),
+                  icon: const Icon(Icons.close_rounded, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+
+            // Mastery & Usage Summary
+            Obx(() {
+              final masteryPct = (SkillMasteryService.to.overallMasteryPercent * 100).round();
+              final mins = SkillMasteryService.to.totalPracticeTimeMinutes;
+              final skillsCount = SkillMasteryService.to.skillsMap.length;
+              return Row(
+                children: [
+                  _metricBox("🎯 $masteryPct%", "Mastery", AppColors.pastelMint),
+                  const SizedBox(width: 10),
+                  _metricBox("⏱️ ${mins}m", "Learning", AppColors.pastelSky),
+                  const SizedBox(width: 10),
+                  _metricBox("🧠 $skillsCount", "Skills", AppColors.pastelYellow),
+                ],
+              );
+            }),
+
+            const SizedBox(height: 14),
+            Obx(() => Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.pastelLavender,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "🥚 ${ProgressService.to.hatchedEggsCountRx.value} Eggs",
+                            style: const TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "🪷 ${ProgressService.to.visitedHindi.length} Hindi",
+                            style: const TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            "🧼 ${ProgressService.to.completedHabits.length} Habits",
+                            style: const TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 13,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
+
+            const SizedBox(height: 16),
+            const Text(
+              "Age Focus Profile",
+              style: TextStyle(
+                fontFamily: 'FredokaOne',
+                fontSize: 15,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Obx(() {
+              final cur = ProgressService.to.selectedAgeGroupRx.value;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _ageOption('all', 'All Ages', cur),
+                  _ageOption('toddler', '2–3 Yrs', cur),
+                  _ageOption('preschool', '3–5 Yrs', cur),
+                  _ageOption('explorer', '5–8 Yrs', cur),
+                ],
+              );
+            }),
+
+            const SizedBox(height: 16),
+            Obx(() => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    "Background Music",
+                    style: TextStyle(
+                      fontFamily: 'FredokaOne',
+                      fontSize: 14,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  value: !AudioService.to.isBgmMuted.value,
+                  activeColor: AppColors.mint,
+                  onChanged: (v) => AudioService.to.setBgmMuted(!v),
+                )),
+
+            const SizedBox(height: 10),
+            Obx(() => Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.pastelSky,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "AdMob Delivery Status",
+                        style: TextStyle(
+                          fontFamily: 'FredokaOne',
+                          fontSize: 12,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        "Banner: ${AdService.to.lastBannerDiag.value}",
+                        style: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        "Interstitial: ${AdService.to.lastInterstitialDiag.value}",
+                        style: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                )),
+
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _confirmResetProgress,
+                icon: const Icon(Icons.refresh_rounded, color: AppColors.coral),
+                label: const Text(
+                  "Reset Local Learning Progress",
+                  style: TextStyle(
+                    fontFamily: 'FredokaOne',
+                    color: AppColors.coral,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.coral, width: 1.5),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
               ),
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildParentDashboard(SkillMasteryService mastery, ProgressService progress) {
-    final strongSkills = mastery.getStrongSkillsList(limit: 4);
-    final needsPractice = mastery.getNeedsPracticeList(limit: 4);
-
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            "📊 Parent Learning Insights",
-            style: TextStyle(
-              fontFamily: 'FredokaOne',
-              fontSize: 22.0,
-              color: AppColors.gold,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16.0),
-
-          // Overview Metrics Row
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricCard("Learning Time", "${mastery.totalPracticeTimeMinutes} min", "⏱️"),
+  Widget _metricBox(String value, String label, Color bg) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                fontFamily: 'FredokaOne',
+                fontSize: 16,
+                color: AppColors.textPrimary,
               ),
-              const SizedBox(width: 10.0),
-              Expanded(
-                child: _buildMetricCard("Mastery", "${mastery.overallMasteryPercent.toInt()}%", "🌟"),
+            ),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+                color: AppColors.textSecondary,
               ),
-              const SizedBox(width: 10.0),
-              Expanded(
-                child: _buildMetricCard("Streak", "${progress.dailyStreak} days", "🔥"),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18.0),
-
-          // Strong Skills
-          Text("💪 Strong Skills", style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint)),
-          const SizedBox(height: 6.0),
-          if (strongSkills.isEmpty)
-            Text("Keep exploring modules to build mastery!", style: AppTextStyles.bodySmall.copyWith(color: Colors.white54))
-          else
-            Column(
-              children: strongSkills.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", AppColors.mint)).toList(),
             ),
-          const SizedBox(height: 14.0),
-
-          // Needs Practice Skills
-          Text("🎯 Suggested Practice", style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.amberAccent)),
-          const SizedBox(height: 6.0),
-          if (needsPractice.isEmpty)
-            Text("No struggling areas detected! Outstanding!", style: AppTextStyles.bodySmall.copyWith(color: Colors.white54))
-          else
-            Column(
-              children: needsPractice.map((s) => _buildSkillRow(s.title, "${s.masteryPercent.toInt()}%", Colors.amberAccent)).toList(),
-            ),
-          // Voice Engine & Quality Test
-          const SizedBox(height: 18.0),
-          Container(
-            padding: const EdgeInsets.all(14.0),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.06),
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: AppColors.lavender.withOpacity(0.3)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.record_voice_over_rounded, color: AppColors.lavender, size: 18.0),
-                    const SizedBox(width: 8.0),
-                    Text(
-                      "Voice Engine Test 🎙️",
-                      style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.lavender),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6.0),
-                Text(
-                  "Test human-like Neural/Studio voices live:",
-                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white60, fontSize: 11.0),
-                ),
-                const SizedBox(height: 10.0),
-                Wrap(
-                  spacing: 8.0,
-                  runSpacing: 8.0,
-                  children: [
-                    _buildVoiceTestButton("Great job! 🌟", () {
-                      PremiumTtsService.to.speak("Great job!");
-                    }),
-                    _buildVoiceTestButton("A is for Apple 🍎", () {
-                      PremiumTtsService.to.speak("A is for Apple");
-                    }),
-                    _buildVoiceTestButton("बहुत बढ़िया! 🇮🇳", () {
-                      PremiumTtsService.to.speak("बहुत बढ़िया!");
-                    }),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18.0),
-
-          // Reset progress action
-          OutlinedButton.icon(
-            onPressed: () {
-              Get.defaultDialog(
-                title: "Reset All Progress?",
-                titleStyle: const TextStyle(fontFamily: 'FredokaOne', color: Colors.redAccent),
-                middleText: "This will clear all stars, coins, and learning progress. Are you sure?",
-                middleTextStyle: const TextStyle(color: Colors.white70),
-                backgroundColor: AppColors.bgDark,
-                textConfirm: "Yes, Reset",
-                textCancel: "Cancel",
-                confirmTextColor: Colors.white,
-                buttonColor: Colors.redAccent,
-                onConfirm: () {
-                  progress.resetProgress();
-                  Get.back(); // close dialog
-                  Get.back(); // close parent zone
-                },
-              );
-            },
-            icon: const Icon(Icons.delete_forever, color: Colors.redAccent, size: 18.0),
-            label: const Text("Reset All Progress", style: TextStyle(color: Colors.redAccent)),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.redAccent),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-            ),
-          ),
-          const SizedBox(height: 12.0),
-
-          ElevatedButton(
-            onPressed: () => Get.back(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white12,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-            ),
-            child: const Text("Close"),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildMetricCard(String title, String value, String icon) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.06),
-        borderRadius: BorderRadius.circular(16.0),
-      ),
-      child: Column(
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 20.0)),
-          const SizedBox(height: 4.0),
-          Text(value, style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white)),
-          Text(title, style: AppTextStyles.bodySmall.copyWith(color: Colors.white54, fontSize: 10.0)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSkillRow(String title, String percent, Color color) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(title, style: AppTextStyles.bodySmall.copyWith(color: Colors.white)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            child: Text(percent, style: AppTextStyles.bodySmallBold.copyWith(color: color, fontSize: 11.0)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildVoiceTestButton(String label, VoidCallback onTap) {
+  Widget _ageOption(String id, String label, String current) {
+    final active = id == current;
     return GestureDetector(
       onTap: () {
         HapticUtil.light();
-        onTap();
+        ProgressService.to.setAgeGroup(id);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: AppColors.lavender.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(10.0),
-          border: Border.all(color: AppColors.lavender.withOpacity(0.4)),
+          color: active ? AppColors.primary : AppColors.pastelSky,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Text(
           label,
-          style: AppTextStyles.bodySmallBold.copyWith(
-            color: Colors.white,
-            fontSize: 12.0,
+          style: TextStyle(
+            fontFamily: 'FredokaOne',
+            fontSize: 12,
+            color: active ? Colors.white : AppColors.textPrimary,
           ),
         ),
       ),

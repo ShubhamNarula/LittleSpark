@@ -39,14 +39,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     try {
       final config = await ForceUpdateService.getUpdateConfig();
       _updateConfig = config;
-    } catch (_) {}
-
-    // Auto-advance after 3.8 seconds if user hasn't tapped "Start Learning"
-    Future.delayed(const Duration(milliseconds: 3800), () {
       if (mounted && !_hasNavigated) {
-        _goToNextScreen();
+        final isRequired = await ForceUpdateService.isUpdateRequired(config);
+        if (isRequired && mounted && !_hasNavigated) {
+          _hasNavigated = true;
+          Get.offAllNamed(AppRoutes.forceUpdate, arguments: config);
+        }
       }
-    });
+    } catch (_) {}
   }
 
   void _goToNextScreen() async {

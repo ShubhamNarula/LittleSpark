@@ -3,259 +3,259 @@ import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/audio_service.dart';
 import '../../../services/kid_voice_service.dart';
 import '../../../services/progress_service.dart';
 import '../../../services/skill_mastery_service.dart';
+import '../../shared/widgets/game_reward_dialog.dart';
 import '../../shared/widgets/gradient_app_bar.dart';
+import '../../shared/widgets/magical_living_background.dart';
 
-enum LogicType { pattern, oddOneOut, sequence }
+enum _LogicMode { pattern, oddOneOut, sequence }
 
-class LogicQuestion {
-  final LogicType type;
+class _LogicPuzzle {
+  final _LogicMode mode;
   final String title;
-  final List<String> sequenceItems; // e.g. ["🍎", "🍌", "🍎", "🍌", "?"]
+  final List<String> displayItems;
   final List<String> options;
   final int correctIndex;
   final String hint;
 
-  const LogicQuestion({
-    required this.type,
+  const _LogicPuzzle({
+    required this.mode,
     required this.title,
-    required this.sequenceItems,
+    required this.displayItems,
     required this.options,
     required this.correctIndex,
     required this.hint,
   });
 }
 
+/// Procedural Infinite Pattern, Sequence & Odd-One-Out Logic Game.
+/// Replaces static 7-question limit with dynamic randomized rounds & bright Montessori Toybox UI.
 class PatternLogicGame extends StatefulWidget {
-  const PatternLogicGame({Key? key}) : super(key: key);
+  const PatternLogicGame({super.key});
 
   @override
   State<PatternLogicGame> createState() => _PatternLogicGameState();
 }
 
 class _PatternLogicGameState extends State<PatternLogicGame> {
-  final Random _random = Random();
+  final Random _rand = Random();
   late ConfettiController _confetti;
 
   int _score = 0;
   int _combo = 0;
   int _round = 1;
-  final int _totalRounds = 6;
-  int? _selectedAnswerIndex;
+  final int _totalRounds = 8;
+  int? _selectedIdx;
   bool? _isCorrect;
-  String _feedbackMessage = '';
+  String _feedback = '';
 
-  late LogicQuestion _currentQuestion;
+  late _LogicPuzzle _puzzle;
 
-  static const List<LogicQuestion> _allQuestions = [
-    // Pattern 1
-    LogicQuestion(
-      type: LogicType.pattern,
-      title: "What comes next in the pattern?",
-      sequenceItems: ["🍎", "🍌", "🍎", "🍌", "?"],
-      options: ["🍎", "🍌", "🍇"],
-      correctIndex: 0,
-      hint: "Apple, Banana, Apple, Banana... then Apple!",
-    ),
-    // Pattern 2
-    LogicQuestion(
-      type: LogicType.pattern,
-      title: "Complete the star pattern! ⭐",
-      sequenceItems: ["⭐", "🌙", "⭐", "🌙", "?"],
-      options: ["☀️", "⭐", "🌙"],
-      correctIndex: 1,
-      hint: "Star, Moon, Star, Moon... next is Star!",
-    ),
-    // Odd one out 1
-    LogicQuestion(
-      type: LogicType.oddOneOut,
-      title: "Find the odd one out! 🐾",
-      sequenceItems: ["🐱", "🐶", "🦁", "🚗"],
-      options: ["🐱", "🐶", "🦁", "🚗"],
-      correctIndex: 3,
-      hint: "Three are animals, but car is a vehicle!",
-    ),
-    // Odd one out 2
-    LogicQuestion(
-      type: LogicType.oddOneOut,
-      title: "Which one does not belong?",
-      sequenceItems: ["🍎", "🍇", "🍌", "🚀"],
-      options: ["🍎", "🍇", "🍌", "🚀"],
-      correctIndex: 3,
-      hint: "Three are fruits, but rocket flies to space!",
-    ),
-    // Sequence 1
-    LogicQuestion(
-      type: LogicType.sequence,
-      title: "Find the missing number! 🔢",
-      sequenceItems: ["1", "2", "3", "4", "?"],
-      options: ["5", "6", "7"],
-      correctIndex: 0,
-      hint: "1, 2, 3, 4... then comes 5!",
-    ),
-    // Pattern 3
-    LogicQuestion(
-      type: LogicType.pattern,
-      title: "What comes next in the colors?",
-      sequenceItems: ["🔵", "🔴", "🔵", "🔴", "?"],
-      options: ["🟢", "🔵", "🔴"],
-      correctIndex: 1,
-      hint: "Blue, Red, Blue, Red... then Blue!",
-    ),
-    // Sequence 2
-    LogicQuestion(
-      type: LogicType.sequence,
-      title: "Find the missing letter! 🔤",
-      sequenceItems: ["A", "B", "C", "D", "?"],
-      options: ["E", "F", "G"],
-      correctIndex: 0,
-      hint: "A, B, C, D... next is E!",
-    ),
+  static const List<List<String>> _patternThemes = [
+    ['🍎', '🍌', '🍇'],
+    ['⭐', '🌙', '☀️'],
+    ['🔵', '🔴', '🟢'],
+    ['🦁', '🐘', '🐵'],
+    ['🚗', '🚀', '🚂'],
+    ['🌸', '🌻', '🌷'],
+    ['🐶', '🐱', '🐰'],
+    ['🔺', '🟦', '🟡'],
+  ];
+
+  static const List<List<String>> _oddGroups = [
+    ['🦁', '🐯', '🐻', '🐶'], // Animals
+    ['🍎', '🍌', '🍓', '🍇'], // Fruits
+    ['🚗', '🚌', '🚂', '✈️'], // Vehicles
+    ['🎸', '🎹', '🥁', '🎺'], // Music
+    ['⚽', '🏀', '🎾', '🏈'], // Sports
   ];
 
   @override
   void initState() {
     super.initState();
     _confetti = ConfettiController(duration: const Duration(seconds: 2));
-    _generateQuestion();
+    _generatePuzzle();
   }
 
-  void _generateQuestion() {
-    final idx = (_round - 1) % _allQuestions.length;
-    _currentQuestion = _allQuestions[idx];
+  void _generatePuzzle() {
+    final kind = _round % 3;
+    if (kind == 1) {
+      _puzzle = _buildPatternPuzzle();
+    } else if (kind == 2) {
+      _puzzle = _buildOddOneOutPuzzle();
+    } else {
+      _puzzle = _buildSequencePuzzle();
+    }
 
-    _selectedAnswerIndex = null;
+    _selectedIdx = null;
     _isCorrect = null;
-    _feedbackMessage = '';
+    _feedback = '';
 
-    Future.delayed(const Duration(milliseconds: 300), () {
-      KidVoiceService.to.speak(_currentQuestion.title);
+    Future.delayed(const Duration(milliseconds: 280), () {
+      if (mounted) KidVoiceService.to.speak(_puzzle.title);
     });
   }
 
-  void _handleOptionTap(int index) {
-    if (_selectedAnswerIndex != null) return;
+  _LogicPuzzle _buildPatternPuzzle() {
+    final theme = List<String>.from(_patternThemes[_rand.nextInt(_patternThemes.length)])..shuffle(_rand);
+    final type = _rand.nextInt(3);
+    late List<String> seq;
+    late String answer;
 
+    if (type == 0) {
+      // AB AB ?
+      seq = [theme[0], theme[1], theme[0], theme[1], '?'];
+      answer = theme[0];
+    } else if (type == 1) {
+      // AAB AAB -> A
+      seq = [theme[0], theme[0], theme[1], theme[0], theme[0], '?'];
+      answer = theme[1];
+    } else {
+      // ABC ABC -> A
+      seq = [theme[0], theme[1], theme[2], theme[0], theme[1], '?'];
+      answer = theme[2];
+    }
+
+    final opts = List<String>.from(theme)..shuffle(_rand);
+    return _LogicPuzzle(
+      mode: _LogicMode.pattern,
+      title: "What comes next in the pattern?",
+      displayItems: seq,
+      options: opts,
+      correctIndex: opts.indexOf(answer),
+      hint: "Look at how the pictures repeat!",
+    );
+  }
+
+  _LogicPuzzle _buildOddOneOutPuzzle() {
+    final groupIndices = List.generate(_oddGroups.length, (i) => i)..shuffle(_rand);
+    final mainGroup = List<String>.from(_oddGroups[groupIndices[0]])..shuffle(_rand);
+    final oddGroup = List<String>.from(_oddGroups[groupIndices[1]])..shuffle(_rand);
+
+    final oddItem = oddGroup.first;
+    final items = [mainGroup[0], mainGroup[1], mainGroup[2], oddItem]..shuffle(_rand);
+
+    return _LogicPuzzle(
+      mode: _LogicMode.oddOneOut,
+      title: "Which one does NOT belong?",
+      displayItems: items,
+      options: items,
+      correctIndex: items.indexOf(oddItem),
+      hint: "Three match together, one is different!",
+    );
+  }
+
+  _LogicPuzzle _buildSequencePuzzle() {
+    if (_rand.nextBool()) {
+      final start = _rand.nextInt(15) + 1;
+      final answer = '${start + 4}';
+      final opts = [answer, '${start + 5}', '${start + 3}']..shuffle(_rand);
+      return _LogicPuzzle(
+        mode: _LogicMode.sequence,
+        title: "Find the missing number!",
+        displayItems: ['$start', '${start + 1}', '${start + 2}', '${start + 3}', '?'],
+        options: opts,
+        correctIndex: opts.indexOf(answer),
+        hint: "Count forward one by one!",
+      );
+    } else {
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      final startIdx = _rand.nextInt(letters.length - 6);
+      final answer = letters[startIdx + 4];
+      final opts = [answer, letters[startIdx + 5], letters[startIdx + 6]]..shuffle(_rand);
+      return _LogicPuzzle(
+        mode: _LogicMode.sequence,
+        title: "Find the missing letter!",
+        displayItems: [
+          letters[startIdx],
+          letters[startIdx + 1],
+          letters[startIdx + 2],
+          letters[startIdx + 3],
+          '?',
+        ],
+        options: opts,
+        correctIndex: opts.indexOf(answer),
+        hint: "Say your ABCs in order!",
+      );
+    }
+  }
+
+  void _onTapOption(int idx) {
+    if (_selectedIdx != null) return;
     HapticUtil.light();
-    final isCorrect = index == _currentQuestion.correctIndex;
 
+    final isCorrect = idx == _puzzle.correctIndex;
     setState(() {
-      _selectedAnswerIndex = index;
+      _selectedIdx = idx;
       _isCorrect = isCorrect;
     });
 
     if (isCorrect) {
-      _score += 15 + (_combo * 5);
       _combo++;
-
-      HapticUtil.heavy();
+      _score += 15 + (_combo * 3);
       AudioService.to.playStar();
-      if (_combo >= 3) {
-        AudioService.to.playCombo();
-      }
-
-      _feedbackMessage = "🌟 Brilliant! ${_currentQuestion.hint}";
-      ProgressService.to.addXP(20);
-      ProgressService.to.addStar();
+      ProgressService.to.addCoins(3);
       SkillMasteryService.to.recordAttempt(
-        skillId: 'logic_round_$_round',
+        skillId: 'logic_${_puzzle.mode.name}',
         category: 'logic',
-        title: 'Logic Pattern #$_round',
+        title: 'Logic: ${_puzzle.mode.name}',
         isCorrect: true,
       );
+      KidVoiceService.to.speak("Brilliant!");
+      _feedback = "🌟 Spot on! +${15 + (_combo * 3)} pts";
 
-      KidVoiceService.to.speak("Brilliant thinking!");
+      Future.delayed(const Duration(milliseconds: 1100), () {
+        if (!mounted) return;
+        if (_round < _totalRounds) {
+          setState(() {
+            _round++;
+            _generatePuzzle();
+          });
+        } else {
+          _confetti.play();
+          ProgressService.to.incrementMiniGamesPlayed();
+          ProgressService.to.updateGameHighScore('pattern_logic', _score);
+          ProgressService.to.addStar();
+          ProgressService.to.addXP(30);
+          ProgressService.to.addCoins(20);
 
-      Future.delayed(const Duration(milliseconds: 1400), () {
-        if (mounted) {
-          if (_round < _totalRounds) {
-            setState(() {
-              _round++;
-              _generateQuestion();
-            });
-          } else {
-            _showCompletionDialog();
-          }
+          GameRewardDialog.show(
+            context,
+            title: "Logic Master! 🧠",
+            subtitle: "You scored $_score points solving patterns!",
+            emoji: "🧩",
+            coinsEarned: 20,
+            starsEarned: 1,
+            onPlayAgain: () {
+              setState(() {
+                _round = 1;
+                _score = 0;
+                _combo = 0;
+              });
+              _generatePuzzle();
+            },
+          );
         }
       });
     } else {
       _combo = 0;
-      _feedbackMessage = "✨ Almost! Look closely at the pattern.";
-      KidVoiceService.to.speak("Almost! Look closely at the pattern.");
-      SkillMasteryService.to.recordAttempt(
-        skillId: 'logic_round_$_round',
-        category: 'logic',
-        title: 'Logic Pattern #$_round',
-        isCorrect: false,
-      );
-
-      Future.delayed(const Duration(milliseconds: 1500), () {
+      AudioService.to.playSoftOops();
+      KidVoiceService.to.speak(_puzzle.hint);
+      _feedback = "💡 ${_puzzle.hint}";
+      Future.delayed(const Duration(milliseconds: 1300), () {
         if (mounted) {
           setState(() {
-            _selectedAnswerIndex = null;
+            _selectedIdx = null;
             _isCorrect = null;
-            _feedbackMessage = '';
+            _feedback = '';
           });
         }
       });
     }
-  }
-
-  void _showCompletionDialog() {
-    _confetti.play();
-    ProgressService.to.addCoins(35);
-    ProgressService.to.addXP(60);
-    ProgressService.to.incrementMiniGamesPlayed();
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.bgMid,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28.0)),
-        title: const Text(
-          "🧠 Logic Master! 🏆",
-          style: TextStyle(fontFamily: 'FredokaOne', color: AppColors.gold, fontSize: 24.0),
-          textAlign: TextAlign.center,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("💡", style: TextStyle(fontSize: 50.0)),
-            const SizedBox(height: 12.0),
-            Text(
-              "You scored $_score points!\nEarned +60 XP & +35 Coins 🪙",
-              style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-        actions: [
-          Center(
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pop();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.mint,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 12.0),
-              ),
-              child: const Text(
-                "Continue 🚀",
-                style: TextStyle(fontFamily: 'FredokaOne', color: AppColors.bgDark, fontSize: 16.0),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -267,225 +267,213 @@ class _PatternLogicGameState extends State<PatternLogicGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              GradientAppBar(
-                title: "Pattern & Logic 🧩",
-                gradient: AppColors.magicalPurpleGradient,
-                showLeading: true,
-              ),
-
-              // Header stats
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                      decoration: BoxDecoration(
-                        color: Colors.white10,
-                        borderRadius: BorderRadius.circular(14.0),
-                      ),
-                      child: Text(
-                        "Puzzle $_round / $_totalRounds",
-                        style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white70),
-                      ),
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                GradientAppBar(
+                  title: "Pattern & Logic 🧩",
+                  gradient: AppColors.peachGradient,
+                  showLeading: true,
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                    child: Text(
+                      "$_round/$_totalRounds",
+                      style: const TextStyle(fontFamily: 'FredokaOne', fontSize: 13, color: AppColors.textPrimary),
                     ),
-                    if (_combo > 1)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(14.0),
-                          border: Border.all(color: Colors.amber),
-                        ),
-                        child: Text(
-                          "🔥 $_combo Combo!",
-                          style: AppTextStyles.bodySmallBold.copyWith(color: Colors.amberAccent),
-                        ),
-                      ).animate().scale(duration: 200.ms),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
-                      decoration: BoxDecoration(
-                        color: AppColors.gold.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(14.0),
-                        border: Border.all(color: AppColors.gold.withOpacity(0.3)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Text("⭐", style: TextStyle(fontSize: 14.0)),
-                          const SizedBox(width: 4.0),
-                          Text(
-                            "$_score",
-                            style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.gold),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
 
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-                  child: Column(
-                    children: [
-                      // Question Title Card
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(18.0),
-                        decoration: BoxDecoration(
-                          color: AppColors.bgMid,
-                          borderRadius: BorderRadius.circular(22.0),
-                          border: Border.all(color: Colors.white.withOpacity(0.12)),
-                        ),
-                        child: Text(
-                          _currentQuestion.title,
-                          style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      const SizedBox(height: 24.0),
-
-                      // Sequence Row display
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(24.0),
-                          border: Border.all(color: Colors.white.withOpacity(0.15)),
-                        ),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 12.0,
-                          runSpacing: 12.0,
-                          children: _currentQuestion.sequenceItems.map((item) {
-                            final isQuestion = item == '?';
-                            return Container(
-                              width: 56.0,
-                              height: 56.0,
-                              decoration: BoxDecoration(
-                                color: isQuestion ? AppColors.gold.withOpacity(0.2) : Colors.white10,
-                                borderRadius: BorderRadius.circular(16.0),
-                                border: Border.all(
-                                  color: isQuestion ? AppColors.gold : Colors.white.withOpacity(0.2),
-                                  width: isQuestion ? 2.0 : 1.0,
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  item,
-                                  style: TextStyle(
-                                    fontSize: isQuestion ? 28.0 : 26.0,
-                                    fontWeight: FontWeight.bold,
-                                    color: isQuestion ? AppColors.gold : Colors.white,
-                                    fontFamily: 'FredokaOne',
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 32.0),
-
-                      // Answer choices
-                      Text(
-                        "Tap the correct answer 👇",
-                        style: AppTextStyles.bodyMedium.copyWith(color: Colors.white60),
-                      ),
-                      const SizedBox(height: 16.0),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_currentQuestion.options.length, (index) {
-                          final opt = _currentQuestion.options[index];
-                          final isSelected = _selectedAnswerIndex == index;
-                          final isCorrect = index == _currentQuestion.correctIndex;
-
-                          Color cardBg = AppColors.bgMid;
-                          Color borderColor = Colors.white.withOpacity(0.15);
-
-                          if (isSelected) {
-                            if (isCorrect) {
-                              cardBg = AppColors.mint.withOpacity(0.3);
-                              borderColor = AppColors.mint;
-                            } else {
-                              cardBg = Colors.orangeAccent.withOpacity(0.3);
-                              borderColor = Colors.orangeAccent;
-                            }
-                          }
-
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                            child: GestureDetector(
-                              onTap: () => _handleOptionTap(index),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 80.0,
-                                height: 80.0,
-                                decoration: BoxDecoration(
-                                  color: cardBg,
-                                  borderRadius: BorderRadius.circular(20.0),
-                                  border: Border.all(color: borderColor, width: 2.0),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Colors.black26,
-                                      blurRadius: 8.0,
-                                      offset: Offset(0, 4),
+                Expanded(
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        children: [
+                          // Question Card
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(26),
+                              boxShadow: AppColors.clayShadow,
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.pastelLavender,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        _puzzle.mode == _LogicMode.oddOneOut ? "ODD ONE OUT" : "COMPLETE SEQUENCE",
+                                        style: const TextStyle(
+                                          fontFamily: 'Nunito',
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w900,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      "⭐ $_score",
+                                      style: const TextStyle(
+                                        fontFamily: 'FredokaOne',
+                                        fontSize: 16,
+                                        color: AppColors.yellowAccent,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    opt,
-                                    style: const TextStyle(
-                                      fontSize: 34.0,
-                                      fontFamily: 'FredokaOne',
-                                      color: Colors.white,
+                                const SizedBox(height: 14),
+                                Text(
+                                  _puzzle.title,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontFamily: 'FredokaOne',
+                                    fontSize: 21,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+
+                                // Sequence / Odd items tray (only show if not OddOneOut where options ARE the items)
+                                if (_puzzle.mode != _LogicMode.oddOneOut)
+                                  Wrap(
+                                    spacing: 10,
+                                    runSpacing: 10,
+                                    alignment: WrapAlignment.center,
+                                    children: _puzzle.displayItems.map((it) {
+                                      final isQ = it == '?';
+                                      return Container(
+                                        width: 52,
+                                        height: 52,
+                                        decoration: BoxDecoration(
+                                          color: isQ ? AppColors.pastelYellow : AppColors.scaffoldBg,
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: isQ ? AppColors.gold : AppColors.cardBorder,
+                                            width: isQ ? 2.5 : 1.5,
+                                          ),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            it,
+                                            style: TextStyle(
+                                              fontFamily: 'FredokaOne',
+                                              fontSize: 24,
+                                              color: isQ ? AppColors.yellowAccent : AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                              ],
+                            ),
+                          ).animate(key: ValueKey(_round)).fadeIn(duration: 250.ms).scale(begin: const Offset(0.95, 0.95)),
+
+                          const SizedBox(height: 24),
+                          const Text(
+                            "👇 Tap the right answer! 👇",
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          Wrap(
+                            spacing: 14,
+                            runSpacing: 14,
+                            alignment: WrapAlignment.center,
+                            children: List.generate(_puzzle.options.length, (i) {
+                              final opt = _puzzle.options[i];
+                              final selected = _selectedIdx == i;
+                              final correct = i == _puzzle.correctIndex;
+
+                              Color bg = Colors.white;
+                              Color border = AppColors.cardBorder;
+                              if (selected) {
+                                bg = correct ? AppColors.pastelMint : AppColors.pastelPeach;
+                                border = correct ? AppColors.mint : AppColors.coral;
+                              }
+
+                              return GestureDetector(
+                                onTap: () => _onTapOption(i),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 86,
+                                  height: 86,
+                                  decoration: BoxDecoration(
+                                    color: bg,
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: Border.all(color: border, width: 3),
+                                    boxShadow: AppColors.clayShadow,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      opt,
+                                      style: const TextStyle(
+                                        fontFamily: 'FredokaOne',
+                                        fontSize: 36,
+                                        color: AppColors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ).animate(delay: (index * 60).ms).scale(duration: 250.ms);
-                        }),
-                      ),
-
-                      if (_feedbackMessage.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 24.0),
-                          child: Text(
-                            _feedbackMessage,
-                            style: AppTextStyles.bodyLargeBold.copyWith(
-                              color: _isCorrect == true ? AppColors.mint : Colors.orangeAccent,
-                            ),
-                            textAlign: TextAlign.center,
+                              );
+                            }),
                           ),
-                        ),
-                    ],
+
+                          if (_feedback.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Text(
+                                _feedback,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Nunito',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: _isCorrect == true ? AppColors.mintAccent : AppColors.peachAccent,
+                                ),
+                              ),
+                            ).animate().fadeIn(),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConfettiWidget(
-              confettiController: _confetti,
-              blastDirectionality: BlastDirectionality.explosive,
-              numberOfParticles: 30,
-              colors: const [AppColors.gold, AppColors.mint, AppColors.coral, AppColors.skyBlue],
+              ],
             ),
-          ),
-        ],
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConfettiWidget(
+                confettiController: _confetti,
+                blastDirectionality: BlastDirectionality.explosive,
+                numberOfParticles: 26,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

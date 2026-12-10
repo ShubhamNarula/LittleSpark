@@ -24,6 +24,21 @@ class _ComicBooksScreenState extends State<ComicBooksScreen> {
   bool _isHindi = false;
 
   final List<String> _categories = ['All', 'Panchatantra', 'Moral Tale', 'Adventure', 'Fantasy'];
+  final Map<String, GlobalKey> _catKeys = {};
+
+  void _scrollToCategory(String cat) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _catKeys[cat]?.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeInOutCubic,
+          alignment: 0.5,
+        );
+      }
+    });
+  }
 
   void _openBook(BilingualBookModel book) {
     HapticUtil.medium();
@@ -183,27 +198,30 @@ class _ComicBooksScreenState extends State<ComicBooksScreen> {
               child: Row(
                 children: _categories.map((cat) {
                   final active = _selectedCategory == cat;
+                  final catKey = _catKeys.putIfAbsent(cat, () => GlobalKey());
                   return GestureDetector(
+                    key: catKey,
                     onTap: () {
                       HapticUtil.light();
                       setState(() => _selectedCategory = cat);
+                      _scrollToCategory(cat);
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       margin: const EdgeInsets.only(right: 8.0),
                       padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8.0),
                       decoration: BoxDecoration(
-                        color: active ? AppColors.primary : Colors.white,
+                        color: active ? AppColors.gold : Colors.white,
                         borderRadius: BorderRadius.circular(16.0),
                         border: Border.all(
-                          color: active ? AppColors.primary : AppColors.cardBorder,
-                          width: 1.2,
+                          color: active ? Colors.white : AppColors.cardBorder,
+                          width: active ? 2.0 : 1.2,
                         ),
                         boxShadow: active
                             ? const [
                                 BoxShadow(
-                                  color: Color(0x337C5CFC),
-                                  blurRadius: 10,
+                                  color: Color(0x55FFD13B),
+                                  blurRadius: 12,
                                   offset: Offset(0, 4),
                                 )
                               ]
@@ -214,8 +232,8 @@ class _ComicBooksScreenState extends State<ComicBooksScreen> {
                         style: TextStyle(
                           fontFamily: 'Nunito',
                           fontSize: 13.0,
-                          fontWeight: active ? FontWeight.w800 : FontWeight.w700,
-                          color: active ? Colors.white : AppColors.textSecondary,
+                          fontWeight: active ? FontWeight.w900 : FontWeight.w700,
+                          color: active ? AppColors.textPrimary : AppColors.textSecondary,
                         ),
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../profile/widgets/parent_zone_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -7,7 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/audio_service.dart';
-import '../../../services/child_lock_service.dart';
+import '../../../services/progress_service.dart';
 import '../../../services/tts_service.dart';
 import '../../shared/widgets/ad_banner_widget.dart';
 import '../../shared/widgets/bouncy_tap_widget.dart';
@@ -28,6 +29,21 @@ class _HomeTabViewState extends State<HomeTabView> {
   Timer? _bubbleTimer;
   int _starTapCount = 0;
   bool _showStarSparkles = false;
+  final GlobalKey _recommendedKey = GlobalKey();
+
+  void _scrollToRecommended() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _recommendedKey.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeInOutCubic,
+          alignment: 0.15,
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -91,7 +107,11 @@ class _HomeTabViewState extends State<HomeTabView> {
 
           // ── 2. Hero Header: Greeting + 3D Mascot Character ────────
           _buildHeroGreeting(),
-          const SizedBox(height: 14.0),
+          const SizedBox(height: 12.0),
+
+          // ── 2b. Age Mode Switcher (BabyBillion Curriculum Filter) ─
+          _buildAgeModeSelector(),
+          const SizedBox(height: 12.0),
 
           // ── 3. Animated Hero Feature Banner (With Motion & Particles)
           const AnimatedHeroBanner(),
@@ -126,10 +146,10 @@ class _HomeTabViewState extends State<HomeTabView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Hamburger Menu Button
+        // Parent Menu Button
         BouncyTapWidget(
           onTap: () {
-            Get.toNamed(AppRoutes.profile);
+            Get.dialog(const ParentZoneDialog());
           },
           child: Container(
             width: 44.0,
@@ -172,76 +192,31 @@ class _HomeTabViewState extends State<HomeTabView> {
           ],
         ),
 
-        // Right Action Row (Child Lock + Search)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Toddler Lock Toggle Button
-            GestureDetector(
-              onTap: () {
-                if (!Get.isRegistered<ChildLockService>()) return;
-                final lockService = ChildLockService.to;
-                if (lockService.isLocked.value) {
-                  lockService.showParentUnlockGate(context);
-                } else {
-                  lockService.activateLock();
-                }
-              },
-              child: Obx(() {
-                final isLocked = Get.isRegistered<ChildLockService>() &&
-                    ChildLockService.to.isLocked.value;
-                return Container(
-                  width: 44.0,
-                  height: 44.0,
-                  margin: const EdgeInsets.only(right: 8.0),
-                  decoration: BoxDecoration(
-                    color: isLocked ? Colors.redAccent : AppColors.pastelYellow,
-                    shape: BoxShape.circle,
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Text(
-                      isLocked ? "🔒" : "🔓",
-                      style: const TextStyle(fontSize: 20.0),
-                    ),
-                  ),
-                );
-              }),
-            ),
-
-            // Search / Learn Jump Button
-            BouncyTapWidget(
-              onTap: () {
-                widget.controller.changeTab(1); // Jump to Learn tab
-              },
-              child: Container(
-                width: 44.0,
-                height: 44.0,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x127C5CFC),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+        // Right Action Row (Search / Explore Jump)
+        BouncyTapWidget(
+          onTap: () {
+            widget.controller.changeTab(1); // Jump to Learn tab
+          },
+          child: Container(
+            width: 44.0,
+            height: 44.0,
+            decoration: const BoxDecoration(
+              color: AppColors.primaryLight,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x127C5CFC),
+                  blurRadius: 8,
+                  offset: Offset(0, 2),
                 ),
-                child: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.primary,
-                  size: 22.0,
-                ),
-              ),
+              ],
             ),
-          ],
+            child: const Icon(
+              Icons.search_rounded,
+              color: AppColors.primary,
+              size: 22.0,
+            ),
+          ),
         ),
       ],
     );
@@ -387,187 +362,289 @@ class _HomeTabViewState extends State<HomeTabView> {
     );
   }
 
-  // ── Quick Category Row (Comics, Math, Science, Arts) ───────────
+  // ── Age Mode Selector (Vertical List — Zero Horizontal Clipping) ──
+  Widget _buildAgeModeSelector() {
+    const items = [
+      {'id': 'all', 'emoji': '🌟', 'label': 'All Ages', 'sub': 'Full kids learning playground'},
+      {'id': 'toddler', 'emoji': '🍼', 'label': '2–3 Yrs (Toddlers)', 'sub': 'Animals, fruits, colors & shapes'},
+      {'id': 'preschool', 'emoji': '🎒', 'label': '3–5 Yrs (Preschool)', 'sub': 'Phonics, Hindi, habits & games'},
+      {'id': 'explorer', 'emoji': '🚀', 'label': '5–8 Yrs (Explorer)', 'sub': 'Math, space, speech & stories'},
+    ];
+    return Obx(() {
+      final current = widget.controller.selectedAgeGroup.value;
+      return Column(
+        children: items.map((item) {
+          final selected = current == item['id'];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 7.0),
+            child: BouncyTapWidget(
+              onTap: () {
+                HapticUtil.light();
+                AudioService.to.playTap();
+                widget.controller.setAgeGroup(item['id']!);
+                _scrollToRecommended();
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 9.0),
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(18.0),
+                  border: Border.all(
+                    color: selected ? Colors.white : Colors.white.withValues(alpha: 0.30),
+                  ),
+                  boxShadow: selected ? AppColors.softShadow : null,
+                ),
+                child: Row(
+                  children: [
+                    Text(item['emoji']!, style: const TextStyle(fontSize: 19.0)),
+                    const SizedBox(width: 10.0),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['label']!,
+                            style: TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 13.5,
+                              color: selected ? AppColors.primary : Colors.white,
+                            ),
+                          ),
+                          Text(
+                            item['sub']!,
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11.0,
+                              color: selected
+                                  ? AppColors.textSecondary
+                                  : Colors.white.withValues(alpha: 0.82),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      selected ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded,
+                      size: selected ? 20.0 : 14.0,
+                      color: selected ? AppColors.primary : Colors.white.withValues(alpha: 0.78),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    });
+  }
+
+  // ── Quick Category Grid (Music, Eggs, Hindi, Habits + Basics) ───
   Widget _buildQuickCategories() {
-    final categories = [
+    final topRow = [
       {
-        'title': 'Comics',
-        'icon': '📖',
-        'bg': AppColors.pastelLavender,
-        'accent': AppColors.primary,
-        'route': AppRoutes.comicBooks,
+        'title': 'Music',
+        'icon': '🎹',
+        'bg': AppColors.pastelYellow,
+        'route': AppRoutes.musicStudio,
+      },
+      {
+        'title': 'Eggs',
+        'icon': '🥚',
+        'bg': AppColors.pastelPeach,
+        'route': AppRoutes.surpriseEggs,
+      },
+      {
+        'title': 'Hindi',
+        'icon': '🪷',
+        'bg': AppColors.pastelRose,
+        'route': AppRoutes.hindiVarnamala,
+      },
+      {
+        'title': 'Habits',
+        'icon': '🧼',
+        'bg': AppColors.pastelMint,
+        'route': AppRoutes.goodHabits,
+      },
+    ];
+
+    final bottomRow = [
+      {
+        'title': 'Letters',
+        'icon': '🔤',
+        'bg': AppColors.pastelRose,
+        'route': AppRoutes.alphabet,
       },
       {
         'title': 'Math',
         'icon': '🔢',
-        'bg': AppColors.pastelPeach,
-        'accent': AppColors.peachAccent,
+        'bg': AppColors.pastelSky,
         'route': AppRoutes.numbers,
       },
       {
-        'title': 'Science',
-        'icon': '🧪',
+        'title': 'Shadow',
+        'icon': '🔍',
         'bg': AppColors.pastelMint,
-        'accent': AppColors.mintAccent,
-        'route': AppRoutes.spaceExplorer,
+        'route': AppRoutes.shadowMatch,
       },
       {
-        'title': 'Arts',
-        'icon': '🎨',
-        'bg': AppColors.pastelRose,
-        'accent': AppColors.roseAccent,
-        'route': AppRoutes.colorsShapes,
+        'title': 'Comics',
+        'icon': '📖',
+        'bg': AppColors.pastelLavender,
+        'route': AppRoutes.comicBooks,
       },
     ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: categories.asMap().entries.map((entry) {
-        final index = entry.key;
-        final cat = entry.value;
-        final title = cat['title'] as String;
-        final icon = cat['icon'] as String;
-        final bg = cat['bg'] as Color;
-        final route = cat['route'] as String;
+    Widget buildRow(List<Map<String, Object>> rowItems, int rowOffset) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: rowItems.asMap().entries.map((entry) {
+          final index = entry.key + rowOffset;
+          final cat = entry.value;
+          final title = cat['title'] as String;
+          final icon = cat['icon'] as String;
+          final bg = cat['bg'] as Color;
+          final route = cat['route'] as String;
 
-        return Expanded(
-          child: BouncyTapWidget(
-            onTap: () {
-              Get.toNamed(route);
-            },
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              padding: const EdgeInsets.symmetric(vertical: 12.0),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20.0),
-                border: Border.all(color: AppColors.cardBorder, width: 1.0),
-                boxShadow: AppColors.clayShadow,
+          return Expanded(
+            child: BouncyTapWidget(
+              onTap: () {
+                Get.toNamed(route);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                padding: const EdgeInsets.symmetric(vertical: 11.0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20.0),
+                  border: Border.all(color: AppColors.cardBorder, width: 1.0),
+                  boxShadow: AppColors.clayShadow,
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 46.0,
+                      height: 46.0,
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(15.0),
+                      ),
+                      child: Center(
+                        child: Text(icon, style: const TextStyle(fontSize: 23.0))
+                            .animate(onPlay: (c) => c.repeat(reverse: true))
+                            .scale(
+                              begin: const Offset(0.92, 0.92),
+                              end: const Offset(1.08, 1.08),
+                              duration: (1300 + index * 150).ms,
+                              curve: Curves.easeInOut,
+                            ),
+                      ),
+                    ),
+                    const SizedBox(height: 6.0),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                children: [
-                  Container(
-                    width: 48.0,
-                    height: 48.0,
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                    child: Center(
-                      child: Text(icon, style: const TextStyle(fontSize: 24.0))
-                          .animate(onPlay: (c) => c.repeat(reverse: true))
-                          .scale(
-                            begin: const Offset(0.92, 0.92),
-                            end: const Offset(1.08, 1.08),
-                            duration: (1300 + index * 180).ms,
-                            curve: Curves.easeInOut,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(height: 6.0),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-              .animate()
-              .fadeIn(delay: (index * 80).ms, duration: 350.ms)
-              .slideY(begin: 0.15, curve: Curves.easeOutBack),
-        );
-      }).toList(),
+            )
+                .animate()
+                .fadeIn(delay: (index * 55).ms, duration: 300.ms)
+                .slideY(begin: 0.12, curve: Curves.easeOutBack),
+          );
+        }).toList(),
+      );
+    }
+
+    return Column(
+      children: [
+        buildRow(topRow, 0),
+        const SizedBox(height: 10.0),
+        buildRow(bottomRow, 4),
+      ],
     );
   }
 
-  // ── Daily Goal Card with 3D Smiling Star (Clean Soft Clay) ───────
+  // ── Today's Fun Quest Card (No static progress bars) ──────────
   Widget _buildDailyGoalCard() {
-    return BouncyTapWidget(
-      onTap: _onStarTapped,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24.0),
-          border: Border.all(color: AppColors.cardBorder, width: 1.0),
-          boxShadow: AppColors.clayShadow,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        "Daily Goal",
-                        style: TextStyle(
-                          fontFamily: 'FredokaOne',
-                          fontSize: 17.0,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 8.0),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-                        decoration: BoxDecoration(
-                          color: AppColors.pastelYellow,
-                          borderRadius: BorderRadius.circular(10.0),
-                        ),
-                        child: const Text(
-                          "3 / 5 Done",
-                          style: TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 11.0,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFD97706),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3.0),
-                  const Text(
-                    "Keep it up! You're doing great.",
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 10.0),
-                  // Progress Bar
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8.0),
-                    child: Container(
-                      height: 8.0,
-                      color: AppColors.primaryLight,
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: 0.6,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF7C5CFC), Color(0xFFFFD13B)],
+    return Obx(() {
+      final completed = widget.controller.dailyChallengeCompleted.value;
+      final claimed = ProgressService.to.dailyChallengeClaimed;
+      final challengeText = (widget.controller.currentChallengeInfo?['text'] as String?) ??
+          "Explore letters, numbers or games today!";
+
+      return BouncyTapWidget(
+        onTap: _onStarTapped,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 16.0),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24.0),
+            border: Border.all(color: AppColors.cardBorder, width: 1.0),
+            boxShadow: AppColors.clayShadow,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Flexible(
+                          child: Text(
+                            "Today's Fun Activity",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 16.0,
+                              color: AppColors.textPrimary,
                             ),
-                            borderRadius: BorderRadius.circular(8.0),
                           ),
                         ),
+                        const SizedBox(width: 8.0),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+                          decoration: BoxDecoration(
+                            color: completed ? AppColors.pastelMint : AppColors.pastelYellow,
+                            borderRadius: BorderRadius.circular(10.0),
+                          ),
+                          child: Text(
+                            completed ? (claimed ? "Done 🎉" : "Ready! 🎁") : "Daily Pick ✨",
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 11.0,
+                              fontWeight: FontWeight.w800,
+                              color: completed ? const Color(0xFF059669) : const Color(0xFFD97706),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5.0),
+                    Text(
+                      completed
+                          ? "Yay! Tap the badge to celebrate! 🎉"
+                          : challengeText,
+                      style: const TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textSecondary,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 14.0),
+              const SizedBox(width: 14.0),
             // Interactive 3D Smiling Star (Celebrates on tap!)
             Stack(
               clipBehavior: Clip.none,
@@ -606,7 +683,7 @@ class _HomeTabViewState extends State<HomeTabView> {
                     ],
                   ),
                   child: const Center(
-                    child: Text("⭐", style: TextStyle(fontSize: 34.0)),
+                    child: Text("🎯", style: TextStyle(fontSize: 32.0)),
                   ),
                 )
                     .animate(key: ValueKey(_starTapCount))
@@ -633,53 +710,14 @@ class _HomeTabViewState extends State<HomeTabView> {
         ),
       ),
     );
+    });
   }
 
   // ── De-Congested In-Feed Mobile Ad Card ─────────────────────────
   Widget _buildAdBannerSection() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 10.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22.0),
-        border: Border.all(color: AppColors.cardBorder, width: 1.0),
-        boxShadow: AppColors.clayShadow,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
-                decoration: BoxDecoration(
-                  color: AppColors.pastelLavender,
-                  borderRadius: BorderRadius.circular(10.0),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text("🌟", style: TextStyle(fontSize: 10.0)),
-                    SizedBox(width: 4.0),
-                    Text(
-                      "Learning Partner • Kid Safe Ad",
-                      style: TextStyle(
-                        fontFamily: 'Nunito',
-                        fontSize: 10.0,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6.0),
-          const AdBannerWidget(),
-        ],
-      ),
+    return const AdBannerWidget(
+      margin: EdgeInsets.zero,
+      showHeader: true,
     );
   }
 
@@ -717,7 +755,7 @@ class _HomeTabViewState extends State<HomeTabView> {
         // Continue Learning Card
         BouncyTapWidget(
           onTap: () {
-            Get.toNamed(AppRoutes.storyHaven);
+            Get.toNamed(AppRoutes.comicBooks);
           },
           child: Container(
             padding: const EdgeInsets.all(12.0),
@@ -744,12 +782,12 @@ class _HomeTabViewState extends State<HomeTabView> {
                   ),
                 ),
                 const SizedBox(width: 14.0),
-                // Title and progress
-                Expanded(
+                // Title & subtitle
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         "The Jungle Adventure",
                         style: TextStyle(
                           fontFamily: 'FredokaOne',
@@ -757,44 +795,15 @@ class _HomeTabViewState extends State<HomeTabView> {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 2.0),
-                      const Text(
-                        "Story",
+                      SizedBox(height: 3.0),
+                      Text(
+                        "Interactive Moral Storybook ✨",
                         style: TextStyle(
                           fontFamily: 'Nunito',
                           fontSize: 12.0,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textSecondary,
                         ),
-                      ),
-                      const SizedBox(height: 6.0),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: Container(
-                                height: 5.0,
-                                color: AppColors.primaryLight,
-                                child: FractionallySizedBox(
-                                  alignment: Alignment.centerLeft,
-                                  widthFactor: 0.6,
-                                  child: Container(color: AppColors.primary),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8.0),
-                          const Text(
-                            "60%",
-                            style: TextStyle(
-                              fontFamily: 'Nunito',
-                              fontSize: 11.0,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -845,66 +854,121 @@ class _HomeTabViewState extends State<HomeTabView> {
     );
   }
 
-  // ── Recommended For You Section ─────────────────────────────────
+  // ── Recommended For You Section (Age-Tailored + Scroll Target) ─
   Widget _buildRecommendedSection() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Obx(() {
+      final age = widget.controller.selectedAgeGroup.value;
+      final isToddler = age == 'toddler';
+      final isPreschool = age == 'preschool';
+      final isExplorer = age == 'explorer';
+
+      final card1 = isToddler
+          ? _buildRecommendedCard(
+              title: "Animal Kingdom",
+              category: "2–3 Yrs Sounds",
+              emoji: "🦁",
+              bgColor: AppColors.pastelYellow,
+              route: AppRoutes.animals,
+              isDino: true,
+            )
+          : (isPreschool
+              ? _buildRecommendedCard(
+                  title: "हिंदी वर्णमाला",
+                  category: "3–5 Yrs Hindi",
+                  emoji: "🪷",
+                  bgColor: AppColors.pastelPeach,
+                  route: AppRoutes.hindiVarnamala,
+                  isRocket: true,
+                )
+              : _buildRecommendedCard(
+                  title: "Space Explorer",
+                  category: isExplorer ? "5–8 Yrs Science" : "Science",
+                  emoji: "🚀",
+                  bgColor: AppColors.pastelSky,
+                  route: AppRoutes.spaceExplorer,
+                  isRocket: true,
+                ));
+
+      final card2 = isToddler
+          ? _buildRecommendedCard(
+              title: "Fruits & Veggies",
+              category: "2–3 Yrs Healthy",
+              emoji: "🍓",
+              bgColor: AppColors.pastelRose,
+              route: AppRoutes.fruits,
+            )
+          : (isPreschool
+              ? _buildRecommendedCard(
+                  title: "Good Habits",
+                  category: "3–5 Yrs Manners",
+                  emoji: "🧼",
+                  bgColor: AppColors.pastelMint,
+                  route: AppRoutes.goodHabits,
+                )
+              : (isExplorer
+                  ? _buildRecommendedCard(
+                      title: "Add & Subtract",
+                      category: "5–8 Yrs Math",
+                      emoji: "➕",
+                      bgColor: AppColors.pastelMint,
+                      route: AppRoutes.earlyMath,
+                    )
+                  : _buildRecommendedCard(
+                      title: "Dino World",
+                      category: "Animals",
+                      emoji: "🦖",
+                      bgColor: AppColors.pastelPeach,
+                      route: AppRoutes.animals,
+                      isDino: true,
+                    )));
+
+      return Container(
+        key: _recommendedKey,
+        child: Column(
           children: [
-            Text(
-              "Recommended for You",
-              style: AppTextStyles.headingSmall.copyWith(
-                fontSize: 17.0,
-                color: Colors.white,
-              ),
-            ),
-            BouncyTapWidget(
-              onTap: () {
-                widget.controller.changeTab(1); // Jump to Learn
-              },
-              child: const Text(
-                "See all",
-                style: TextStyle(
-                  fontFamily: 'Nunito',
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.gold,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    age == 'all' ? "Recommended for You" : "Picked for Your Age ✨",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.headingSmall.copyWith(
+                      fontSize: 17.0,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8.0),
+                BouncyTapWidget(
+                  onTap: () {
+                    widget.controller.changeTab(1); // Jump to Learn
+                  },
+                  child: const Text(
+                    "See all",
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 13.0,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.gold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10.0),
+            Row(
+              children: [
+                Expanded(child: card1),
+                const SizedBox(width: 12.0),
+                Expanded(child: card2),
+              ],
             ),
           ],
         ),
-        const SizedBox(height: 10.0),
-        Row(
-          children: [
-            // Card 1: Space Explorer (With floating rocket)
-            Expanded(
-              child: _buildRecommendedCard(
-                title: "Space Explorer",
-                category: "Science",
-                emoji: "🚀",
-                bgColor: AppColors.pastelSky,
-                route: AppRoutes.spaceExplorer,
-                isRocket: true,
-              ),
-            ),
-            const SizedBox(width: 12.0),
-            // Card 2: Dino World (With nodding dino)
-            Expanded(
-              child: _buildRecommendedCard(
-                title: "Dino World",
-                category: "Animals",
-                emoji: "🦖",
-                bgColor: AppColors.pastelPeach,
-                route: AppRoutes.animals,
-                isDino: true,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+      );
+    });
   }
 
   Widget _buildRecommendedCard({
@@ -1011,9 +1075,9 @@ class _AnimatedHeroBannerState extends State<AnimatedHeroBanner> {
       'route': AppRoutes.comicBooks,
     },
     {
-      'badge': '⭐ 100% DRAW GATE',
+      'badge': '✍️ TRACING FUN',
       'title': 'Trace Letters & Numbers!',
-      'subtitle': 'Draw completely to unlock stars & advance ✍️🌟',
+      'subtitle': 'Draw step-by-step with glowing finger trails ✍️✨',
       'button': 'Start Tracing',
       'primaryEmoji': '🅰️',
       'secondaryEmoji': '✏️',

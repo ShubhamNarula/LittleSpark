@@ -1,466 +1,497 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:confetti/confetti.dart';
+import '../../shared/widgets/gradient_app_bar.dart';
+import '../../shared/widgets/magical_living_background.dart';
+import '../../shared/widgets/game_reward_dialog.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/haptic_util.dart';
-import '../../../services/progress_service.dart';
-import '../../../services/tts_service.dart';
+import '../../../services/ad_service.dart';
 import '../../../services/audio_service.dart';
-import '../../shared/widgets/celebration_overlay.dart';
+import '../../../services/kid_voice_service.dart';
+import '../../../services/progress_service.dart';
+import '../../../services/skill_mastery_service.dart';
 
+enum _PopMode { freePop, letters, numbers, colors, shapes }
+
+class _FloatingBalloon {
+  final int id;
+  final String label;
+  final String speakLabel;
+  final Color color;
+  final double size;
+  final double xRatio; // 0.08..0.82
+  double yRatio; // starts 1.08, floats up toward -0.2
+  final double speed;
+  bool popped;
+
+  _FloatingBalloon({
+    required this.id,
+    required this.label,
+    required this.speakLabel,
+    required this.color,
+    required this.size,
+    required this.xRatio,
+    required this.yRatio,
+    required this.speed,
+    this.popped = false,
+  });
+}
+
+/// RV AppStudios Inspired Toddler Balloon & Bubble Pop.
+/// Includes Toddler Endless Free-Pop + ABC + 1-20 + Colors + Shapes target modes.
 class BubblePopGame extends StatefulWidget {
-  const BubblePopGame({Key? key}) : super(key: key);
+  const BubblePopGame({super.key});
 
   @override
   State<BubblePopGame> createState() => _BubblePopGameState();
 }
 
-class _BubblePopGameState extends State<BubblePopGame> with TickerProviderStateMixin {
+class _BubblePopGameState extends State<BubblePopGame> {
   final _rand = Random();
-  final _progress = ProgressService.to;
+  late ConfettiController _confetti;
 
-  int _score = 0;
-  int _streak = 0;
-  int _lives = 5;
-  bool _gameOver = false;
-  bool _gameStarted = false;
+  _PopMode _mode = _PopMode.freePop;
+  final List<_FloatingBalloon> _balloons = [];
+  int _nextId = 0;
 
-  String _targetLetter = '';
-  final List<_Bubble> _bubbles = [];
+  Timer? _tickTimer;
   Timer? _spawnTimer;
-  late AnimationController _tickController;
 
-  static const _letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  static const _bubbleColors = [
-    Color(0xFFFF6B6B), Color(0xFF4ECDC4), Color(0xFFC084FC),
-    Color(0xFF60A5FA), Color(0xFFFFD700), Color(0xFFF472B6),
-    Color(0xFF22C55E), Color(0xFFFB923C), Color(0xFF818CF8),
+  String _targetLabel = '';
+  String _targetSpeak = '';
+  int _poppedCount = 0;
+  int _guidedProgress = 0;
+  final int _guidedGoal = 8;
+
+  static const List<Color> _palette = [
+    Color(0xFFEF4444),
+    Color(0xFF3B82F6),
+    Color(0xFF10B981),
+    Color(0xFFF59E0B),
+    Color(0xFFEC4899),
+    Color(0xFF8B5CF6),
+    Color(0xFF06B6D4),
+  ];
+
+  static const List<Map<String, dynamic>> _colorCatalog = [
+    {'label': 'Red', 'color': Color(0xFFEF4444)},
+    {'label': 'Blue', 'color': Color(0xFF3B82F6)},
+    {'label': 'Green', 'color': Color(0xFF10B981)},
+    {'label': 'Yellow', 'color': Color(0xFFEAB308)},
+    {'label': 'Purple', 'color': Color(0xFF8B5CF6)},
+    {'label': 'Orange', 'color': Color(0xFFF97316)},
+  ];
+
+  static const List<Map<String, String>> _shapeCatalog = [
+    {'emoji': '⭐', 'name': 'Star'},
+    {'emoji': '❤️', 'name': 'Heart'},
+    {'emoji': '🔵', 'name': 'Circle'},
+    {'emoji': '🔺', 'name': 'Triangle'},
+    {'emoji': '🟦', 'name': 'Square'},
   ];
 
   @override
   void initState() {
     super.initState();
-    _tickController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 16),
-    )..addListener(_tick);
-  }
+    _confetti = ConfettiController(duration: const Duration(seconds: 2));
+    AdService.to.beginActivity();
+    _switchMode(_PopMode.freePop, speakIntro: true);
 
-  void _startGame() {
-    setState(() {
-      _gameStarted = true;
-      _score = 0;
-      _streak = 0;
-      _lives = 5;
-      _gameOver = false;
-      _bubbles.clear();
-    });
-    _pickNewTarget();
-    _tickController.repeat();
-    _spawnTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
-      if (!_gameOver) _spawnBubble();
-    });
-    // Spawn initial batch
-    for (int i = 0; i < 4; i++) {
-      Future.delayed(Duration(milliseconds: i * 200), () {
-        if (mounted && !_gameOver) _spawnBubble();
-      });
-    }
-  }
-
-  void _pickNewTarget() {
-    _targetLetter = _letters[_rand.nextInt(26)];
-    TtsService.to.speak("Pop the letter $_targetLetter!");
-  }
-
-  void _spawnBubble() {
-    if (!mounted) return;
-    final screenWidth = MediaQuery.of(context).size.width;
-    
-    // Ensure at least one correct letter in the batch sometimes
-    final bool forceCorrect = _bubbles.where((b) => b.letter == _targetLetter && !b.popped).isEmpty && _rand.nextDouble() < 0.5;
-    final letter = forceCorrect ? _targetLetter : _letters[_rand.nextInt(26)];
-
-    setState(() {
-      _bubbles.add(_Bubble(
-        letter: letter,
-        x: 30.0 + _rand.nextDouble() * (screenWidth - 90.0),
-        y: MediaQuery.of(context).size.height + 20,
-        speed: 0.4 + _rand.nextDouble() * 0.5,
-        size: 54.0 + _rand.nextDouble() * 20.0,
-        color: _bubbleColors[_rand.nextInt(_bubbleColors.length)],
-        wobbleOffset: _rand.nextDouble() * pi * 2,
-      ));
-    });
-  }
-
-  void _tick() {
-    if (_gameOver || !mounted) return;
-    setState(() {
-      for (final b in _bubbles) {
-        if (!b.popped) {
-          b.y -= b.speed;
-          b.x += sin(b.y * 0.02 + b.wobbleOffset) * 0.5;
+    _tickTimer = Timer.periodic(const Duration(milliseconds: 28), (_) {
+      if (!mounted) return;
+      setState(() {
+        for (final b in _balloons) {
+          b.yRatio -= b.speed;
         }
-      }
-      // Remove bubbles that floated out of screen
-      _bubbles.removeWhere((b) => b.y < -80 && !b.popped);
-      _bubbles.removeWhere((b) => b.popped && b.popTimer > 20);
-      
-      // Increment pop timers
-      for (final b in _bubbles) {
-        if (b.popped) b.popTimer++;
-      }
-    });
-  }
-
-  void _onBubbleTap(_Bubble bubble) {
-    if (bubble.popped || _gameOver) return;
-    HapticUtil.light();
-
-    setState(() {
-      bubble.popped = true;
+        _balloons.removeWhere((b) => b.yRatio < -0.22 || b.popped);
+      });
     });
 
-    if (bubble.letter == _targetLetter) {
-      // Correct!
-      _score += 10 + (_streak * 2);
-      _streak++;
-      AudioService.to.playStar();
-      HapticUtil.medium();
-
-      if (_score > 0 && _score % 50 == 0) {
-        _progress.addStar();
+    _spawnTimer = Timer.periodic(const Duration(milliseconds: 680), (_) {
+      if (!mounted) return;
+      if (_balloons.length < 9) {
+        _spawnBalloon();
       }
-      _progress.addCoins(2);
-
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted && !_gameOver) _pickNewTarget();
-      });
-    } else {
-      // Wrong bubble
-      _streak = 0;
-      _lives--;
-      AudioService.to.playTap();
-      HapticUtil.heavy();
-      
-      if (_lives <= 0) {
-        _endGame();
-      }
-    }
-  }
-
-  void _endGame() {
-    _gameOver = true;
-    _spawnTimer?.cancel();
-    _tickController.stop();
-    _progress.incrementMiniGamesPlayed();
-    _progress.updateGameHighScore('bubble_pop', _score);
-    _progress.addXP(max(5, _score ~/ 5));
-
-    if (_score >= 30) {
-      Future.delayed(const Duration(milliseconds: 300), () {
-        if (mounted) showCelebration(context);
-      });
-    }
+    });
   }
 
   @override
   void dispose() {
+    _tickTimer?.cancel();
     _spawnTimer?.cancel();
-    _tickController.dispose();
+    _confetti.dispose();
     super.dispose();
+  }
+
+  void _switchMode(_PopMode newMode, {bool speakIntro = false}) {
+    setState(() {
+      _mode = newMode;
+      _balloons.clear();
+      _guidedProgress = 0;
+    });
+
+    if (newMode == _PopMode.freePop) {
+      _targetLabel = '🎈 Free Pop!';
+      _targetSpeak = 'Pop any balloon!';
+      if (speakIntro) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          KidVoiceService.to.speak("Pop the colorful balloons!");
+        });
+      }
+    } else {
+      _pickNextTarget(speakPrompt: true);
+    }
+
+    for (int i = 0; i < 4; i++) {
+      _spawnBalloon(initialY: 0.72 + (i * 0.14));
+    }
+  }
+
+  void _pickNextTarget({bool speakPrompt = true}) {
+    switch (_mode) {
+      case _PopMode.freePop:
+        break;
+      case _PopMode.letters:
+        final charCode = 65 + _rand.nextInt(26);
+        final letter = String.fromCharCode(charCode);
+        _targetLabel = letter;
+        _targetSpeak = "Letter $letter";
+        break;
+      case _PopMode.numbers:
+        final numVal = 1 + _rand.nextInt(20);
+        _targetLabel = '$numVal';
+        _targetSpeak = "Number $numVal";
+        break;
+      case _PopMode.colors:
+        final c = _colorCatalog[_rand.nextInt(_colorCatalog.length)];
+        _targetLabel = c['label'] as String;
+        _targetSpeak = "${c['label']} balloon";
+        break;
+      case _PopMode.shapes:
+        final s = _shapeCatalog[_rand.nextInt(_shapeCatalog.length)];
+        _targetLabel = s['emoji']!;
+        _targetSpeak = s['name']!;
+        break;
+    }
+    if (speakPrompt) {
+      KidVoiceService.to.speak("Pop $_targetSpeak!");
+    }
+  }
+
+  void _spawnBalloon({double initialY = 1.06}) {
+    final bool shouldForceTarget = _mode != _PopMode.freePop &&
+        _balloons.where((b) => b.label == _targetLabel).length < 2 &&
+        _rand.nextDouble() < 0.48;
+
+    late String label;
+    late String speakLabel;
+    late Color color;
+
+    if (_mode == _PopMode.freePop) {
+      final c = _colorCatalog[_rand.nextInt(_colorCatalog.length)];
+      label = '';
+      speakLabel = c['label'] as String;
+      color = c['color'] as Color;
+    } else if (_mode == _PopMode.letters) {
+      label = shouldForceTarget
+          ? _targetLabel
+          : String.fromCharCode(65 + _rand.nextInt(26));
+      speakLabel = label;
+      color = _palette[_rand.nextInt(_palette.length)];
+    } else if (_mode == _PopMode.numbers) {
+      label = shouldForceTarget ? _targetLabel : '${1 + _rand.nextInt(20)}';
+      speakLabel = label;
+      color = _palette[_rand.nextInt(_palette.length)];
+    } else if (_mode == _PopMode.colors) {
+      final item = shouldForceTarget
+          ? _colorCatalog.firstWhere((e) => e['label'] == _targetLabel)
+          : _colorCatalog[_rand.nextInt(_colorCatalog.length)];
+      label = item['label'] as String;
+      speakLabel = item['label'] as String;
+      color = item['color'] as Color;
+    } else {
+      final item = shouldForceTarget
+          ? _shapeCatalog.firstWhere((e) => e['emoji'] == _targetLabel)
+          : _shapeCatalog[_rand.nextInt(_shapeCatalog.length)];
+      label = item['emoji']!;
+      speakLabel = item['name']!;
+      color = _palette[_rand.nextInt(_palette.length)];
+    }
+
+    _balloons.add(
+      _FloatingBalloon(
+        id: _nextId++,
+        label: label,
+        speakLabel: speakLabel,
+        color: color,
+        size: 74 + _rand.nextDouble() * 20,
+        xRatio: 0.08 + _rand.nextDouble() * 0.72,
+        yRatio: initialY,
+        speed: 0.0024 + _rand.nextDouble() * 0.0022,
+      ),
+    );
+  }
+
+  void _onPopBalloon(_FloatingBalloon balloon) {
+    if (balloon.popped) return;
+
+    HapticUtil.light();
+    AudioService.to.playPop();
+
+    setState(() {
+      balloon.popped = true;
+      _poppedCount++;
+    });
+
+    if (_mode == _PopMode.freePop) {
+      KidVoiceService.to.speak(balloon.speakLabel);
+      if (_poppedCount % 10 == 0) {
+        ProgressService.to.addCoins(5);
+        _confetti.play();
+      }
+      return;
+    }
+
+    if (balloon.label == _targetLabel) {
+      _guidedProgress++;
+      ProgressService.to.addCoins(3);
+      SkillMasteryService.to.recordAttempt(
+        skillId: 'pop_${_mode.name}_${balloon.speakLabel.toLowerCase()}',
+        category: _mode.name,
+        title: 'Pop ${balloon.speakLabel}',
+        isCorrect: true,
+      );
+
+      if (_guidedProgress >= _guidedGoal) {
+        _confetti.play();
+        AudioService.to.playBadgeUnlock();
+        ProgressService.to.incrementMiniGamesPlayed();
+        ProgressService.to.addStar();
+        ProgressService.to.addXP(25);
+        ProgressService.to.addCoins(20);
+        GameRewardDialog.show(
+          context,
+          title: "Pop Star Champion! 🎈",
+          subtitle: "You popped every target balloon!",
+          emoji: "🎈",
+          coinsEarned: 20,
+          starsEarned: 1,
+          onPlayAgain: () => _switchMode(_mode, speakIntro: true),
+        );
+      } else {
+        _pickNextTarget(speakPrompt: true);
+      }
+    } else {
+      AudioService.to.playSoftOops();
+      KidVoiceService.to.speak("Find $_targetSpeak!");
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgDark,
-      body: SafeArea(
-        child: _gameStarted ? _buildGameView() : _buildStartView(),
-      ),
-    );
-  }
-
-  Widget _buildStartView() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text("🫧", style: TextStyle(fontSize: 80))
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scale(begin: const Offset(0.8, 0.8), end: const Offset(1.2, 1.2), duration: const Duration(seconds: 2)),
-          const SizedBox(height: 16),
-          Text("Bubble Pop ABCs",
-              style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 32)),
-          const SizedBox(height: 8),
-          Text("Pop the correct letter bubbles!\nDon't pop wrong ones — you have 5 lives!",
-              style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
-              textAlign: TextAlign.center),
-          const SizedBox(height: 40),
-          GestureDetector(
-            onTap: _startGame,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 18),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFFF6B6B), Color(0xFFFF8E53)]),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(color: const Color(0xFFFF6B6B).withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6)),
-                ],
-              ),
-              child: Text("START! 🎮",
-                  style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 20)),
-            ),
-          )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scale(begin: const Offset(0.95, 0.95), end: const Offset(1.05, 1.05), duration: const Duration(milliseconds: 1200)),
-          const SizedBox(height: 20),
-          IconButton(
-            onPressed: () => Get.back(),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white54, size: 28),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGameView() {
-    return Stack(
-      children: [
-        // HUD
-        Positioned(
-          top: 8, left: 16, right: 16,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 28),
-              ),
-              // Score
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.gold.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.gold.withOpacity(0.3)),
-                ),
-                child: Text("⭐ $_score",
-                    style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.gold, fontSize: 16)),
-              ),
-              Row(
-                children: List.generate(5, (i) {
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: Text(
-                      i < _lives ? "❤️" : "🖤",
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                  );
-                }),
-              ),
-            ],
-          ),
-        ),
-
-        // Target letter prompt
-        Positioned(
-          top: 60, left: 0, right: 0,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.bgMid,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.lavender.withOpacity(0.4), width: 2),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text("🔊", style: TextStyle(fontSize: 22)),
-                  const SizedBox(width: 8),
-                  Text("Pop: ",
-                      style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70, fontSize: 16)),
-                  Text(_targetLetter,
-                      style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 28)),
-                  if (_streak > 1) ...[
-                    const SizedBox(width: 12),
-                    Text("🔥 x$_streak",
-                        style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.coral, fontSize: 14)),
-                  ],
-                ],
-              ),
-            )
-                .animate(key: ValueKey(_targetLetter))
-                .scale(begin: const Offset(0.8, 0.8), duration: const Duration(milliseconds: 300), curve: Curves.elasticOut),
-          ),
-        ),
-
-        // Bubbles
-        ..._bubbles.map((b) {
-          if (b.popped) {
-            return Positioned(
-              left: b.x - b.size / 2,
-              top: b.y - b.size / 2,
-              child: SizedBox(
-                width: b.size,
-                height: b.size,
-                child: Center(
-                  child: Text(
-                    b.letter == _targetLetter ? "✨" : "💨",
-                    style: TextStyle(fontSize: b.size * 0.5),
-                  ),
-                ),
-              )
-                  .animate()
-                  .scale(begin: const Offset(1.0, 1.0), end: const Offset(1.8, 1.8), duration: const Duration(milliseconds: 300))
-                  .fadeOut(duration: const Duration(milliseconds: 300)),
-            );
-          }
-          return Positioned(
-            left: b.x - b.size / 2,
-            top: b.y - b.size / 2,
-            child: GestureDetector(
-              onTap: () => _onBubbleTap(b),
-              child: Container(
-                width: b.size,
-                height: b.size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      b.color.withOpacity(0.9),
-                      b.color.withOpacity(0.4),
-                    ],
-                    center: const Alignment(-0.3, -0.3),
-                  ),
-                  border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: b.color.withOpacity(0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    b.letter,
-                    style: AppTextStyles.displaySmall.copyWith(
+      backgroundColor: AppColors.primary,
+      body: MagicalLivingBackground(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                GradientAppBar(
+                  title: "Balloon Pop 🎈",
+                  gradient: AppColors.rhymesGradient,
+                  showLeading: true,
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      fontSize: b.size * 0.45,
-                      shadows: [
-                        Shadow(color: Colors.black26, blurRadius: 4, offset: const Offset(1, 2)),
-                      ],
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      "🎈 $_poppedCount",
+                      style: const TextStyle(
+                        fontFamily: 'FredokaOne',
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        }),
 
-        // Game Over overlay
-        if (_gameOver)
-          Positioned.fill(
-            child: Container(
-              color: Colors.black54,
-              child: Center(
-                child: Container(
-                  margin: const EdgeInsets.all(32),
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: AppColors.bgMid,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppColors.gold.withOpacity(0.4), width: 2),
-                    boxShadow: [
-                      BoxShadow(color: AppColors.gold.withOpacity(0.2), blurRadius: 30),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                // Mode Pills
+                SizedBox(
+                  height: 48,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     children: [
-                      Text(_score >= 50 ? "🏆" : "🫧", style: const TextStyle(fontSize: 64)),
-                      const SizedBox(height: 12),
-                      Text("Game Over!",
-                          style: AppTextStyles.displaySmall.copyWith(color: AppColors.gold, fontSize: 28)),
-                      const SizedBox(height: 8),
-                      Text("Score: $_score",
-                          style: AppTextStyles.bodyLargeBold.copyWith(color: Colors.white, fontSize: 22)),
-                      const SizedBox(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _bubbles.clear();
-                              });
-                              _startGame();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [AppColors.mint, Color(0xFF44A08D)]),
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Text("Play Again 🔄",
-                                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white)),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          GestureDetector(
-                            onTap: () => Get.back(),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.white24),
-                              ),
-                              child: Text("Back",
-                                  style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white70)),
-                            ),
-                          ),
-                        ],
-                      ),
+                      _modeChip(_PopMode.freePop, "🎈 Free Pop"),
+                      _modeChip(_PopMode.letters, "🔤 ABC"),
+                      _modeChip(_PopMode.numbers, "🔢 1–20"),
+                      _modeChip(_PopMode.colors, "🎨 Colors"),
+                      _modeChip(_PopMode.shapes, "🔷 Shapes"),
                     ],
                   ),
-                )
-                    .animate()
-                    .scale(begin: const Offset(0.8, 0.8), duration: const Duration(milliseconds: 400), curve: Curves.elasticOut),
+                ),
+
+                // Target Prompt Bar
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: AppColors.clayShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _mode == _PopMode.freePop
+                              ? "Toddler Mode: Tap any balloon to pop & hear colors!"
+                              : "Pop: $_targetSpeak",
+                          style: const TextStyle(
+                            fontFamily: 'FredokaOne',
+                            fontSize: 15,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (_mode != _PopMode.freePop)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: AppColors.pastelMint,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            "$_guidedProgress/$_guidedGoal",
+                            style: const TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 13,
+                              color: AppColors.mint,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                // Balloon Playfield
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final w = constraints.maxWidth;
+                      final h = constraints.maxHeight;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: _balloons.map((b) {
+                          return Positioned(
+                            key: ValueKey(b.id),
+                            left: b.xRatio * (w - b.size),
+                            top: b.yRatio * h,
+                            child: GestureDetector(
+                              onTap: () => _onPopBalloon(b),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: b.size,
+                                    height: b.size * 1.12,
+                                    decoration: BoxDecoration(
+                                      gradient: RadialGradient(
+                                        colors: [
+                                          Colors.white.withValues(alpha: 0.72),
+                                          b.color.withValues(alpha: 0.92),
+                                          b.color,
+                                        ],
+                                        center: const Alignment(-0.35, -0.35),
+                                        radius: 0.85,
+                                      ),
+                                      borderRadius: BorderRadius.circular(b.size),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: b.color.withValues(alpha: 0.35),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 5),
+                                        ),
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      b.label,
+                                      style: TextStyle(
+                                        fontFamily: 'FredokaOne',
+                                        fontSize: b.label.length > 3 ? 13 : 24,
+                                        color: Colors.white,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Colors.black26,
+                                            blurRadius: 4,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 2,
+                                    height: 22,
+                                    color: Colors.white.withValues(alpha: 0.65),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConfettiWidget(
+                confettiController: _confetti,
+                blastDirectionality: BlastDirectionality.explosive,
+                shouldLoop: false,
+                colors: _palette,
               ),
             ),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
-}
 
-class _Bubble {
-  String letter;
-  double x;
-  double y;
-  double speed;
-  double size;
-  Color color;
-  double wobbleOffset;
-  bool popped;
-  int popTimer;
-
-  _Bubble({
-    required this.letter,
-    required this.x,
-    required this.y,
-    required this.speed,
-    required this.size,
-    required this.color,
-    required this.wobbleOffset,
-    this.popped = false,
-    this.popTimer = 0,
-  });
+  Widget _modeChip(_PopMode mode, String title) {
+    final active = _mode == mode;
+    return GestureDetector(
+      onTap: () {
+        HapticUtil.light();
+        AudioService.to.playTap();
+        _switchMode(mode, speakIntro: true);
+      },
+      child: Container(
+        margin: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? Colors.white : Colors.white.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: active ? AppColors.softShadow : null,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'FredokaOne',
+            fontSize: 13,
+            color: active ? AppColors.primary : Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
 }

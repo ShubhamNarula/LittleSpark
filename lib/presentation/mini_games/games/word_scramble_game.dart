@@ -148,20 +148,8 @@ class _WordScrambleGameState extends State<WordScrambleGame> {
 
   void _useHint() {
     if (_wordComplete) return;
-    if (_progress.coins < 5) {
-      Get.rawSnackbar(
-        message: "Not enough coins! Need 5 🪙",
-        backgroundColor: AppColors.coral,
-        duration: const Duration(seconds: 2),
-        borderRadius: 16,
-        margin: const EdgeInsets.all(16),
-        snackPosition: SnackPosition.TOP,
-      );
-      return;
-    }
 
-    // Clear current progress and fill first N+1 letters
-    _progress.addCoins(-5);
+    // Free hint so kids never get blocked
     _hintsUsed++;
 
     final nextPos = _enteredLetters.length;

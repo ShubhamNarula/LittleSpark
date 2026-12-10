@@ -1,506 +1,576 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/haptic_util.dart';
-import '../../shared/widgets/bouncy_tap_widget.dart';
+import '../../../services/audio_service.dart';
+import '../../../services/progress_service.dart';
+import '../../shared/widgets/ad_banner_widget.dart';
 import '../home_controller.dart';
 
-class LearnTabView extends StatelessWidget {
-  final HomeController controller;
+class _LearnModule {
+  final String title;
+  final String subtitle;
+  final String emoji;
+  final String route;
+  final List<Color> gradient;
+  final Color pastelBg;
+  final String badgeText;
+  final List<String> ageGroups; // 'toddler', 'preschool', 'explorer'
+  final String Function()? progressLabel;
+  final double Function()? progressValue;
 
+  const _LearnModule({
+    required this.title,
+    required this.subtitle,
+    required this.emoji,
+    required this.route,
+    required this.gradient,
+    required this.pastelBg,
+    required this.badgeText,
+    required this.ageGroups,
+    this.progressLabel,
+    this.progressValue,
+  });
+}
+
+class LearnTabView extends StatefulWidget {
+  final HomeController controller;
   const LearnTabView({super.key, required this.controller});
 
   @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── 1. Top Bar: Back / Title / Trophy ──────────────────────
-          _buildTopBar(),
-          const SizedBox(height: 12.0),
+  State<LearnTabView> createState() => _LearnTabViewState();
+}
 
-          // ── 2. Hero Banner: "Let's Make Math Fun! 2+3=5" ───────────
-          _buildHeroBanner(),
-          const SizedBox(height: 14.0),
+class _LearnTabViewState extends State<LearnTabView> {
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _modulesSectionKey = GlobalKey();
 
-          // ── 3. Filter Pills (All, Basics, Numbers, Shapes, Phonics)
-          _buildFilterPills(),
-          const SizedBox(height: 16.0),
-
-          // ── 4. Modules List ────────────────────────────────────────
-          _buildModulesList(),
-          const SizedBox(height: 16.0),
-        ],
-      ),
-    );
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
-  // ── Top Bar ──────────────────────────────────────────────────────
-  Widget _buildTopBar() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        BouncyTapWidget(
-          onTap: () {
-            controller.changeTab(0); // Back to Home
-          },
-          child: Container(
-            width: 44.0,
-            height: 44.0,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14.0),
-              border: Border.all(color: AppColors.cardBorder, width: 1.0),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x0A000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
+  void _scrollToFilteredModules() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _modulesSectionKey.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 380),
+          curve: Curves.easeInOutCubic,
+          alignment: 0.05,
+        );
+      }
+    });
+  }
+
+  List<_LearnModule> get _modules => [
+        _LearnModule(
+          title: "Alphabet Phonics",
+          subtitle: "A–Z phonics sounds & words",
+          emoji: "🔤",
+          route: AppRoutes.alphabet,
+          gradient: AppColors.alphabetGradient,
+          pastelBg: AppColors.pastelRose,
+          badgeText: "2–6 Yrs",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedLetters.length}/26",
+          progressValue: () => (ProgressService.to.visitedLetters.length / 26).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Numbers 1 to 100",
+          subtitle: "Interactive counting & quantities",
+          emoji: "🔢",
+          route: AppRoutes.numbers,
+          gradient: AppColors.numbersGradient,
+          pastelBg: AppColors.pastelSky,
+          badgeText: "2–6 Yrs",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedNumbers.length}/100",
+          progressValue: () => (ProgressService.to.visitedNumbers.length / 100).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "हिंदी वर्णमाला",
+          subtitle: "स्वर (अ–अः) व व्यंजन (क–ज्ञ) + क्विज़",
+          emoji: "🪷",
+          route: AppRoutes.hindiVarnamala,
+          gradient: AppColors.hindiGradient,
+          pastelBg: AppColors.pastelPeach,
+          badgeText: "NEW • Hindi",
+          ageGroups: const ['preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedHindi.length}/49",
+          progressValue: () => (ProgressService.to.visitedHindi.length / 49).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Good Habits & Safety",
+          subtitle: "Daily habits, magic manners & safety rules",
+          emoji: "🧼",
+          route: AppRoutes.goodHabits,
+          gradient: AppColors.habitsGradient,
+          pastelBg: AppColors.pastelMint,
+          badgeText: "BabyBillion",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.completedHabits.length}/15",
+          progressValue: () => (ProgressService.to.completedHabits.length / 15).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Opposites World",
+          subtitle: "Big vs Small, Hot vs Cold & Quiz",
+          emoji: "↔️",
+          route: AppRoutes.opposites,
+          gradient: AppColors.purpleGradient,
+          pastelBg: AppColors.pastelLavender,
+          badgeText: "Preschool",
+          ageGroups: const ['toddler', 'preschool'],
+          progressLabel: () => "${ProgressService.to.visitedOpposites.length}/10",
+          progressValue: () => (ProgressService.to.visitedOpposites.length / 10).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Our World & Helpers",
+          subtitle: "Community helpers, vehicles & seasons",
+          emoji: "🌍",
+          route: AppRoutes.worldKnowledge,
+          gradient: AppColors.skyGradient,
+          pastelBg: AppColors.pastelSky,
+          badgeText: "GK Pack",
+          ageGroups: const ['preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedWorldTopics.length}/17",
+          progressValue: () => (ProgressService.to.visitedWorldTopics.length / 17).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Music & Piano Studio",
+          subtitle: "Rainbow xylophone, songs & animal sounds",
+          emoji: "🎹",
+          route: AppRoutes.musicStudio,
+          gradient: AppColors.musicGradient,
+          pastelBg: AppColors.pastelYellow,
+          badgeText: "Creative",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.musicNotesPlayedRx.value} notes",
+          progressValue: () => (ProgressService.to.musicNotesPlayedRx.value / 40).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Colors, Shapes & Paint",
+          subtitle: "Coloring book canvas & 2D shapes",
+          emoji: "🎨",
+          route: AppRoutes.colorsShapes,
+          gradient: AppColors.colorsShapesGradient,
+          pastelBg: AppColors.pastelPeach,
+          badgeText: "Arts",
+          ageGroups: const ['toddler', 'preschool'],
+          progressLabel: () =>
+              "${ProgressService.to.visitedColors.length + ProgressService.to.visitedShapes.length}/20",
+          progressValue: () =>
+              ((ProgressService.to.visitedColors.length + ProgressService.to.visitedShapes.length) / 20)
+                  .clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Letter Tracing",
+          subtitle: "Guided step-by-step ABC writing",
+          emoji: "✍️",
+          route: AppRoutes.letterTracing,
+          gradient: AppColors.alphabetGradient,
+          pastelBg: AppColors.pastelRose,
+          badgeText: "Writing",
+          ageGroups: const ['preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedLetters.length}/26",
+          progressValue: () => (ProgressService.to.visitedLetters.length / 26).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Number Tracing",
+          subtitle: "Draw digits 1–20 with finger trails",
+          emoji: "🖊️",
+          route: AppRoutes.numberTracing,
+          gradient: AppColors.numbersGradient,
+          pastelBg: AppColors.pastelSky,
+          badgeText: "Writing",
+          ageGroups: const ['preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedNumbers.length.clamp(0, 20)}/20",
+          progressValue: () => (ProgressService.to.visitedNumbers.length.clamp(0, 20) / 20).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Add & Subtract",
+          subtitle: "Visual fruit counting math lessons",
+          emoji: "➕",
+          route: AppRoutes.earlyMath,
+          gradient: AppColors.mintGradient,
+          pastelBg: AppColors.pastelMint,
+          badgeText: "5–8 Yrs",
+          ageGroups: const ['explorer'],
+          progressLabel: () => "${ProgressService.to.visitedNumbers.length.clamp(0, 25)}/25",
+          progressValue: () => (ProgressService.to.visitedNumbers.length / 25).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Animal Kingdom",
+          subtitle: "Real animal voices & wild facts",
+          emoji: "🦁",
+          route: AppRoutes.animals,
+          gradient: AppColors.animalsGradient,
+          pastelBg: AppColors.pastelYellow,
+          badgeText: "Science",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.visitedAnimals.length}/24",
+          progressValue: () => (ProgressService.to.visitedAnimals.length / 24).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Fruits & Veggies",
+          subtitle: "Healthy food flashcards & nutrition",
+          emoji: "🍓",
+          route: AppRoutes.fruits,
+          gradient: AppColors.fruitsVeggiesGradient,
+          pastelBg: AppColors.pastelRose,
+          badgeText: "Healthy",
+          ageGroups: const ['toddler', 'preschool'],
+          progressLabel: () => "${ProgressService.to.visitedFruits.length}/35",
+          progressValue: () => (ProgressService.to.visitedFruits.length / 35).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Body Parts",
+          subtitle: "Learn eyes, ears, hands & head",
+          emoji: "🙋",
+          route: AppRoutes.bodyParts,
+          gradient: AppColors.peachGradient,
+          pastelBg: AppColors.pastelPeach,
+          badgeText: "2–5 Yrs",
+          ageGroups: const ['toddler', 'preschool'],
+        ),
+        _LearnModule(
+          title: "Space Explorer",
+          subtitle: "Planets, Sun, Moon & astronauts",
+          emoji: "🚀",
+          route: AppRoutes.spaceExplorer,
+          gradient: AppColors.adventureGradient,
+          pastelBg: AppColors.pastelLavender,
+          badgeText: "5–8 Yrs",
+          ageGroups: const ['preschool', 'explorer'],
+        ),
+        _LearnModule(
+          title: "First Words & Speech",
+          subtitle: "Speak words & build vocabulary",
+          emoji: "🗣️",
+          route: AppRoutes.firstWords,
+          gradient: AppColors.voiceGradient,
+          pastelBg: AppColors.pastelSky,
+          badgeText: "Speech",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.voicePracticeCountRx.value} spoken",
+          progressValue: () => (ProgressService.to.voicePracticeCountRx.value / 15).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Voice Practice",
+          subtitle: "Interactive speak-and-score mic",
+          emoji: "🎤",
+          route: AppRoutes.voice,
+          gradient: AppColors.roseGradient,
+          pastelBg: AppColors.pastelRose,
+          badgeText: "Pronounce",
+          ageGroups: const ['preschool', 'explorer'],
+          progressLabel: () => "${ProgressService.to.voicePracticeCountRx.value}",
+          progressValue: () => (ProgressService.to.voicePracticeCountRx.value / 15).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Nursery Rhymes",
+          subtitle: "Animated sing-along classics",
+          emoji: "🎵",
+          route: AppRoutes.rhymes,
+          gradient: AppColors.rhymesGradient,
+          pastelBg: AppColors.pastelLavender,
+          badgeText: "Sing Along",
+          ageGroups: const ['toddler', 'preschool'],
+          progressLabel: () => "${ProgressService.to.visitedRhymes.length}/8",
+          progressValue: () => (ProgressService.to.visitedRhymes.length / 8).clamp(0.0, 1.0),
+        ),
+        _LearnModule(
+          title: "Illustrated Storybooks",
+          subtitle: "Interactive offline moral comics",
+          emoji: "📖",
+          route: AppRoutes.comicBooks,
+          gradient: AppColors.goldGradient,
+          pastelBg: AppColors.pastelYellow,
+          badgeText: "Stories",
+          ageGroups: const ['preschool', 'explorer'],
+        ),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 56, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Learning Academy 📚",
+                  style: TextStyle(
+                    fontFamily: 'FredokaOne',
+                    fontSize: 28,
+                    color: Colors.white,
+                  ),
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  "Pick an age group or explore all subjects!",
+                  style: TextStyle(
+                    fontFamily: 'Nunito',
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildAgeFilterBar(),
               ],
             ),
-            child: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: AppColors.textPrimary,
-              size: 20.0,
-            ),
           ),
         ),
-        Text(
-          "Math & Learning",
-          style: AppTextStyles.headingMedium.copyWith(
-            fontSize: 20.0,
-            color: Colors.white,
+
+        SliverToBoxAdapter(
+          key: _modulesSectionKey,
+          child: Obx(() {
+            final age = ProgressService.to.selectedAgeGroupRx.value;
+            final list = age == 'all'
+                ? _modules
+                : _modules.where((m) => m.ageGroups.contains(age)).toList();
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              child: Column(
+                children: list.map((mod) => _buildModuleCard(mod)).toList(),
+              ),
+            );
+          }),
+        ),
+
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: AdBannerWidget(),
           ),
         ),
-        BouncyTapWidget(
-          onTap: () {
-            controller.changeTab(3); // Jump to Rewards
-          },
-          child: Container(
-            width: 44.0,
-            height: 44.0,
-            decoration: const BoxDecoration(
-              color: AppColors.pastelYellow,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x1F7C5CFC),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Center(
-              child: const Text("🏆", style: TextStyle(fontSize: 22.0))
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .scale(begin: const Offset(0.9, 0.9), end: const Offset(1.15, 1.15), duration: 1100.ms),
-            ),
-          ),
-        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 110)),
       ],
     );
   }
 
-  // ── Hero Banner (Theme Gradient with character + blackboard) ────
-  Widget _buildHeroBanner() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6B47EB), Color(0xFF8F6CF6)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x337C5CFC),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Left text
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Let's Make\nLearning Fun! ✨",
-                  style: AppTextStyles.headingLarge.copyWith(
-                    fontSize: 21.0,
-                    color: Colors.white,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 4.0),
-                Text(
-                  "Explore phonics, numbers & quizzes!",
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white.withOpacity(0.9),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8.0),
-          // Blackboard illustration
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
-            decoration: BoxDecoration(
-              color: const Color(0xFF4C2DB8),
-              borderRadius: BorderRadius.circular(14.0),
-              border: Border.all(color: const Color(0xFFC7B5FB), width: 1.5),
-              boxShadow: const [
-                BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
-              ],
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  "2 + 3 = 5",
-                  style: TextStyle(
-                    fontFamily: 'FredokaOne',
-                    fontSize: 14.0,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(width: 6.0),
-                Text("👾", style: TextStyle(fontSize: 24.0)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Filter Pills ─────────────────────────────────────────────────
-  Widget _buildFilterPills() {
-    final filters = ['All', 'Basics', 'Numbers', 'Shapes', 'Phonics'];
-
-    return Obx(() {
-      final active = controller.selectedLearnFilter.value;
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: filters.map((f) {
-            final isSelected = active == f;
-            return GestureDetector(
-              onTap: () {
-                HapticUtil.light();
-                controller.setLearnFilter(f);
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.only(right: 8.0),
-                padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 8.0),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : Colors.white,
-                  borderRadius: BorderRadius.circular(16.0),
-                  border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.cardBorder,
-                    width: 1.2,
-                  ),
-                  boxShadow: isSelected
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x337C5CFC),
-                            blurRadius: 10,
-                            offset: Offset(0, 4),
-                          )
-                        ]
-                      : AppColors.softShadow,
-                ),
-                child: Text(
-                  f,
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 13.0,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      );
-    });
-  }
-
-  // ── Modules List ─────────────────────────────────────────────────
-  Widget _buildModulesList() {
-    final items = [
-      {
-        'title': 'Comic Books',
-        'subtitle': 'Open-book illustrated stories with page turns',
-        'emoji': '📖',
-        'bgColor': AppColors.pastelLavender,
-        'progress': 0.8,
-        'progressText': '4 Books',
-        'route': AppRoutes.comicBooks,
-        'tag': 'Basics',
-      },
-      {
-        'title': 'Counting Fun',
-        'subtitle': 'Learn numbers 1 to 10',
-        'emoji': '🔢',
-        'bgColor': AppColors.pastelPeach,
-        'progress': 0.8,
-        'progressText': '8/10',
-        'route': AppRoutes.numbers,
-        'tag': 'Numbers',
-      },
-      {
-        'title': 'Add & Subtract',
-        'subtitle': 'Learn basic addition and subtraction',
-        'emoji': '➕',
-        'bgColor': AppColors.pastelMint,
-        'progress': 0.5,
-        'progressText': '6/12',
-        'route': AppRoutes.earlyMath,
-        'tag': 'Numbers',
-      },
-      {
-        'title': 'Shapes Around Us',
-        'subtitle': 'Explore different shapes & colors',
-        'emoji': '🔷',
-        'bgColor': AppColors.pastelSky,
-        'progress': 0.5,
-        'progressText': '4/8',
-        'route': AppRoutes.colorsShapes,
-        'tag': 'Shapes',
-      },
-      {
-        'title': 'Patterns Play',
-        'subtitle': 'Find and complete patterns',
-        'emoji': '🧩',
-        'bgColor': AppColors.pastelYellow,
-        'progress': 0.5,
-        'progressText': '3/6',
-        'route': AppRoutes.patternLogic,
-        'tag': 'Basics',
-      },
-      {
-        'title': 'Alphabet Phonics',
-        'subtitle': 'A to Z phonics & letter sounds',
-        'emoji': '🔤',
-        'bgColor': AppColors.pastelRose,
-        'progress': 1.0,
-        'progressText': '26/26',
-        'route': AppRoutes.alphabet,
-        'tag': 'Phonics',
-      },
-      {
-        'title': 'Letter Tracing',
-        'subtitle': 'Touch handwriting stroke practice',
-        'emoji': '✍️',
-        'bgColor': AppColors.pastelLavender,
-        'progress': 0.7,
-        'progressText': '18/26',
-        'route': AppRoutes.letterTracing,
-        'tag': 'Phonics',
-      },
-      {
-        'title': 'Animal Kingdom',
-        'subtitle': 'Realistic animal sounds & fun facts',
-        'emoji': '🦁',
-        'bgColor': AppColors.pastelMint,
-        'progress': 0.75,
-        'progressText': '18/24',
-        'route': AppRoutes.animals,
-        'tag': 'Basics',
-      },
-      {
-        'title': 'First Words',
-        'subtitle': 'Voice practice & pronunciation scoring',
-        'emoji': '🗣️',
-        'bgColor': AppColors.pastelPeach,
-        'progress': 0.8,
-        'progressText': '12/15',
-        'route': AppRoutes.firstWords,
-        'tag': 'Basics',
-      },
-      {
-        'title': 'Space Explorer',
-        'subtitle': 'Explore planets & the solar system',
-        'emoji': '🚀',
-        'bgColor': AppColors.pastelSky,
-        'progress': 0.8,
-        'progressText': '8/10',
-        'route': AppRoutes.spaceExplorer,
-        'tag': 'Basics',
-      },
-      {
-        'title': 'Fruits & Veggies',
-        'subtitle': 'Spelling, colors, and nutrition cards',
-        'emoji': '🍎',
-        'bgColor': AppColors.pastelRose,
-        'progress': 0.71,
-        'progressText': '25/35',
-        'route': AppRoutes.fruits,
-        'tag': 'Basics',
-      },
+  Widget _buildAgeFilterBar() {
+    const items = [
+      {'id': 'all', 'emoji': '🌟', 'label': 'All Ages', 'sub': 'Every subject & lesson'},
+      {'id': 'toddler', 'emoji': '🍼', 'label': '2–3 Yrs (Toddlers)', 'sub': 'Colors, ABC, animals & shapes'},
+      {'id': 'preschool', 'emoji': '🎒', 'label': '3–5 Yrs (Preschool)', 'sub': 'Phonics, Hindi, habits & rhyming'},
+      {'id': 'explorer', 'emoji': '🚀', 'label': '5–8 Yrs (Explorer)', 'sub': 'Math, space, speech & stories'},
     ];
-
     return Obx(() {
-      final active = controller.selectedLearnFilter.value;
-      final filtered = active == 'All'
-          ? items
-          : items.where((it) => it['tag'] == active || active == 'Basics').toList();
-
-      return ListView.separated(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: filtered.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10.0),
-        itemBuilder: (context, i) {
-          final it = filtered[i];
-          final title = it['title'] as String;
-          final subtitle = it['subtitle'] as String;
-          final emoji = it['emoji'] as String;
-          final bgColor = it['bgColor'] as Color;
-          final progress = it['progress'] as double;
-          final progressText = it['progressText'] as String;
-          final route = it['route'] as String;
-
-          return BouncyTapWidget(
+      final current = ProgressService.to.selectedAgeGroupRx.value;
+      return Column(
+        children: items.map((item) {
+          final selected = current == item['id'];
+          return GestureDetector(
             onTap: () {
-              Get.toNamed(route);
+              HapticUtil.light();
+              AudioService.to.playTap();
+              ProgressService.to.setAgeGroup(item['id']!);
+              _scrollToFilteredModules();
             },
-            child: Container(
-              padding: const EdgeInsets.all(12.0),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22.0),
-                border: Border.all(color: AppColors.cardBorder, width: 1.0),
-                boxShadow: AppColors.clayShadow,
+                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: selected ? Colors.white : Colors.white.withValues(alpha: 0.28),
+                ),
+                boxShadow: selected ? AppColors.softShadow : null,
               ),
               child: Row(
                 children: [
-                  // Squircle Badge with idle breathing
-                  Container(
-                    width: 52.0,
-                    height: 52.0,
-                    decoration: BoxDecoration(
-                      color: bgColor,
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                    child: Center(
-                      child: Text(emoji, style: const TextStyle(fontSize: 26.0))
-                          .animate(onPlay: (c) => c.repeat(reverse: true))
-                          .scale(
-                            begin: const Offset(0.92, 0.92),
-                            end: const Offset(1.08, 1.08),
-                            duration: (1200 + (i % 4) * 200).ms,
-                            curve: Curves.easeInOut,
-                          ),
-                    ),
-                  ),
-                  const SizedBox(width: 14.0),
-                  // Title, Subtitle, Progress
+                  Text(item['emoji']!, style: const TextStyle(fontSize: 20)),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
-                          style: const TextStyle(
+                          item['label']!,
+                          style: TextStyle(
                             fontFamily: 'FredokaOne',
-                            fontSize: 15.0,
-                            color: AppColors.textPrimary,
+                            fontSize: 13.5,
+                            color: selected ? AppColors.primary : Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 2.0),
                         Text(
-                          subtitle,
-                          style: const TextStyle(
+                          item['sub']!,
+                          style: TextStyle(
                             fontFamily: 'Nunito',
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                            color: selected
+                                ? AppColors.textSecondary
+                                : Colors.white.withValues(alpha: 0.8),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6.0),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4.0),
-                                child: Container(
-                                  height: 5.0,
-                                  color: AppColors.primaryLight,
-                                  child: FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: progress,
-                                    child: Container(color: AppColors.primary),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8.0),
-                            Text(
-                              progressText,
-                              style: const TextStyle(
-                                fontFamily: 'Nunito',
-                                fontSize: 11.0,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12.0),
-                  // Purple Arrow Button with idle forward pulse
-                  Container(
-                    width: 36.0,
-                    height: 36.0,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x337C5CFC),
-                          blurRadius: 8,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white,
-                      size: 16.0,
-                    ),
+                  Icon(
+                    selected ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded,
+                    size: selected ? 20 : 14,
+                    color: selected ? AppColors.primary : Colors.white.withValues(alpha: 0.75),
                   ),
                 ],
               ),
             ),
-          )
-              .animate()
-              .fadeIn(delay: (i * 60).ms, duration: 320.ms)
-              .slideY(begin: 0.12, curve: Curves.easeOutBack);
-        },
+          );
+        }).toList(),
       );
     });
+  }
+
+  Widget _buildModuleCard(_LearnModule mod) {
+    return GestureDetector(
+      onTap: () {
+        HapticUtil.light();
+        AudioService.to.playTap();
+        Get.toNamed(mod.route);
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.clayShadow,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
+                color: mod.pastelBg,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              alignment: Alignment.center,
+              child: Text(mod.emoji, style: const TextStyle(fontSize: 32)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          mod.title,
+                          style: const TextStyle(
+                            fontFamily: 'FredokaOne',
+                            fontSize: 16,
+                            color: AppColors.textPrimary,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: mod.pastelBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          mod.badgeText,
+                          style: TextStyle(
+                            fontFamily: 'Nunito',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 10,
+                            color: mod.gradient.first,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    mod.subtitle,
+                    style: const TextStyle(
+                      fontFamily: 'Nunito',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      _buildStatusChip(mod),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: mod.gradient),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(_LearnModule mod) {
+    final progressValueFn = mod.progressValue;
+    final progressLabelFn = mod.progressLabel;
+    if (progressValueFn == null || progressLabelFn == null) {
+      return _statusPill(mod.pastelBg, mod.gradient.first, "Tap to Explore ✨");
+    }
+    return Obx(() {
+      final pct = progressValueFn();
+      final lbl = progressLabelFn();
+      return _statusPill(
+        pct > 0 ? AppColors.pastelMint : mod.pastelBg,
+        pct > 0 ? AppColors.mint : mod.gradient.first,
+        pct > 0 ? "✓ $lbl Explored" : "Tap to Explore ✨",
+      );
+    });
+  }
+
+  Widget _statusPill(Color bgColor, Color textColor, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: 'Nunito',
+          fontWeight: FontWeight.w800,
+          fontSize: 11,
+          color: textColor,
+        ),
+      ),
+    );
   }
 }

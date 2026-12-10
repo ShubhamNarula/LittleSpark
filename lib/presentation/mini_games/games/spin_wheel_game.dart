@@ -32,14 +32,14 @@ class _SpinWheelGameState extends State<SpinWheelGame>
   double _currentRotation = 0;
 
   static const List<Map<String, dynamic>> _rewards = [
-    {'emoji': '🪙', 'label': '10 Coins', 'coins': 10, 'xp': 0, 'color': Color(0xFFFFD700)},
-    {'emoji': '⭐', 'label': '1 Star', 'coins': 0, 'xp': 15, 'color': Color(0xFF60A5FA)},
-    {'emoji': '💎', 'label': '25 Coins', 'coins': 25, 'xp': 0, 'color': Color(0xFFC084FC)},
-    {'emoji': '🔥', 'label': '20 XP', 'coins': 0, 'xp': 20, 'color': Color(0xFFFF6B6B)},
-    {'emoji': '🌟', 'label': '2 Stars', 'coins': 0, 'xp': 30, 'color': Color(0xFF22C55E)},
-    {'emoji': '🏆', 'label': '50 Coins!', 'coins': 50, 'xp': 10, 'color': Color(0xFFFB923C)},
-    {'emoji': '🎁', 'label': '15 Coins', 'coins': 15, 'xp': 5, 'color': Color(0xFFF472B6)},
-    {'emoji': '✨', 'label': '30 XP', 'coins': 5, 'xp': 30, 'color': Color(0xFF4ECDC4)},
+    {'emoji': '🎹', 'label': 'Music Cheer', 'color': Color(0xFFFFD700)},
+    {'emoji': '🎨', 'label': 'Art Magic', 'color': Color(0xFF60A5FA)},
+    {'emoji': '🌈', 'label': 'Rainbow Hug', 'color': Color(0xFFC084FC)},
+    {'emoji': '🦁', 'label': 'Lion Roar!', 'color': Color(0xFFFF6B6B)},
+    {'emoji': '🧩', 'label': 'Smart Champ', 'color': Color(0xFF22C55E)},
+    {'emoji': '🏆', 'label': 'Super Trophy!', 'color': Color(0xFFFB923C)},
+    {'emoji': '🎁', 'label': 'Toy Surprise', 'color': Color(0xFFF472B6)},
+    {'emoji': '🚀', 'label': 'Space Boost!', 'color': Color(0xFF4ECDC4)},
   ];
 
   @override
@@ -93,16 +93,7 @@ class _SpinWheelGameState extends State<SpinWheelGame>
   }
 
   void _onSpinComplete() {
-    final reward = _rewards[_wonRewardIndex];
-    final coinsWon = reward['coins'] as int;
-    final xpWon = reward['xp'] as int;
-
-    if (coinsWon > 0) _progress.addCoins(coinsWon);
-    if (xpWon > 0) _progress.addXP(xpWon);
-    if (reward['label'].toString().contains('Star')) {
-      _progress.addStar();
-      if (reward['label'].toString().contains('2')) _progress.addStar();
-    }
+    _progress.incrementMiniGamesPlayed();
 
     // Mark as spun today
     try {
@@ -160,7 +151,7 @@ class _SpinWheelGameState extends State<SpinWheelGame>
 
             // Spin instruction
             if (!_showResult && !_alreadySpunToday)
-              Text("Spin the wheel for free rewards!",
+              Text("Spin the wheel for a fun surprise!",
                   style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70))
                   .animate()
                   .fadeIn(),

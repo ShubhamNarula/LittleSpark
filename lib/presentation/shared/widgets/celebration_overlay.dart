@@ -25,7 +25,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
   late final AnimationController _rainController;
   final _rand = Random();
 
-  static const _emojis = ['🌟', '⭐', '🎉', '🎊', '🏆', '💎', '🪙', '🎈', '✨', '🔥', '💫', '🌈'];
+  static const _emojis = ['🎉', '🎊', '🏆', '🎨', '🎵', '🎈', '✨', '🚀', '💫', '🌈'];
   static const _praises = ['AMAZING!', 'SUPERSTAR!', 'GENIUS!', 'FANTASTIC!', 'WOW!', 'BRILLIANT!'];
 
   late final List<_FallingEmoji> _particles;
@@ -70,7 +70,9 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
     final size = MediaQuery.of(context).size;
 
     return IgnorePointer(
-      child: SizedBox.expand(
+      child: Material(
+        type: MaterialType.transparency,
+        child: SizedBox.expand(
         child: Stack(
           children: [
             // Raining emoji particles
@@ -136,6 +138,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
             ),
           ],
         ),
+      ),
       ),
     );
   }

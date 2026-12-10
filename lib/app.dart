@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'services/analytics_service.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_routes.dart';
+import 'services/force_update_service.dart';
 
-// Screens
 import 'presentation/splash/splash_screen.dart';
 import 'presentation/force_update/force_update_screen.dart';
-import 'services/force_update_service.dart';
 import 'presentation/home/home_screen.dart';
 import 'presentation/home/home_controller.dart';
-import 'presentation/home/learning_map_screen.dart';
 import 'presentation/alphabet/alphabet_screen.dart';
 import 'presentation/alphabet/alphabet_controller.dart';
 import 'presentation/alphabet/letter_tracing_screen.dart';
@@ -26,47 +26,45 @@ import 'presentation/fruits/fruits_screen.dart';
 import 'presentation/fruits/fruits_controller.dart';
 import 'presentation/voice/voice_screen.dart';
 import 'presentation/voice/voice_controller.dart';
-import 'presentation/rewards/rewards_screen.dart';
-import 'presentation/rewards/rewards_controller.dart';
-import 'presentation/alphabet_find/alphabet_find_screen.dart';
-import 'presentation/alphabet_find/alphabet_find_game_screen.dart';
-import 'presentation/alphabet_find/alphabet_find_controller.dart';
-import 'presentation/numbers_find/numbers_find_screen.dart';
-import 'presentation/numbers_find/numbers_find_game_screen.dart';
-import 'presentation/numbers_find/numbers_find_controller.dart';
-import 'presentation/profile/profile_screen.dart';
-import 'presentation/profile/profile_controller.dart';
-import 'presentation/mini_games/mini_games_screen.dart';
-import 'presentation/mini_games/mini_games_controller.dart';
 import 'presentation/mini_games/games/listen_choose_game.dart';
 import 'presentation/mini_games/games/pattern_logic_game.dart';
+import 'presentation/mini_games/games/shadow_match_game.dart';
+import 'presentation/mini_games/games/sorting_mania_game.dart';
+import 'presentation/mini_games/games/surprise_eggs_game.dart';
+import 'presentation/music_studio/music_studio_screen.dart';
+import 'presentation/hindi/hindi_varnamala_screen.dart';
+import 'presentation/knowledge/good_habits_screen.dart';
+import 'presentation/knowledge/opposites_screen.dart';
+import 'presentation/knowledge/world_knowledge_screen.dart';
 import 'presentation/rhymes/rhymes_screen.dart';
 import 'presentation/rhymes/rhymes_controller.dart';
 import 'presentation/vocabulary/first_words_screen.dart';
 import 'presentation/vocabulary/body_parts_screen.dart';
 import 'presentation/vocabulary/space_explorer_screen.dart';
-import 'presentation/learning_adventure/controllers/adventure_controller.dart';
-import 'presentation/learning_adventure/screens/adventure_home_screen.dart';
-import 'presentation/learning_adventure/screens/adventure_game_screen.dart';
-import 'presentation/learning_adventure/screens/adventure_result_screen.dart';
 import 'presentation/rewards/sticker_book/sticker_book_screen.dart';
-import 'presentation/video_stories/video_stories_screen.dart';
 import 'presentation/comic_books/comic_books_screen.dart';
 
 class LittleSparkApp extends StatelessWidget {
-  const LittleSparkApp({Key? key}) : super(key: key);
+  const LittleSparkApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
       title: 'LittleSpark',
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
       initialRoute: AppRoutes.splash,
       debugShowCheckedModeBanner: false,
       defaultTransition: Transition.fadeIn,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: const Duration(milliseconds: 280),
+      builder: (context, child) {
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.statusBarStyleForColor(AppColors.gradientTop),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       navigatorObservers: [
-        if (Get.isRegistered<AnalyticsService>() && AnalyticsService.to.observer != null)
+        if (Get.isRegistered<AnalyticsService>() &&
+            AnalyticsService.to.observer != null)
           AnalyticsService.to.observer!,
       ],
       getPages: [
@@ -86,10 +84,6 @@ class LittleSparkApp extends StatelessWidget {
               Get.put<HomeController>(HomeController(), permanent: true);
             }
           }),
-        ),
-        GetPage(
-          name: AppRoutes.learningMap,
-          page: () => const LearningMapScreen(),
         ),
         GetPage(
           name: AppRoutes.alphabet,
@@ -131,7 +125,7 @@ class LittleSparkApp extends StatelessWidget {
         ),
         GetPage(
           name: AppRoutes.storyHaven,
-          page: () => const VideoStoriesScreen(),
+          page: () => const ComicBooksScreen(),
         ),
         GetPage(
           name: AppRoutes.listenChoose,
@@ -140,6 +134,38 @@ class LittleSparkApp extends StatelessWidget {
         GetPage(
           name: AppRoutes.patternLogic,
           page: () => const PatternLogicGame(),
+        ),
+        GetPage(
+          name: AppRoutes.shadowMatch,
+          page: () => const ShadowMatchGame(),
+        ),
+        GetPage(
+          name: AppRoutes.sortingMania,
+          page: () => const SortingManiaGame(),
+        ),
+        GetPage(
+          name: AppRoutes.surpriseEggs,
+          page: () => const SurpriseEggsGame(),
+        ),
+        GetPage(
+          name: AppRoutes.musicStudio,
+          page: () => const MusicStudioScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.hindiVarnamala,
+          page: () => const HindiVarnamalaScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.goodHabits,
+          page: () => const GoodHabitsScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.opposites,
+          page: () => const OppositesScreen(),
+        ),
+        GetPage(
+          name: AppRoutes.worldKnowledge,
+          page: () => const WorldKnowledgeScreen(),
         ),
         GetPage(
           name: AppRoutes.colorsShapes,
@@ -170,80 +196,10 @@ class LittleSparkApp extends StatelessWidget {
           }),
         ),
         GetPage(
-          name: AppRoutes.rewards,
-          page: () => const RewardsScreen(),
-          binding: BindingsBuilder(() {
-            Get.lazyPut<RewardsController>(() => RewardsController());
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.alphabetFind,
-          page: () => const AlphabetFindScreen(),
-          binding: BindingsBuilder(() {
-            Get.lazyPut<AlphabetFindController>(() => AlphabetFindController());
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.alphabetFindGame,
-          page: () => AlphabetFindGameScreen(),
-        ),
-        GetPage(
-          name: AppRoutes.numbersFind,
-          page: () => const NumbersFindScreen(),
-          binding: BindingsBuilder(() {
-            Get.lazyPut<NumbersFindController>(() => NumbersFindController());
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.numbersFindGame,
-          page: () => NumbersFindGameScreen(),
-        ),
-        GetPage(
-          name: AppRoutes.profile,
-          page: () => const ProfileScreen(),
-          binding: BindingsBuilder(() {
-            Get.lazyPut<ProfileController>(() => ProfileController());
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.miniGames,
-          page: () => const MiniGamesScreen(),
-          binding: BindingsBuilder(() {
-            Get.lazyPut<MiniGamesController>(() => MiniGamesController());
-          }),
-        ),
-        GetPage(
           name: AppRoutes.rhymes,
           page: () => const RhymesScreen(),
           binding: BindingsBuilder(() {
             Get.lazyPut<RhymesController>(() => RhymesController());
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.learningAdventure,
-          page: () => const AdventureHomeScreen(),
-          binding: BindingsBuilder(() {
-            if (!Get.isRegistered<AdventureController>()) {
-              Get.put<AdventureController>(AdventureController(), permanent: true);
-            }
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.learningAdventureGame,
-          page: () => const AdventureGameScreen(),
-          binding: BindingsBuilder(() {
-            if (!Get.isRegistered<AdventureController>()) {
-              Get.put<AdventureController>(AdventureController(), permanent: true);
-            }
-          }),
-        ),
-        GetPage(
-          name: AppRoutes.learningAdventureResult,
-          page: () => const AdventureResultScreen(),
-          binding: BindingsBuilder(() {
-            if (!Get.isRegistered<AdventureController>()) {
-              Get.put<AdventureController>(AdventureController(), permanent: true);
-            }
           }),
         ),
         GetPage(

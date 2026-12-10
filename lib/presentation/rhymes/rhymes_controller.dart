@@ -158,7 +158,7 @@ class RhymesController extends GetxController {
     
     Get.rawSnackbar(
       title: "🎉 Rhyme Complete!",
-      message: "You earned 5 Coins and 10 XP! ⭐",
+      message: "Great singing! Pick another fun rhyme! 🎵",
       backgroundColor: const Color(0xFF22C55E),
       duration: const Duration(seconds: 3),
       borderRadius: 12,

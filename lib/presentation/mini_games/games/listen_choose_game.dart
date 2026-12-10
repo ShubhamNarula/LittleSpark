@@ -202,7 +202,7 @@ class _ListenChooseGameState extends State<ListenChooseGame> {
             const Text("🎧", style: TextStyle(fontSize: 50.0)),
             const SizedBox(height: 12.0),
             Text(
-              "You scored $_score points!\nEarned +50 XP & +30 Coins 🪙",
+              "You scored $_score points!\nAwesome listening! 🎧",
               style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
               textAlign: TextAlign.center,
             ),

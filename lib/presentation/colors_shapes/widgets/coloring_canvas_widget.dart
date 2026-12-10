@@ -496,8 +496,8 @@ class _ColoringCanvasWidgetState extends State<ColoringCanvasWidget> {
           ),
           messageText: Text(
             isPerfectMatch
-                ? "You matched the reference picture perfectly! +2 Stars +10 Coins 🪙"
-                : "You painted the whole ${widget.activeObject}! +1 Star +5 Coins 🪙",
+                ? "You matched the reference picture perfectly! 🎨"
+                : "You painted the whole ${widget.activeObject}! Great job! 🎨",
             style: const TextStyle(color: Colors.white70, fontSize: 14.0),
           ),
           backgroundColor: isPerfectMatch ? AppColors.mint : AppColors.gold,

@@ -1,324 +1,459 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/haptic_util.dart';
+import '../../../services/audio_service.dart';
 import '../../../services/progress_service.dart';
+import '../../../services/sticker_service.dart';
+import '../../profile/widgets/parent_zone_dialog.dart';
+import '../../shared/widgets/ad_banner_widget.dart';
 import '../home_controller.dart';
 
 class ProfileTabView extends StatelessWidget {
   final HomeController controller;
-
   const ProfileTabView({super.key, required this.controller});
-
-  static const List<String> _avatars = ['🦁', '🐯', '🐼', '🦊', '🦄', '🚀', '⭐', '🦖', '🐬', '🐶'];
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return CustomScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── Top Bar ──────────────────────────────────────────────
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  HapticUtil.light();
-                  controller.changeTab(0);
-                },
-                child: Container(
-                  width: 44.0,
-                  height: 44.0,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14.0),
-                    border: Border.all(color: AppColors.cardBorder, width: 1.0),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0A000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.textPrimary,
-                    size: 20.0,
-                  ),
-                ),
+      slivers: [
+        // 1. Header
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20, 56, 20, 14),
+            child: Text(
+              "Explorer Profile 🧑‍🚀",
+              style: TextStyle(
+                fontFamily: 'FredokaOne',
+                fontSize: 28,
+                color: Colors.white,
               ),
-              Text(
-                "My Explorer Profile 👦",
-                style: AppTextStyles.headingMedium.copyWith(
-                  fontSize: 20.0,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 44.0),
-            ],
-          ),
-          const SizedBox(height: 14.0),
-
-          // ── Hero Profile Card with Avatar Selection ──────────────
-          Container(
-            padding: const EdgeInsets.all(20.0),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24.0),
-              border: Border.all(color: AppColors.cardBorder, width: 1.0),
-              boxShadow: AppColors.clayShadow,
             ),
-            child: Column(
-              children: [
-                // Avatar circle
-                Obx(() => Container(
-                      width: 90.0,
-                      height: 90.0,
+          ),
+        ),
+
+        // 2. Hero Avatar & Unlocked Selector Card
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: AppColors.clayShadow,
+              ),
+              child: Obx(() {
+                final avatar = ProgressService.to.selectedAvatarRx.value;
+                final unlocked = ProgressService.to.unlockedAvatars.toList();
+
+                return Column(
+                  children: [
+                    Container(
+                      width: 96,
+                      height: 96,
                       decoration: BoxDecoration(
                         color: AppColors.pastelLavender,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.primary, width: 2.5),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1F7C5CFC),
-                            blurRadius: 16,
-                            offset: Offset(0, 6),
-                          ),
-                        ],
+                        border: Border.all(color: AppColors.primary, width: 3.5),
                       ),
-                      child: Center(
-                        child: Text(
-                          controller.selectedAvatar.value,
-                          style: const TextStyle(fontSize: 48.0),
-                        ),
-                      ),
-                    )),
-                const SizedBox(height: 12.0),
-                Obx(() => Text(
-                      "Level ${controller.level.value} Champ ✨",
-                      style: const TextStyle(
+                      alignment: Alignment.center,
+                      child: Text(avatar, style: const TextStyle(fontSize: 54)),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      "Little Explorer ✨",
+                      style: TextStyle(
                         fontFamily: 'FredokaOne',
-                        fontSize: 20.0,
+                        fontSize: 22,
                         color: AppColors.textPrimary,
                       ),
-                    )),
-                const SizedBox(height: 4.0),
-                Obx(() => Text(
-                      "${controller.xp.value} XP Earned",
-                      style: const TextStyle(
+                    ),
+                    const Text(
+                      "Explore lessons, games & stickers every day!",
+                      style: TextStyle(
                         fontFamily: 'Nunito',
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
                         color: AppColors.primary,
                       ),
-                    )),
-                const SizedBox(height: 16.0),
-                // Avatar Chooser Row
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Choose Your Avatar:",
-                    style: TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 8.0),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: _avatars.map((av) {
-                      return GestureDetector(
-                        onTap: () {
-                          HapticUtil.light();
-                          ProgressService.to.updateAvatar(av);
-                        },
-                        child: Obx(() {
-                          final isSelected = controller.selectedAvatar.value == av;
-                          return Container(
-                            margin: const EdgeInsets.only(right: 8.0),
-                            width: 44.0,
-                            height: 44.0,
-                            decoration: BoxDecoration(
-                              color: isSelected ? AppColors.primaryLight : AppColors.scaffoldBg,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected ? AppColors.primary : Colors.transparent,
-                                width: 2.0,
+                    const SizedBox(height: 16),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "Choose Your Avatar:",
+                        style: TextStyle(
+                          fontFamily: 'FredokaOne',
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 56,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: unlocked.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (_, idx) {
+                          final emoji = unlocked[idx];
+                          final active = emoji == avatar;
+                          return GestureDetector(
+                            onTap: () {
+                              HapticUtil.light();
+                              AudioService.to.playTap();
+                              ProgressService.to.updateAvatar(emoji);
+                            },
+                            child: Container(
+                              width: 54,
+                              height: 54,
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? AppColors.primary
+                                    : AppColors.pastelLavender,
+                                shape: BoxShape.circle,
+                                border: active
+                                    ? Border.all(color: AppColors.gold, width: 3)
+                                    : null,
                               ),
-                            ),
-                            child: Center(
-                              child: Text(av, style: const TextStyle(fontSize: 22.0)),
+                              alignment: Alignment.center,
+                              child: Text(emoji, style: const TextStyle(fontSize: 28)),
                             ),
                           );
-                        }),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }),
             ),
           ),
-          const SizedBox(height: 16.0),
+        ),
 
-          // ── Stat Tiles ───────────────────────────────────────────
-          Row(
-            children: [
-              Expanded(
-                child: _buildStatTile(
-                  icon: "⭐",
-                  title: "Stars",
-                  value: "${controller.totalStars.value}",
-                  bgColor: AppColors.pastelYellow,
-                ),
-              ),
-              const SizedBox(width: 10.0),
-              Expanded(
-                child: _buildStatTile(
-                  icon: "🪙",
-                  title: "Coins",
-                  value: "${controller.coins.value}",
-                  bgColor: AppColors.pastelPeach,
-                ),
-              ),
-              const SizedBox(width: 10.0),
-              Expanded(
-                child: _buildStatTile(
-                  icon: "🔥",
-                  title: "Streak",
-                  value: "${controller.dailyStreak.value}d",
-                  bgColor: AppColors.pastelRose,
-                ),
-              ),
-            ],
+        // 3. Reactive Live Stats Row (Learning Activity Milestones)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Obx(() => Row(
+                  children: [
+                    _buildStatTile("🎨", "${StickerService.to.unlockedCount}", "Stickers"),
+                    const SizedBox(width: 12),
+                    _buildStatTile("🕹️", "${ProgressService.to.miniGamesPlayedRx.value}", "Games"),
+                    const SizedBox(width: 12),
+                    _buildStatTile("🔥", "${ProgressService.to.dailyStreakRx.value}d", "Streak"),
+                  ],
+                )),
           ),
-          const SizedBox(height: 16.0),
+        ),
 
-          // ── Parent Dashboard Button ──────────────────────────────
-          GestureDetector(
-            onTap: () {
-              HapticUtil.light();
-              Get.toNamed(AppRoutes.profile);
-            },
+        // 4. Child Age Mode Switcher
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Container(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(22.0),
-                border: Border.all(color: AppColors.cardBorder, width: 1.0),
+                borderRadius: BorderRadius.circular(24),
                 boxShadow: AppColors.clayShadow,
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 46.0,
-                    height: 46.0,
-                    decoration: BoxDecoration(
-                      color: AppColors.pastelSky,
-                      borderRadius: BorderRadius.circular(14.0),
+              child: Obx(() {
+                final selected = ProgressService.to.selectedAgeGroupRx.value;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Child Age Learning Mode 👶",
+                      style: TextStyle(
+                        fontFamily: 'FredokaOne',
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                    child: const Center(
-                      child: Text("📊", style: TextStyle(fontSize: 24.0)),
+                    const SizedBox(height: 4),
+                    const Text(
+                      "Automatically tailors lessons & difficulty in Learn and Games",
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 14.0),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Text(
-                          "Parent Dashboard & Settings",
+                        _ageChip('all', '🌟 All Ages', selected),
+                        _ageChip('toddler', '🍼 2–3 Yrs', selected),
+                        _ageChip('preschool', '🎒 3–5 Yrs', selected),
+                        _ageChip('explorer', '🚀 5–8 Yrs', selected),
+                      ],
+                    ),
+                  ],
+                );
+              }),
+            ),
+          ),
+        ),
+
+        // 5. Audio & Voice Quick Controls
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: AppColors.clayShadow,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: Obx(() => Column(
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          "🎵 Background Music",
                           style: TextStyle(
                             fontFamily: 'FredokaOne',
-                            fontSize: 15.0,
+                            fontSize: 15,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2.0),
-                        Text(
-                          "View skill mastery, time limits & pin lock",
+                        value: !AudioService.to.isBgmMuted.value,
+                        activeColor: AppColors.mint,
+                        onChanged: (enabled) => AudioService.to.setBgmMuted(!enabled),
+                      ),
+                      const Divider(height: 1),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          "🔊 Sound Effects & Chimes",
                           style: TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                            fontFamily: 'FredokaOne',
+                            fontSize: 15,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: AppColors.textMuted,
-                    size: 16.0,
-                  ),
-                ],
+                        value: !AudioService.to.isSfxMuted.value,
+                        activeColor: AppColors.primary,
+                        onChanged: (enabled) => AudioService.to.setSfxMuted(!enabled),
+                      ),
+                    ],
+                  )),
               ),
             ),
           ),
-          const SizedBox(height: 16.0),
-        ],
+        ),
+
+        // 6. Parent Zone & Sticker Book Shortcuts
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: GestureDetector(
+              onTap: () {
+                HapticUtil.medium();
+                AudioService.to.playTap();
+                Get.dialog(const ParentZoneDialog());
+              },
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppColors.clayShadow,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.pastelSky,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text("📊", style: TextStyle(fontSize: 26)),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Parent Dashboard & Analytics",
+                            style: TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 16,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            "View skill mastery, age mode & audio controls",
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+            child: GestureDetector(
+              onTap: () {
+                HapticUtil.light();
+                Get.toNamed(AppRoutes.stickerBook);
+              },
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppColors.clayShadow,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.pastelPeach,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text("🧸", style: TextStyle(fontSize: 26)),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "My Sticker Album",
+                            style: TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 16,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            "Paste & collect stickers won in games!",
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: AdBannerWidget(),
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 110)),
+      ],
+    );
+  }
+
+  Widget _buildStatTile(String emoji, String value, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: AppColors.clayShadow,
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.pastelLavender,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              alignment: Alignment.center,
+              child: Text(emoji, style: const TextStyle(fontSize: 24)),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontFamily: 'FredokaOne',
+                fontSize: 20,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildStatTile({
-    required String icon,
-    required String title,
-    required String value,
-    required Color bgColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 10.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20.0),
-        border: Border.all(color: AppColors.cardBorder, width: 1.0),
-        boxShadow: AppColors.clayShadow,
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 42.0,
-            height: 42.0,
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12.0),
-            ),
-            child: Center(
-              child: Text(icon, style: const TextStyle(fontSize: 22.0)),
-            ),
+  Widget _ageChip(String id, String label, String selected) {
+    final active = id == selected;
+    return GestureDetector(
+      onTap: () {
+        HapticUtil.light();
+        AudioService.to.playTap();
+        ProgressService.to.setAgeGroup(id);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? AppColors.primary : AppColors.pastelLavender,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'FredokaOne',
+            fontSize: 12,
+            color: active ? Colors.white : AppColors.textPrimary,
           ),
-          const SizedBox(height: 8.0),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: 'FredokaOne',
-              fontSize: 18.0,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2.0),
-          Text(
-            title,
-            style: const TextStyle(
-              fontFamily: 'Nunito',
-              fontSize: 11.0,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

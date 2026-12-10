@@ -7,7 +7,6 @@ import '../../core/utils/haptic_util.dart';
 import '../../data/models/comic_book_model.dart';
 import '../../services/ad_service.dart';
 import '../../services/audio_service.dart';
-import '../../services/progress_service.dart';
 import '../../services/tts_service.dart';
 
 /// Single-page realistic 3D Book Reader with page curl & flip animation.
@@ -43,7 +42,7 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
 
     _turnController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 550),
+      duration: const Duration(milliseconds: 520),
     );
 
     _turnAnimation = CurvedAnimation(
@@ -176,12 +175,14 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
 
     final velocity = details.primaryVelocity ?? 0.0;
     final value = _turnController.value;
+    final fastCommit = (_isTurningForward && velocity < -350.0) ||
+        (!_isTurningForward && velocity > 350.0);
 
-    if (value > 0.3 || velocity.abs() > 400.0) {
-      // Commit page turn
+    if (value > 0.28 || fastCommit) {
+      // Commit realistic page turn
       _turnController.forward(from: value);
     } else {
-      // Spring back
+      // Smoothly lay page back down
       _turnController.reverse(from: value);
     }
   }
@@ -191,11 +192,6 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
     _confettiController.play();
     if (Get.isRegistered<AudioService>()) {
       AudioService.to.playStar();
-    }
-    if (Get.isRegistered<ProgressService>()) {
-      ProgressService.to.addXP(30);
-      ProgressService.to.addCoins(20);
-      ProgressService.to.addStar();
     }
 
     showDialog(
@@ -216,12 +212,12 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("📖 ⭐ 🏆", style: TextStyle(fontSize: 48.0)),
+            const Text("📖 🎉 🏆", style: TextStyle(fontSize: 48.0)),
             const SizedBox(height: 12.0),
             Text(
               _isHindi
-                  ? "आपने '${widget.book.titleHi}' पढ़ ली!\nकमाए +30 XP, +20 सिक्के & +1 स्टार! 🌟"
-                  : "You read '${widget.book.titleEn}'!\nEarned +30 XP, +20 Coins & +1 Star! 🌟",
+                  ? "आपने '${widget.book.titleHi}' पूरी पढ़ ली! बहुत बढ़िया! 🌟"
+                  : "You read '${widget.book.titleEn}'! Great reading! 🎉",
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Nunito',
@@ -239,7 +235,7 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
                 Navigator.of(ctx).pop();
                 Navigator.of(context).pop();
                 if (Get.isRegistered<AdService>()) {
-                  AdService.to.showInterstitialAd();
+                  AdService.to.showSmartInterstitial(forceOnCompletion: true);
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -587,94 +583,65 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
     );
   }
 
-  // ── Animated 3D Page Turn with Cylinder Curl & Dynamic Shadow ──────
+  // ── Authentic 3D Hinged Book-Page Turn (Rotates smoothly around Spine) ──
   Widget _buildAnimatedPageFlip(double t, double width, double height) {
-    final int topPageIndex;
-    final int bottomPageIndex;
-    final double curlProgress;
+    final int turningPageIndex;
+    final int underneathPageIndex;
+    final double liftProgress; // 0.0 = flat open, 1.0 = lifted into spine
 
     if (_isTurningForward) {
-      // Forward turn: current page curls away to reveal next page
-      topPageIndex = _currentPage;
-      bottomPageIndex = math.min(_currentPage + 1, widget.book.pages.length - 1);
-      curlProgress = t; // 0.0 -> 1.0 (right to left)
+      turningPageIndex = _currentPage;
+      underneathPageIndex = math.min(_currentPage + 1, widget.book.pages.length - 1);
+      liftProgress = t;
     } else {
-      // Backward turn: previous page curls back over current page
-      topPageIndex = math.max(_currentPage - 1, 0);
-      bottomPageIndex = _currentPage;
-      curlProgress = 1.0 - t; // 1.0 -> 0.0 (left to right)
+      turningPageIndex = math.max(_currentPage - 1, 0);
+      underneathPageIndex = _currentPage;
+      liftProgress = 1.0 - t;
     }
 
-    final foldX = width * (1.0 - curlProgress);
-    final curlWidth = (width * 0.16).clamp(24.0, 52.0) * math.sin(curlProgress * math.pi);
+    // 3D rotation angle around left spine: 0 -> ~88 deg
+    final angle = liftProgress * (math.pi * 0.49);
+    // Depth-of-field subtle zoom on underlying page as leaf lifts away
+    final underneathScale = 0.985 + (0.015 * (1.0 - liftProgress));
+    // Soft fade only near edge-on vertical spine angle so transition never pops
+    final pageOpacity = liftProgress > 0.82
+        ? ((1.0 - liftProgress) / 0.18).clamp(0.0, 1.0)
+        : 1.0;
 
     return Stack(
       children: [
-        // 1. Revealed Bottom Page (Next Page)
+        // 1. Underneath Page (Revealed smoothly with Ambient Cast Shadow)
         Positioned.fill(
-          child: _buildSinglePage(
-            widget.book.pages[bottomPageIndex],
-            bottomPageIndex,
-            width,
-            height,
-          ),
-        ),
-
-        // 2. Cast Shadow on Revealed Page
-        if (curlProgress > 0.05 && curlProgress < 0.95)
-          Positioned(
-            left: foldX,
-            top: 0,
-            bottom: 0,
-            width: (width * 0.22).clamp(20.0, 70.0),
-            child: IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Colors.black.withValues(
-                        alpha: (0.36 * math.sin(curlProgress * math.pi)).clamp(0.0, 0.4),
-                      ),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-        // 3. Top Page clipped up to the curl line
-        Positioned.fill(
-          child: ClipPath(
-            clipper: _PageCurlClipper(foldX: foldX, curlWidth: curlWidth),
+          child: Transform.scale(
+            scale: underneathScale,
             child: Stack(
               children: [
-                _buildSinglePage(
-                  widget.book.pages[topPageIndex],
-                  topPageIndex,
-                  width,
-                  height,
+                Positioned.fill(
+                  child: _buildSinglePage(
+                    widget.book.pages[underneathPageIndex],
+                    underneathPageIndex,
+                    width,
+                    height,
+                  ),
                 ),
-                // Inner crease shadow along the curl fold
-                Positioned(
-                  left: (foldX - curlWidth * 1.5).clamp(0.0, width),
-                  top: 0,
-                  bottom: 0,
-                  width: curlWidth * 1.5,
+                // Dynamic shadow cast by the lifting page above it
+                Positioned.fill(
                   child: IgnorePointer(
-                    child: Container(
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                           colors: [
-                            Colors.transparent,
                             Colors.black.withValues(
-                              alpha: (0.28 * math.sin(curlProgress * math.pi)).clamp(0.0, 0.35),
+                              alpha: (0.28 * (1.0 - liftProgress)).clamp(0.0, 0.30),
                             ),
+                            Colors.black.withValues(
+                              alpha: (0.10 * (1.0 - liftProgress)).clamp(0.0, 0.12),
+                            ),
+                            Colors.transparent,
                           ],
+                          stops: const [0.0, 0.45, 1.0],
                         ),
                       ),
                     ),
@@ -685,39 +652,56 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
           ),
         ),
 
-        // 4. Curled Paper Cylinder with Specular Light Crest
-        if (curlWidth > 2.0)
-          Positioned(
-            left: (foldX - curlWidth).clamp(0.0, width),
-            top: 0,
-            bottom: 0,
-            width: curlWidth * 2.0,
-            child: IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.18),
-                      const Color(0xFFF7F2E7), // Paper underside
-                      Colors.white.withValues(alpha: 0.90), // Specular light highlight!
-                      const Color(0xFFECE4D5),
-                      Colors.black.withValues(alpha: 0.22),
-                    ],
-                    stops: const [0.0, 0.28, 0.52, 0.78, 1.0],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(3, 0),
+        // 2. Lifting / Turning Page Pivoting around Left Spine Binding
+        Positioned.fill(
+          child: Opacity(
+            opacity: pageOpacity,
+            child: Transform(
+              alignment: Alignment.centerLeft,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.00085)
+                ..rotateY(angle),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: _buildSinglePage(
+                      widget.book.pages[turningPageIndex],
+                      turningPageIndex,
+                      width,
+                      height,
                     ),
-                  ],
-                ),
+                  ),
+                  // Natural curved paper lighting & shading on lifting leaf
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(
+                                alpha: (0.14 * math.sin(liftProgress * math.pi)).clamp(0.0, 0.18),
+                              ),
+                              Colors.transparent,
+                              Colors.white.withValues(
+                                alpha: (0.24 * math.sin(liftProgress * math.pi)).clamp(0.0, 0.25),
+                              ),
+                              Colors.black.withValues(
+                                alpha: (0.16 * math.sin(liftProgress * math.pi)).clamp(0.0, 0.20),
+                              ),
+                            ],
+                            stops: const [0.0, 0.65, 0.92, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
+        ),
       ],
     );
   }
@@ -1020,36 +1004,4 @@ class _ComicBookReaderScreenState extends State<ComicBookReaderScreen>
       ),
     );
   }
-}
-
-/// Custom Clipper for curved page curl edge.
-class _PageCurlClipper extends CustomClipper<Path> {
-  final double foldX;
-  final double curlWidth;
-
-  const _PageCurlClipper({required this.foldX, required this.curlWidth});
-
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    path.moveTo(0, 0);
-    path.lineTo(foldX, 0);
-
-    // Natural page curvature arc in the middle
-    final arcBuldge = (curlWidth * 0.4).clamp(0.0, 16.0);
-    path.quadraticBezierTo(
-      foldX - arcBuldge,
-      size.height / 2,
-      foldX,
-      size.height,
-    );
-
-    path.lineTo(0, size.height);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(_PageCurlClipper oldClipper) =>
-      oldClipper.foldX != foldX || oldClipper.curlWidth != curlWidth;
 }

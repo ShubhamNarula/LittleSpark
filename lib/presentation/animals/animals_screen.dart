@@ -334,7 +334,7 @@ class AnimalsScreen extends GetView<AnimalsController> {
               return Column(
                 children: [
                   Text(
-                    "🎉 Correct! You are an animal expert! +5 Coins 🪙",
+                    "🎉 Correct! You are an animal expert!",
                     style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint, fontSize: 16.0),
                     textAlign: TextAlign.center,
                   ),

@@ -21,6 +21,21 @@ class FirstWordsScreen extends StatefulWidget {
 
 class _FirstWordsScreenState extends State<FirstWordsScreen> {
   String _selectedCategory = VocabularyData.categories.first;
+  final Map<String, GlobalKey> _catKeys = {};
+
+  void _scrollToCategory(String cat) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _catKeys[cat]?.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeInOutCubic,
+          alignment: 0.5,
+        );
+      }
+    });
+  }
 
   void _onItemTap(VocabularyItem item) {
     HapticUtil.light();
@@ -141,40 +156,43 @@ class _FirstWordsScreenState extends State<FirstWordsScreen> {
           Container(
             height: 48.0,
             margin: const EdgeInsets.symmetric(vertical: 10.0),
-            child: ListView.builder(
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              itemCount: VocabularyData.categories.length,
-              itemBuilder: (ctx, i) {
-                final cat = VocabularyData.categories[i];
-                final isSelected = _selectedCategory == cat;
+              child: Row(
+                children: VocabularyData.categories.map((cat) {
+                  final isSelected = _selectedCategory == cat;
+                  final catKey = _catKeys.putIfAbsent(cat, () => GlobalKey());
 
-                return GestureDetector(
-                  onTap: () {
-                    HapticUtil.light();
-                    setState(() => _selectedCategory = cat);
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 8.0),
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.gold : Colors.white10,
-                      borderRadius: BorderRadius.circular(16.0),
-                    ),
-                    child: Center(
-                      child: Text(
-                        cat,
-                        style: TextStyle(
-                          fontFamily: 'FredokaOne',
-                          color: isSelected ? AppColors.bgDark : Colors.white70,
-                          fontSize: 14.0,
+                  return GestureDetector(
+                    key: catKey,
+                    onTap: () {
+                      HapticUtil.light();
+                      setState(() => _selectedCategory = cat);
+                      _scrollToCategory(cat);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 8.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.gold : Colors.white10,
+                        borderRadius: BorderRadius.circular(16.0),
+                      ),
+                      child: Center(
+                        child: Text(
+                          cat,
+                          style: TextStyle(
+                            fontFamily: 'FredokaOne',
+                            color: isSelected ? AppColors.bgDark : Colors.white70,
+                            fontSize: 14.0,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                }).toList(),
+              ),
             ),
           ),
 

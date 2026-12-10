@@ -25,11 +25,10 @@ class StickerBookScreen extends StatelessWidget {
             showLeading: true,
           ),
 
-          // Progress & Album Header Bar
+          // Album Header Bar
           Obx(() {
             final unlocked = controller.unlockedCount;
             final total = controller.totalCount;
-            final percent = controller.progressPercentage;
 
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
@@ -69,17 +68,6 @@ class StickerBookScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 10.0),
-                  // Progress Bar
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10.0),
-                    child: LinearProgressIndicator(
-                      value: percent,
-                      minHeight: 10.0,
-                      backgroundColor: Colors.white.withOpacity(0.1),
-                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.gold),
-                    ),
                   ),
                 ],
               ),

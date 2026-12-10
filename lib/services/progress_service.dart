@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 import 'audio_service.dart';
@@ -22,12 +21,29 @@ class ProgressService extends GetxService {
   final RxInt _voicePracticeCount = 0.obs;
   final RxSet<String> _unlockedBadges = <String>{}.obs;
 
-  // New stats for gamification
+  // New stats for gamification & age-tiered learning
   final RxInt _xp = 0.obs;
   final RxInt _coins = 0.obs;
   final RxInt _level = 1.obs;
-  final RxInt _dailyStreak = 1.obs;
+  final RxInt _dailyStreak = 0.obs;
   final RxString _selectedAvatar = '🧑‍🚀'.obs;
+  static const List<String> _allAvatars = [
+    '🧑‍🚀', '🦁', '🐯', '🐼', '🦊',
+    '🦄', '🦖', '🤖', '👑', '🐉',
+  ];
+  final RxSet<String> _unlockedAvatars = <String>{
+    '🧑‍🚀', '🦁', '🐯', '🐼', '🦊',
+    '🦄', '🦖', '🤖', '👑', '🐉',
+  }.obs;
+  final RxString _selectedAgeGroup = 'all'.obs; // 'all', 'toddler', 'preschool', 'explorer'
+
+  // Additional Curriculum & Mini-Game Tracking
+  final RxSet<String> _visitedHindi = <String>{}.obs;
+  final RxSet<String> _completedHabits = <String>{}.obs;
+  final RxSet<String> _visitedOpposites = <String>{}.obs;
+  final RxSet<String> _visitedWorldTopics = <String>{}.obs;
+  final RxInt _hatchedEggsCount = 0.obs;
+  final RxInt _musicNotesPlayed = 0.obs;
 
   // Mini-games tracking
   final RxInt _miniGamesPlayed = 0.obs;
@@ -88,8 +104,21 @@ class ProgressService extends GetxService {
     _xp.value = _box.get('xp', defaultValue: 0);
     _coins.value = _box.get('coins', defaultValue: 0);
     _level.value = _box.get('level', defaultValue: 1);
-    _dailyStreak.value = _box.get('dailyStreak', defaultValue: 1);
+    _dailyStreak.value = _box.get('dailyStreak', defaultValue: 0);
     _selectedAvatar.value = _box.get('selectedAvatar', defaultValue: '🧑‍🚀');
+    final List savedAvatars = _box.get(
+      'unlockedAvatars',
+      defaultValue: _allAvatars,
+    );
+    _unlockedAvatars.assignAll({...savedAvatars.cast<String>(), ..._allAvatars});
+    _selectedAgeGroup.value = _box.get('selectedAgeGroup', defaultValue: 'all');
+
+    _visitedHindi.addAll((_box.get('visitedHindi', defaultValue: []) as List).cast<String>());
+    _completedHabits.addAll((_box.get('completedHabits', defaultValue: []) as List).cast<String>());
+    _visitedOpposites.addAll((_box.get('visitedOpposites', defaultValue: []) as List).cast<String>());
+    _visitedWorldTopics.addAll((_box.get('visitedWorldTopics', defaultValue: []) as List).cast<String>());
+    _hatchedEggsCount.value = _box.get('hatchedEggsCount', defaultValue: 0);
+    _musicNotesPlayed.value = _box.get('musicNotesPlayed', defaultValue: 0);
     _miniGamesPlayed.value = _box.get('miniGamesPlayed', defaultValue: 0);
 
     // Load game high scores
@@ -170,6 +199,85 @@ class ProgressService extends GetxService {
 
   String get selectedAvatar => _selectedAvatar.value;
   RxString get selectedAvatarRx => _selectedAvatar;
+  RxSet<String> get unlockedAvatars => _unlockedAvatars;
+
+  String get selectedAgeGroup => _selectedAgeGroup.value;
+  RxString get selectedAgeGroupRx => _selectedAgeGroup;
+
+  RxSet<String> get visitedHindi => _visitedHindi;
+  RxSet<String> get completedHabits => _completedHabits;
+  RxSet<String> get visitedOpposites => _visitedOpposites;
+  RxSet<String> get visitedWorldTopics => _visitedWorldTopics;
+  int get hatchedEggsCount => _hatchedEggsCount.value;
+  RxInt get hatchedEggsCountRx => _hatchedEggsCount;
+  int get musicNotesPlayed => _musicNotesPlayed.value;
+  RxInt get musicNotesPlayedRx => _musicNotesPlayed;
+
+  void setAgeGroup(String ageGroup) {
+    _selectedAgeGroup.value = ageGroup;
+    _box.put('selectedAgeGroup', ageGroup);
+  }
+
+  void addVisitedHindi(String letter) {
+    if (!_visitedHindi.contains(letter)) {
+      _visitedHindi.add(letter);
+      _box.put('visitedHindi', _visitedHindi.toList());
+      _advanceDailyChallenge('learn_letters');
+      addStar();
+    }
+  }
+
+  void markHabitCompleted(String habitId) {
+    if (!_completedHabits.contains(habitId)) {
+      _completedHabits.add(habitId);
+      _box.put('completedHabits', _completedHabits.toList());
+      addStar();
+    }
+  }
+
+  /// Toggles habit completion on/off cleanly and persists to local Hive.
+  /// Returns true if selected after toggle, false if unselected.
+  bool toggleHabitCompleted(String habitId) {
+    if (_completedHabits.contains(habitId)) {
+      _completedHabits.remove(habitId);
+      _box.put('completedHabits', _completedHabits.toList());
+      return false;
+    } else {
+      _completedHabits.add(habitId);
+      _box.put('completedHabits', _completedHabits.toList());
+      addStar();
+      return true;
+    }
+  }
+
+  void addVisitedOpposite(String pairId) {
+    if (!_visitedOpposites.contains(pairId)) {
+      _visitedOpposites.add(pairId);
+      _box.put('visitedOpposites', _visitedOpposites.toList());
+      addStar();
+    }
+  }
+
+  void addVisitedWorldTopic(String topicId) {
+    if (!_visitedWorldTopics.contains(topicId)) {
+      _visitedWorldTopics.add(topicId);
+      _box.put('visitedWorldTopics', _visitedWorldTopics.toList());
+      addStar();
+    }
+  }
+
+  void incrementHatchedEggs() {
+    _hatchedEggsCount.value++;
+    _box.put('hatchedEggsCount', _hatchedEggsCount.value);
+    _advanceDailyChallenge('play_games');
+  }
+
+  void incrementMusicNotes() {
+    _musicNotesPlayed.value++;
+    if (_musicNotesPlayed.value % 10 == 0) {
+      _box.put('musicNotesPlayed', _musicNotesPlayed.value);
+    }
+  }
 
   int get miniGamesPlayed => _miniGamesPlayed.value;
   RxInt get miniGamesPlayedRx => _miniGamesPlayed;
@@ -274,6 +382,11 @@ class ProgressService extends GetxService {
     
     addXP(15);
     addCoins(5);
+
+    if (_dailyStreak.value == 0) {
+      _dailyStreak.value = 1;
+      _box.put('dailyStreak', 1);
+    }
     
     _advanceDailyChallenge('earn_stars');
     _checkBadges();
@@ -281,42 +394,6 @@ class ProgressService extends GetxService {
 
   void addXP(int amount) {
     _xp.value += amount;
-    final xpNeeded = _level.value * 100;
-    if (_xp.value >= xpNeeded) {
-      _xp.value -= xpNeeded;
-      _level.value++;
-      _box.put('level', _level.value);
-      addCoins(50);
-      
-      // Play level up sound
-      AudioService.to.playBadgeUnlock(); // plays completion.mp3
-      
-      // Show non-blocking popup notification
-      Get.rawSnackbar(
-        titleText: const Text(
-          "🎉 Level Up! 🎉",
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20.0,
-            fontFamily: 'FredokaOne',
-          ),
-        ),
-        messageText: Text(
-          "You reached Level ${_level.value}! +50 Coins 🪙",
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 16.0,
-            fontFamily: 'Nunito',
-          ),
-        ),
-        backgroundColor: const Color(0xFFC084FC),
-        borderRadius: 20,
-        margin: const EdgeInsets.all(16.0),
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 3),
-      );
-    }
     _box.put('xp', _xp.value);
   }
 
@@ -329,6 +406,21 @@ class ProgressService extends GetxService {
   void updateAvatar(String emoji) {
     _selectedAvatar.value = emoji;
     _box.put('selectedAvatar', emoji);
+  }
+
+  bool unlockAvatarWithCoins(String emoji, int cost) {
+    if (_unlockedAvatars.contains(emoji)) {
+      updateAvatar(emoji);
+      return true;
+    }
+    if (_coins.value < cost) return false;
+    _coins.value -= cost;
+    _box.put('coins', _coins.value);
+    _unlockedAvatars.add(emoji);
+    _box.put('unlockedAvatars', _unlockedAvatars.toList());
+    updateAvatar(emoji);
+    AudioService.to.playStar();
+    return true;
   }
 
   void incrementMiniGamesPlayed() {
@@ -349,13 +441,13 @@ class ProgressService extends GetxService {
   static const List<Map<String, dynamic>> _challengePool = [
     {'type': 'learn_letters', 'text': 'Trace or learn 3 letters! 🔤', 'target': 3, 'emoji': '🔤', 'route': '/alphabet'},
     {'type': 'learn_numbers', 'text': 'Explore 5 numbers! 🔢', 'target': 5, 'emoji': '🔢', 'route': '/numbers'},
-    {'type': 'play_games', 'text': 'Play 2 fun mini-games! 🎮', 'target': 2, 'emoji': '🎮', 'route': '/miniGames'},
+    {'type': 'play_games', 'text': 'Play 2 fun mini-games! 🎮', 'target': 2, 'emoji': '🎮', 'route': '/surprise-eggs'},
     {'type': 'visit_animals', 'text': 'Discover 3 animal friends! 🐾', 'target': 3, 'emoji': '🐾', 'route': '/animals'},
     {'type': 'visit_fruits', 'text': 'Explore 3 yummy fruits! 🍎', 'target': 3, 'emoji': '🍎', 'route': '/fruits'},
-    {'type': 'read_stories', 'text': 'Read 1 bedtime story! 📖', 'target': 1, 'emoji': '📖', 'route': '/storyHaven'},
+    {'type': 'read_stories', 'text': 'Read 1 bedtime story! 📖', 'target': 1, 'emoji': '📖', 'route': '/comic-books'},
     {'type': 'listen_rhymes', 'text': 'Enjoy 2 nursery rhymes! 🎵', 'target': 2, 'emoji': '🎵', 'route': '/rhymes'},
     {'type': 'voice_practice', 'text': 'Practice speaking 3 words! 🎤', 'target': 3, 'emoji': '🎤', 'route': '/voice'},
-    {'type': 'earn_coins', 'text': 'Collect 20 shiny coins! 🪙', 'target': 20, 'emoji': '🪙', 'route': '/alphabet'},
+    {'type': 'play_games', 'text': 'Play 2 fun puzzle games! 🧩', 'target': 2, 'emoji': '🧩', 'route': '/surprise-eggs'},
   ];
 
   void _setupDailyChallenge() {
@@ -446,13 +538,22 @@ class ProgressService extends GetxService {
     _visitedFruits.clear();
     _visitedColors.clear();
     _visitedShapes.clear();
+    _visitedRhymes.clear();
+    _visitedHindi.clear();
+    _completedHabits.clear();
+    _visitedOpposites.clear();
+    _visitedWorldTopics.clear();
+    _hatchedEggsCount.value = 0;
+    _musicNotesPlayed.value = 0;
     _voicePracticeCount.value = 0;
     _unlockedBadges.clear();
     _xp.value = 0;
     _coins.value = 0;
     _level.value = 1;
-    _dailyStreak.value = 1;
+    _dailyStreak.value = 0;
     _selectedAvatar.value = '🧑‍🚀';
+    _unlockedAvatars.assignAll(_allAvatars);
+    _selectedAgeGroup.value = 'all';
     _miniGamesPlayed.value = 0;
     _gameHighScores.clear();
     _memoryMatchMaxLevel.value = 1;
@@ -477,7 +578,7 @@ class ProgressService extends GetxService {
     _box.put('xp', 0);
     _box.put('coins', 0);
     _box.put('level', 1);
-    _box.put('dailyStreak', 1);
+    _box.put('dailyStreak', 0);
     _box.put('selectedAvatar', '🧑‍🚀');
   }
 

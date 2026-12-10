@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/audio_service.dart';
 import 'bouncy_button.dart';
@@ -44,8 +46,11 @@ class GradientAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double statusBarHeight = MediaQuery.of(context).padding.top;
-    
-    return Container(
+    final topColor = gradient.isNotEmpty ? gradient.first : Theme.of(context).primaryColor;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.statusBarStyleForColor(topColor),
+      child: Container(
       height: 100.0 + statusBarHeight,
       padding: EdgeInsets.only(
         top: statusBarHeight + 8.0,
@@ -75,7 +80,7 @@ class GradientAppBar extends StatelessWidget {
         children: [
           // Back Button / Left Spacer
           SizedBox(
-            width: 72.0,
+            width: showLeading ? 54.0 : 12.0,
             child: showLeading
                 ? Align(
                     alignment: Alignment.centerLeft,
@@ -108,41 +113,53 @@ class GradientAppBar extends StatelessWidget {
           // Title
           Expanded(
             child: Center(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'FredokaOne',
-                  fontSize: 24.0,
-                  fontWeight: FontWeight.normal,
-                  letterSpacing: 0.5,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 2),
-                      blurRadius: 4.0,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'FredokaOne',
+                      fontSize: 22.0,
+                      fontWeight: FontWeight.normal,
+                      letterSpacing: 0.4,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black26,
+                          offset: Offset(0, 2),
+                          blurRadius: 4.0,
+                        ),
+                      ],
                     ),
-                  ],
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                  ),
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
           
           // Trailing Action Widget / Right Spacer
-          SizedBox(
-            width: 72.0,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: showLeading ? 54.0 : 12.0,
+              maxWidth: 96.0,
+            ),
             child: trailing != null
                 ? Align(
                     alignment: Alignment.centerRight,
-                    child: trailing!,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: trailing!,
+                    ),
                   )
                 : const SizedBox.shrink(),
           ),
         ],
       ),
+    ),
     );
   }
 }

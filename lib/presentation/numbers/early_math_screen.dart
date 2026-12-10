@@ -368,7 +368,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             children: [
               Text(
                 "Tap and Count to $_targetCount ⭐",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: Colors.white),
               ),
               const SizedBox(height: 8.0),
               Text(
@@ -427,7 +427,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
           ),
           child: Text(
             prompt,
-            style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0),
+            style: AppTextStyles.displaySmall.copyWith(fontSize: 20.0, color: Colors.white),
             textAlign: TextAlign.center,
           ),
         ),
@@ -493,7 +493,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             children: [
               Text(
                 "Visual Addition ➕",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: Colors.white),
               ),
               const SizedBox(height: 16.0),
               Row(
@@ -586,7 +586,7 @@ class _EarlyMathScreenState extends State<EarlyMathScreen> {
             children: [
               Text(
                 "Visual Subtraction ➖",
-                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0),
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 22.0, color: Colors.white),
               ),
               const SizedBox(height: 16.0),
               Row(

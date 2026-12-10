@@ -47,8 +47,8 @@ class CloudTtsService {
     String text, {
     String? languageCode,
     String? voiceName,
-    double pitch = 0.0,
-    double rate = 0.95,
+    double pitch = 0.5,
+    double rate = 0.85,
   }) async {
     if (text.trim().isEmpty) return false;
 

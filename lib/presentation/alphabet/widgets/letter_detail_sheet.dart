@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../alphabet_controller.dart';
 import '../letter_tracing_screen.dart';
-import 'slicing_emoji_widget.dart';
 import 'fill_missing_letter_game.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/progress_service.dart';
@@ -135,16 +134,29 @@ class _LetterDetailSheetState extends State<LetterDetailSheet> {
                 ),
                 const SizedBox(height: 12.0),
 
-                // Big slicing Emoji (Interactive!)
+                // Big Bouncy Emoji (Interactive!)
                 GestureDetector(
                   onTap: () {
                     HapticUtil.light();
                     AudioService.to.playTap();
                     controller.speak(widget.letter.word);
                   },
-                  child: SlicingEmojiWidget(
-                    emoji: widget.letter.emoji,
-                    size: 85.0,
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.25),
+                        width: 2,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      widget.letter.emoji,
+                      style: const TextStyle(fontSize: 64),
+                    ),
                   ).animate().scale(
                         begin: const Offset(0.0, 0.0),
                         end: const Offset(1.0, 1.0),

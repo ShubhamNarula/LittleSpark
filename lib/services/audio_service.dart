@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
+import '../core/utils/sound_synth.dart';
 
 class AudioService extends GetxService {
   static AudioService get to => Get.find();
@@ -11,8 +12,12 @@ class AudioService extends GetxService {
   late AudioPlayer _comboPlayer;
   late AudioPlayer _badgePlayer;
 
-  final double _bgmVolume = 0.35;
-  bool _isBgmMuted = false;
+  final Map<String, AudioPlayer> _synthPlayers = {};
+  Map<String, String> _synthPaths = {};
+
+  final double _bgmVolume = 0.30;
+  final RxBool isBgmMuted = false.obs;
+  final RxBool isSfxMuted = false.obs;
 
   Future<AudioService> init() async {
     _tapPlayer = AudioPlayer();
@@ -48,30 +53,86 @@ class AudioService extends GetxService {
       await _bgPlayer.setLoopMode(LoopMode.one);
       await _bgPlayer.setVolume(_bgmVolume);
     } catch (_) {}
+
+    // Prepare offline synthesized musical notes & extra SFX in background
+    _initSynthBank();
+
     return this;
   }
 
+  Future<void> _initSynthBank() async {
+    try {
+      _synthPaths = await SoundSynth.prepareOfflineSounds();
+      for (final entry in _synthPaths.entries) {
+        final player = AudioPlayer();
+        await player.setFilePath(entry.value);
+        _synthPlayers[entry.key] = player;
+      }
+    } catch (_) {}
+  }
+
+  void _playSynth(String key) {
+    if (isSfxMuted.value) return;
+    try {
+      final player = _synthPlayers[key];
+      if (player != null) {
+        player.seek(Duration.zero).then((_) => player.play()).catchError((_) {});
+      }
+    } catch (_) {}
+  }
+
+  /// Play musical xylophone / piano note ('C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5')
+  void playNote(String noteName) {
+    _playSynth(noteName);
+  }
+
+  void playPop() {
+    if (_synthPlayers.containsKey('bubble_pop')) {
+      _playSynth('bubble_pop');
+    } else {
+      playTap();
+    }
+  }
+
+  void playSoftOops() {
+    if (_synthPlayers.containsKey('soft_oops')) {
+      _playSynth('soft_oops');
+    } else {
+      playTap();
+    }
+  }
+
+  void playEggCrack() {
+    if (_synthPlayers.containsKey('egg_crack')) {
+      _playSynth('egg_crack');
+    } else {
+      playTap();
+    }
+  }
+
   void playTap() {
+    if (isSfxMuted.value) return;
     try {
       _tapPlayer.seek(Duration.zero).then((_) => _tapPlayer.play()).catchError((_) {});
     } catch (_) {}
   }
 
-  void playPop() => playTap();
-
   void playStar() {
+    if (isSfxMuted.value) return;
     try {
       _starPlayer.seek(Duration.zero).then((_) => _starPlayer.play()).catchError((_) {});
     } catch (_) {}
   }
 
   void playBadgeUnlock() {
+    if (isSfxMuted.value) return;
     try {
       _badgePlayer.seek(Duration.zero).then((_) => _badgePlayer.play()).catchError((_) {});
     } catch (_) {}
   }
 
   void playCombo() {
+    if (isSfxMuted.value) return;
     try {
       _comboPlayer.seek(Duration.zero).then((_) => _comboPlayer.play()).catchError((_) {});
     } catch (_) {}
@@ -79,7 +140,7 @@ class AudioService extends GetxService {
 
   void duckBgMusic(bool duck) {
     try {
-      if (_isBgmMuted) return;
+      if (isBgmMuted.value) return;
       if (duck) {
         _bgPlayer.setVolume(_bgmVolume * 0.15);
       } else {
@@ -90,7 +151,7 @@ class AudioService extends GetxService {
 
   void startBgMusic() {
     try {
-      if (!_isBgmMuted) {
+      if (!isBgmMuted.value) {
         _bgPlayer.play().catchError((_) {});
       }
     } catch (_) {}
@@ -103,12 +164,16 @@ class AudioService extends GetxService {
   }
 
   void setBgmMuted(bool muted) {
-    _isBgmMuted = muted;
+    isBgmMuted.value = muted;
     if (muted) {
       stopBgMusic();
     } else {
       startBgMusic();
     }
+  }
+
+  void setSfxMuted(bool muted) {
+    isSfxMuted.value = muted;
   }
 
   @override
@@ -118,6 +183,10 @@ class AudioService extends GetxService {
     _bgPlayer.dispose();
     _comboPlayer.dispose();
     _badgePlayer.dispose();
+    for (final p in _synthPlayers.values) {
+      p.dispose();
+    }
+    _synthPlayers.clear();
     super.onClose();
   }
 }

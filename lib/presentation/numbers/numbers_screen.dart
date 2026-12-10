@@ -541,7 +541,7 @@ class NumbersScreen extends GetView<NumbersController> {
               return Column(
                 children: [
                   Text(
-                    "🎉 Brilliant! You got it right! +5 Coins 🪙",
+                    "🎉 Brilliant! You got it right!",
                     style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.mint, fontSize: 16.0),
                     textAlign: TextAlign.center,
                   ),
@@ -568,7 +568,7 @@ class NumbersScreen extends GetView<NumbersController> {
               );
             } else {
               return Text(
-                "Choose the correct option to earn gold stars!",
+                "Choose the correct option to learn numbers!",
                 style: AppTextStyles.bodySmall.copyWith(color: Colors.white30, fontSize: 14.0),
                 textAlign: TextAlign.center,
               );

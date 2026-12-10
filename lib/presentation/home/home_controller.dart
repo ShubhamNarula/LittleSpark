@@ -36,6 +36,11 @@ class HomeController extends GetxController {
   RxInt get level => _progress.levelRx;
   RxInt get dailyStreak => _progress.dailyStreakRx;
   RxString get selectedAvatar => _progress.selectedAvatarRx;
+  RxString get selectedAgeGroup => _progress.selectedAgeGroupRx;
+
+  void setAgeGroup(String ageGroup) {
+    _progress.setAgeGroup(ageGroup);
+  }
 
   // Bottom Navigation & Filter state
   final RxInt selectedTabIndex = 0.obs;
@@ -171,11 +176,11 @@ class HomeController extends GetxController {
         route: AppRoutes.bodyParts,
         emoji: '👦',
         colors: AppColors.magicalPurpleGradient,
-        getProgress: () => 0.6,
+        getProgress: () => 0.0, // Start at 0, no hardcoded progress
       ),
       ModuleInfo(
         name: 'Video Stories & Poems 🎬',
-        route: AppRoutes.storyHaven,
+        route: AppRoutes.comicBooks,
         emoji: '🎬',
         colors: AppColors.magicalPurpleGradient,
         getProgress: () => (_progress.visitedRhymes.length / 10.0).clamp(0.0, 1.0),
@@ -185,7 +190,7 @@ class HomeController extends GetxController {
         route: AppRoutes.spaceExplorer,
         emoji: '🚀',
         colors: AppColors.magicalPurpleGradient,
-        getProgress: () => 0.75,
+        getProgress: () => 0.0, // Start at 0, no hardcoded progress
       ),
       ModuleInfo(
         name: 'Listen & Choose 🎧',
@@ -217,14 +222,14 @@ class HomeController extends GetxController {
       ),
       ModuleInfo(
         name: 'Mini Games 🎮',
-        route: AppRoutes.miniGames,
+        route: AppRoutes.surpriseEggs,
         emoji: '🎮',
         colors: AppColors.miniGamesGradient,
         getProgress: () => _progress.miniGamesPlayed / 20.0,
       ),
       ModuleInfo(
         name: 'My Rewards 🏅',
-        route: AppRoutes.rewards,
+        route: AppRoutes.stickerBook,
         emoji: '🏅',
         colors: AppColors.rewardsGradient,
         getProgress: () => _progress.unlockedBadges.length / 8.0,

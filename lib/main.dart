@@ -13,9 +13,9 @@ import 'services/progress_service.dart';
 import 'services/skill_mastery_service.dart';
 import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
-import 'services/video_stories_service.dart';
 import 'services/ad_service.dart';
-import 'services/child_lock_service.dart';
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_theme.dart';
 import 'app.dart';
 
 void main() async {
@@ -54,7 +54,20 @@ void main() async {
   await Hive.openBox('missions');
   await Hive.openBox('mastery');
   await Hive.openBox('stickers');
-  await Hive.openBox('video_stories');
+  // ── Version-aware data reset on fresh install or app update ──
+  // Ensures no stale Hive data carries over between versions.
+  const String currentAppVersion = '1.0.10+11';
+  final settingsBox = Hive.box('settings');
+  final String? lastVersion = settingsBox.get('lastAppVersion') as String?;
+  if (lastVersion == null || lastVersion != currentAppVersion) {
+    debugPrint('[main] Version changed ($lastVersion → $currentAppVersion). Resetting all progress data.');
+    await Hive.box('progress').clear();
+    await Hive.box('missions').clear();
+    await Hive.box('mastery').clear();
+    await Hive.box('stickers').clear();
+    await Hive.box('customization').clear();
+    await settingsBox.put('lastAppVersion', currentAppVersion);
+  }
   
   // Initialize global services so they are available on direct routing / web refresh
   final audio = Get.put(AudioService(), permanent: true);
@@ -72,8 +85,6 @@ void main() async {
   final stickerService = Get.put(StickerService(), permanent: true);
   await stickerService.init();
 
-  final videoStories = Get.put(VideoStoriesService(), permanent: true);
-  await videoStories.init();
 
   final mastery = Get.put(SkillMasteryService(), permanent: true);
   await mastery.init();
@@ -83,9 +94,6 @@ void main() async {
 
   final adService = Get.put(AdService(), permanent: true);
   await adService.init();
-
-  final childLock = Get.put(ChildLockService(), permanent: true);
-  await childLock.init();
   
   // Enforce portrait orientation (on mobile/tablets)
   try {
@@ -95,14 +103,13 @@ void main() async {
     ]);
   } catch (_) {}
 
-  // Status Bar Styling
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    statusBarBrightness: Brightness.light,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
+  // Enable edge-to-edge & adaptive status bar styling (Android + iOS)
+  try {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  } catch (_) {}
+  SystemChrome.setSystemUIOverlayStyle(
+    AppTheme.statusBarStyleForColor(AppColors.gradientTop),
+  );
 
   runApp(const LittleSparkApp());
 }

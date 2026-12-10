@@ -1,358 +1,363 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import '../../../core/constants/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/haptic_util.dart';
 import '../../../services/ad_service.dart';
 import '../../../services/audio_service.dart';
-import '../../shared/widgets/bouncy_tap_widget.dart';
-import '../../mini_games/games/listen_choose_game.dart';
-import '../../mini_games/games/pattern_logic_game.dart';
+import '../../../services/progress_service.dart';
+import '../../shared/widgets/ad_banner_widget.dart';
 import '../../mini_games/games/bubble_pop_game.dart';
-import '../../mini_games/games/memory_match_game.dart';
 import '../../mini_games/games/color_catcher_game.dart';
+import '../../mini_games/games/math_wizard_game.dart';
+import '../../mini_games/games/memory_match_game.dart';
 import '../../mini_games/games/shape_builder_game.dart';
+import '../../mini_games/games/spin_wheel_game.dart';
 import '../../mini_games/games/treasure_hunt_game.dart';
 import '../../mini_games/games/word_scramble_game.dart';
-import '../../mini_games/games/math_wizard_game.dart';
-import '../../mini_games/games/spin_wheel_game.dart';
 import '../home_controller.dart';
+
+class _GameItem {
+  final String title;
+  final String subtitle;
+  final String emoji;
+  final Color pastelBg;
+  final Color accent;
+  final String tag;
+  final List<String> ageGroups;
+  final VoidCallback onOpen;
+
+  const _GameItem({
+    required this.title,
+    required this.subtitle,
+    required this.emoji,
+    required this.pastelBg,
+    required this.accent,
+    required this.tag,
+    required this.ageGroups,
+    required this.onOpen,
+  });
+}
 
 class GamesTabView extends StatelessWidget {
   final HomeController controller;
-
   const GamesTabView({super.key, required this.controller});
 
-  void _launchGame(String gameId) async {
-    HapticUtil.medium();
+  void _launchRoute(String route) {
+    HapticUtil.light();
     AudioService.to.playTap();
-    Widget gameScreen;
-    switch (gameId) {
-      case 'listen_choose':
-        gameScreen = const ListenChooseGame();
-        break;
-      case 'pattern_logic':
-        gameScreen = const PatternLogicGame();
-        break;
-      case 'bubble_pop':
-        gameScreen = const BubblePopGame();
-        break;
-      case 'memory_match':
-        gameScreen = const MemoryMatchGame();
-        break;
-      case 'color_catcher':
-        gameScreen = const ColorCatcherGame();
-        break;
-      case 'shape_builder':
-        gameScreen = const ShapeBuilderGame();
-        break;
-      case 'treasure_hunt':
-        gameScreen = const TreasureHuntGame();
-        break;
-      case 'word_scramble':
-        gameScreen = const WordScrambleGame();
-        break;
-      case 'math_wizard':
-        gameScreen = const MathWizardGame();
-        break;
-      case 'spin_wheel':
-        gameScreen = const SpinWheelGame();
-        break;
-      default:
-        return;
-    }
-    await Get.to(() => gameScreen, transition: Transition.zoom);
-    if (Get.isRegistered<AdService>()) {
-      AdService.to.showInterstitialAd();
-    }
+    AdService.to.beginActivity();
+    Get.toNamed(route);
   }
+
+  void _launchScreen(Widget screen) {
+    HapticUtil.light();
+    AudioService.to.playTap();
+    AdService.to.beginActivity();
+    Get.to(() => screen);
+  }
+
+  List<_GameItem> get _games => [
+        _GameItem(
+          title: "Surprise Eggs",
+          subtitle: "Crack 6 eggs for toys & stickers",
+          emoji: "🥚",
+          pastelBg: AppColors.pastelYellow,
+          accent: const Color(0xFFD97706),
+          tag: "POPULAR",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          onOpen: () => _launchRoute(AppRoutes.surpriseEggs),
+        ),
+        _GameItem(
+          title: "Balloon Pop",
+          subtitle: "Free-Pop, ABC, 1-20 & Colors",
+          emoji: "🎈",
+          pastelBg: AppColors.pastelRose,
+          accent: const Color(0xFFDB2777),
+          tag: "TODDLER",
+          ageGroups: const ['toddler', 'preschool'],
+          onOpen: () => _launchScreen(const BubblePopGame()),
+        ),
+        _GameItem(
+          title: "Shadow Match",
+          subtitle: "Match animals & space shadows",
+          emoji: "🔍",
+          pastelBg: AppColors.pastelMint,
+          accent: const Color(0xFF059669),
+          tag: "BIMI BOO",
+          ageGroups: const ['toddler', 'preschool'],
+          onOpen: () => _launchRoute(AppRoutes.shadowMatch),
+        ),
+        _GameItem(
+          title: "Sorting Mania",
+          subtitle: "Sort by Colors, Sizes & Groups",
+          emoji: "📦",
+          pastelBg: AppColors.pastelSky,
+          accent: const Color(0xFF0284C7),
+          tag: "BIMI BOO",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          onOpen: () => _launchRoute(AppRoutes.sortingMania),
+        ),
+        _GameItem(
+          title: "Shape Builder",
+          subtitle: "Assemble Rockets, Houses & Bots",
+          emoji: "🔷",
+          pastelBg: AppColors.pastelPeach,
+          accent: const Color(0xFFEA580C),
+          tag: "PUZZLE",
+          ageGroups: const ['toddler', 'preschool'],
+          onOpen: () => _launchScreen(const ShapeBuilderGame()),
+        ),
+        _GameItem(
+          title: "Music Studio",
+          subtitle: "Xylophone, songs & animal band",
+          emoji: "🎹",
+          pastelBg: AppColors.pastelLavender,
+          accent: const Color(0xFF7C3AED),
+          tag: "MUSIC",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          onOpen: () => _launchRoute(AppRoutes.musicStudio),
+        ),
+        _GameItem(
+          title: "Pattern & Logic",
+          subtitle: "Odd one out & pattern trains",
+          emoji: "🧩",
+          pastelBg: AppColors.pastelMint,
+          accent: const Color(0xFF0D9488),
+          tag: "BRAIN",
+          ageGroups: const ['preschool', 'explorer'],
+          onOpen: () => _launchRoute(AppRoutes.patternLogic),
+        ),
+        _GameItem(
+          title: "Memory Match",
+          subtitle: "Flip cards & match fun pairs",
+          emoji: "🃏",
+          pastelBg: AppColors.pastelSky,
+          accent: const Color(0xFF2563EB),
+          tag: "FOCUS",
+          ageGroups: const ['preschool', 'explorer'],
+          onOpen: () => _launchScreen(const MemoryMatchGame()),
+        ),
+        _GameItem(
+          title: "Color Catcher",
+          subtitle: "Catch falling rainbow colors",
+          emoji: "🌈",
+          pastelBg: AppColors.pastelRose,
+          accent: const Color(0xFFE11D48),
+          tag: "ARCADE",
+          ageGroups: const ['toddler', 'preschool'],
+          onOpen: () => _launchScreen(const ColorCatcherGame()),
+        ),
+        _GameItem(
+          title: "Math Wizard",
+          subtitle: "Fun addition & speed sums",
+          emoji: "🧙‍♂️",
+          pastelBg: AppColors.pastelLavender,
+          accent: const Color(0xFF6D28D9),
+          tag: "5–8 YRS",
+          ageGroups: const ['explorer'],
+          onOpen: () => _launchScreen(const MathWizardGame()),
+        ),
+        _GameItem(
+          title: "Word Scramble",
+          subtitle: "Unscramble letters into words",
+          emoji: "🔠",
+          pastelBg: AppColors.pastelYellow,
+          accent: const Color(0xFFCA8A04),
+          tag: "SPELLING",
+          ageGroups: const ['explorer'],
+          onOpen: () => _launchScreen(const WordScrambleGame()),
+        ),
+        _GameItem(
+          title: "Treasure Hunt",
+          subtitle: "Find hidden clues & pirate gold",
+          emoji: "🏴‍☠️",
+          pastelBg: AppColors.pastelPeach,
+          accent: const Color(0xFFC2410C),
+          tag: "QUEST",
+          ageGroups: const ['preschool', 'explorer'],
+          onOpen: () => _launchScreen(const TreasureHuntGame()),
+        ),
+        _GameItem(
+          title: "Listen & Choose",
+          subtitle: "Audio ear training challenge",
+          emoji: "🔊",
+          pastelBg: AppColors.pastelSky,
+          accent: const Color(0xFF0369A1),
+          tag: "AUDIO",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          onOpen: () => _launchRoute(AppRoutes.listenChoose),
+        ),
+        _GameItem(
+          title: "Spin & Win",
+          subtitle: "Spin wheel for fun surprises",
+          emoji: "🎡",
+          pastelBg: AppColors.pastelYellow,
+          accent: const Color(0xFFD97706),
+          tag: "BONUS",
+          ageGroups: const ['toddler', 'preschool', 'explorer'],
+          onOpen: () => _launchScreen(const SpinWheelGame()),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    final games = [
-      {
-        'id': 'bubble_pop',
-        'title': 'Bubble Pop 🫧',
-        'desc': 'Pop letters & numbers in the air',
-        'emoji': '🫧',
-        'bg': AppColors.pastelSky,
-      },
-      {
-        'id': 'listen_choose',
-        'title': 'Listen & Choose 🎧',
-        'desc': 'Listen to word sounds and pick the match',
-        'emoji': '🎧',
-        'bg': AppColors.pastelLavender,
-      },
-      {
-        'id': 'pattern_logic',
-        'title': 'Pattern Logic 🧩',
-        'desc': 'Complete fun logic patterns & puzzles',
-        'emoji': '🧩',
-        'bg': AppColors.pastelPeach,
-      },
-      {
-        'id': 'memory_match',
-        'title': 'Memory Match 🃏',
-        'desc': 'Flip and match pairs of cards',
-        'emoji': '🃏',
-        'bg': AppColors.pastelMint,
-      },
-      {
-        'id': 'math_wizard',
-        'title': 'Math Wizard 🧙',
-        'desc': 'Cast math spells and solve puzzles',
-        'emoji': '🧙',
-        'bg': AppColors.pastelYellow,
-      },
-      {
-        'id': 'spin_wheel',
-        'title': 'Spin & Win 🎡',
-        'desc': 'Spin the magical lucky reward wheel',
-        'emoji': '🎡',
-        'bg': AppColors.pastelRose,
-      },
-      {
-        'id': 'color_catcher',
-        'title': 'Color Catcher 🎨',
-        'desc': 'Catch falling colored stars in buckets',
-        'emoji': '🎨',
-        'bg': AppColors.pastelSky,
-      },
-      {
-        'id': 'shape_builder',
-        'title': 'Shape Builder 📐',
-        'desc': 'Connect dots and assemble 2D shapes',
-        'emoji': '📐',
-        'bg': AppColors.pastelMint,
-      },
-      {
-        'id': 'treasure_hunt',
-        'title': 'Treasure Hunt 🏴‍☠️',
-        'desc': 'Follow clues to uncover secret chests',
-        'emoji': '🏴‍☠️',
-        'bg': AppColors.pastelPeach,
-      },
-      {
-        'id': 'word_scramble',
-        'title': 'Word Scramble 🔠',
-        'desc': 'Unscramble letters to spell secret words',
-        'emoji': '🔠',
-        'bg': AppColors.pastelLavender,
-      },
-    ];
-
-    return SingleChildScrollView(
+    return CustomScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── Top Bar ──────────────────────────────────────────────
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  HapticUtil.light();
-                  controller.changeTab(0);
-                },
-                child: Container(
-                  width: 44.0,
-                  height: 44.0,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14.0),
-                    border: Border.all(color: AppColors.cardBorder, width: 1.0),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x0A000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.textPrimary,
-                    size: 20.0,
-                  ),
-                ),
-              ),
-              Text(
-                "Mini Games Arcade 🎮",
-                style: AppTextStyles.headingMedium.copyWith(
-                  fontSize: 20.0,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 44.0),
-            ],
-          ),
-          const SizedBox(height: 12.0),
-
-          // ── Adventure Banner ─────────────────────────────────────
-          GestureDetector(
-            onTap: () {
-              HapticUtil.medium();
-              Get.toNamed(AppRoutes.learningAdventure);
-            },
-            child: Container(
-              padding: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: AppColors.purpleGradient,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(22.0),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x337C5CFC),
-                    blurRadius: 14,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Text("🗺️", style: TextStyle(fontSize: 34.0)),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Learning Adventure RPG 🏰",
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 56, 20, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Arcade & Games 🎮",
+                          maxLines: 1,
                           style: TextStyle(
                             fontFamily: 'FredokaOne',
-                            fontSize: 16.0,
+                            fontSize: 28,
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 2.0),
-                        Text(
-                          "Travel across magical worlds & boss stages!",
-                          style: TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.85),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.white,
-                    size: 18.0,
-                  ),
-                ],
-              ),
+                    const SizedBox(width: 10),
+                    Obx(() => Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: AppColors.softShadow,
+                          ),
+                          child: Text(
+                            "🕹️ ${ProgressService.to.miniGamesPlayedRx.value} Played",
+                            style: const TextStyle(
+                              fontFamily: 'FredokaOne',
+                              fontSize: 12,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        )),
+                  ],
+                ),
+                const SizedBox(height: 14),
+              ],
             ),
           ),
-          const SizedBox(height: 16.0),
+        ),
 
-          // ── Games Grid ───────────────────────────────────────────
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: games.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10.0),
-            itemBuilder: (context, i) {
-              final g = games[i];
-              final id = g['id'] as String;
-              final title = g['title'] as String;
-              final desc = g['desc'] as String;
-              final emoji = g['emoji'] as String;
-              final bg = g['bg'] as Color;
+        SliverToBoxAdapter(
+          child: Obx(() {
+            final age = ProgressService.to.selectedAgeGroupRx.value;
+            final list = age == 'all'
+                ? _games
+                : _games.where((g) => g.ageGroups.contains(age)).toList();
 
-              return BouncyTapWidget(
-                onTap: () => _launchGame(id),
-                child: Container(
-                  padding: const EdgeInsets.all(12.0),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(22.0),
-                    border: Border.all(color: AppColors.cardBorder, width: 1.0),
-                    boxShadow: AppColors.clayShadow,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 52.0,
-                        height: 52.0,
-                        decoration: BoxDecoration(
-                          color: bg,
-                          borderRadius: BorderRadius.circular(16.0),
-                        ),
-                        child: Center(
-                          child: Text(emoji, style: const TextStyle(fontSize: 26.0))
-                              .animate(onPlay: (c) => c.repeat(reverse: true))
-                              .scale(
-                                begin: const Offset(0.92, 0.92),
-                                end: const Offset(1.08, 1.08),
-                                duration: (1200 + (i % 3) * 200).ms,
-                                curve: Curves.easeInOut,
-                              ),
-                        ),
-                      ),
-                      const SizedBox(width: 14.0),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontFamily: 'FredokaOne',
-                                fontSize: 15.0,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2.0),
-                            Text(
-                              desc,
-                              style: const TextStyle(
-                                fontFamily: 'Nunito',
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8.0),
-                      Container(
-                        width: 36.0,
-                        height: 36.0,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 22.0,
-                        ),
-                      ),
-                    ],
+            return GridView.builder(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 0.90,
+              ),
+              itemCount: list.length,
+              itemBuilder: (context, index) => _buildGameCard(list[index]),
+            );
+          }),
+        ),
+
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: AdBannerWidget(),
+          ),
+        ),
+
+        const SliverToBoxAdapter(child: SizedBox(height: 110)),
+      ],
+    );
+  }
+
+  Widget _buildGameCard(_GameItem game) {
+    return GestureDetector(
+      onTap: game.onOpen,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.clayShadow,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: game.pastelBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  game.tag,
+                  style: TextStyle(
+                    fontFamily: 'FredokaOne',
+                    fontSize: 9,
+                    color: game.accent,
                   ),
                 ),
-              )
-                  .animate()
-                  .fadeIn(delay: (i * 60).ms, duration: 320.ms)
-                  .slideX(begin: 0.1, curve: Curves.easeOutBack);
-            },
-          ),
-          const SizedBox(height: 16.0),
-        ],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: game.pastelBg,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(game.emoji, style: const TextStyle(fontSize: 30)),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              game.title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'FredokaOne',
+                fontSize: 15,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              game.subtitle,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'Nunito',
+                fontWeight: FontWeight.w700,
+                fontSize: 11,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
